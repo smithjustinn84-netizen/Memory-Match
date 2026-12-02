@@ -22,3 +22,19 @@ Ranges cover WEAK to STRONG, at 1.0 s per flip with the peek on, unless stated.
 6. **Daily Challenge pay barely depends on play.** 500 of the 522 to 681 chips are flat.
 7. **The peek is free and strong.** Without it AVERAGE drops from 98.5-100% to 84-87% wins.
 8. **Unused settings:** `doubleDownPenalty`, `highRollerThreshold` and `commentMovesPerMatchThreshold` are never read.
+
+## Tuning candidates
+
+Full tables and the targets are in [candidates.md](candidates.md). None has shipped. Daily Challenge was not run for them, though the move bonus and points per chip affect it too.
+
+| | 1 Move share | 2 Time share | 3 Win rates | 4 Clock | 5 Pay ratio | 6 Scores | 7 Casual pay |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Baseline | no | no | no | no | no | no | yes |
+| A: scores and pay | yes | yes | no | no | yes | yes | yes |
+| B: A + cap 4 + shorter start | no | yes | yes | yes | yes | no | yes |
+| C: B with more points for time | yes | yes | yes | yes | yes | no (Shark ties Master) | yes |
+
+- A leaves win rates as they are. B and C make the bigger boards much harder for slow or weak players: with C, AVERAGE at 1.5 s per flip wins Shark 37% of the time (78% now), and WEAK at 1.0 s wins it 11% (33% now).
+- Capping combo time alone barely changes win rates. Cutting the base gain mostly costs WEAK.
+- The Nuts at a threshold of 5 becomes possible on Casual and stays rare for AVERAGE (1 to 4%). It stays impossible on Tourist.
+- New numbers would not be comparable with stored high scores, and a game resumed from a save keeps the scoring it was saved with.
