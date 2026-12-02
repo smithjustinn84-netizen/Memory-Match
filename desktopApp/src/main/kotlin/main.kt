@@ -27,6 +27,8 @@ fun main() {
             DefaultRootComponent(
                 componentContext = DefaultComponentContext(lifecycle = lifecycle),
                 appGraph = appGraph,
+                // Set by the Gradle run tasks; packaged apps never have it.
+                isDebugBuild = System.getProperty("memorymatch.debug").toBoolean(),
             )
     }
 

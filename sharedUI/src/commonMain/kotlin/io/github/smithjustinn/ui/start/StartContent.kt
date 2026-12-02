@@ -173,6 +173,7 @@ private fun StartScreenLayout(
             onShopClick = onShopClick,
             onDebugClick = onDebugClick,
             totalBalance = state.totalBalance,
+            isDebugMenuAvailable = state.isDebugMenuAvailable,
             modifier = headerModifier,
         )
 
@@ -199,6 +200,7 @@ private fun StartTopActions(
     onShopClick: () -> Unit,
     onDebugClick: () -> Unit,
     totalBalance: Long,
+    isDebugMenuAvailable: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val spacing = PokerTheme.spacing
@@ -234,12 +236,14 @@ private fun StartTopActions(
                 onClick = onSettingsClick,
                 contentDescription = stringResource(Res.string.settings),
             )
-            MedallionIcon(
-                icon = AppIcons.VisibilityOff,
-                onClick = onDebugClick,
-                tint = Color.Red,
-                contentDescription = stringResource(Res.string.debug),
-            )
+            if (isDebugMenuAvailable) {
+                MedallionIcon(
+                    icon = AppIcons.VisibilityOff,
+                    onClick = onDebugClick,
+                    tint = Color.Red,
+                    contentDescription = stringResource(Res.string.debug),
+                )
+            }
         }
     }
 }

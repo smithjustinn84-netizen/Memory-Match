@@ -263,10 +263,21 @@ class StartComponentTest : BaseComponentTest() {
             }
         }
 
-    private fun createDefaultComponent(lifecycle: Lifecycle): DefaultStartComponent =
+    @Test
+    fun `debug menu is only available in debug builds`() =
+        runTest { lifecycle ->
+            assertTrue(createDefaultComponent(lifecycle, isDebugBuild = true).state.value.isDebugMenuAvailable)
+            assertFalse(createDefaultComponent(lifecycle, isDebugBuild = false).state.value.isDebugMenuAvailable)
+        }
+
+    private fun createDefaultComponent(
+        lifecycle: Lifecycle,
+        isDebugBuild: Boolean = false,
+    ): DefaultStartComponent =
         DefaultStartComponent(
             componentContext = DefaultComponentContext(lifecycle = lifecycle),
             dependencies = context.startDependencies,
+            isDebugBuild = isDebugBuild,
             onNavigateToGame = { pairs, mode, difficulty, isNewGame ->
                 navigatedToGame = GameNavArgs(pairs, mode, difficulty, isNewGame)
             },

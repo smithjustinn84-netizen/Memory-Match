@@ -22,4 +22,5 @@ data class DifficultyState(
     val activeCircuitRunId: String? = null,
     val activeCircuitBankedScore: Int = 0,
     val totalBalance: Long = 0,
+    val isDebugMenuAvailable: Boolean = false,
 )

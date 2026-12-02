@@ -18,6 +18,7 @@ import kotlin.time.Clock
 class DefaultStartComponent(
     componentContext: ComponentContext,
     dependencies: StartDependencies,
+    isDebugBuild: Boolean,
     private val onNavigateToGame: (
         pairs: Int,
         mode: GameMode,
@@ -33,7 +34,7 @@ class DefaultStartComponent(
     private val dispatchers = dependencies.dispatchers
     private val scope = lifecycle.componentScope(dispatchers.mainImmediate)
 
-    private val _state = MutableStateFlow(DifficultyState())
+    private val _state = MutableStateFlow(DifficultyState(isDebugMenuAvailable = isDebugBuild))
     override val state: StateFlow<DifficultyState> = _state.asStateFlow()
 
     private val gameStateRepository = dependencies.gameStateRepository

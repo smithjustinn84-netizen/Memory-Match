@@ -65,6 +65,8 @@ interface RootComponent {
 class DefaultRootComponent(
     componentContext: ComponentContext,
     private val appGraph: AppGraph,
+    /** Shows the debug menu button. Off unless the platform entry point says this is a debug build. */
+    private val isDebugBuild: Boolean = false,
 ) : RootComponent,
     ComponentContext by componentContext {
     private val navigation = StackNavigation<Config>()
@@ -131,6 +133,7 @@ class DefaultRootComponent(
         DefaultStartComponent(
             componentContext = componentContext,
             dependencies = appGraph.startDependencies,
+            isDebugBuild = isDebugBuild,
             onNavigateToGame =
                 @OptIn(DelicateDecomposeApi::class) { pairs, mode, difficulty, forceNewGame ->
                     navigation.push(

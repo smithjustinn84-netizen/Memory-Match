@@ -12,7 +12,9 @@ import platform.UIKit.UIStatusBarStyleDarkContent
 import platform.UIKit.UIStatusBarStyleLightContent
 import platform.UIKit.UIViewController
 import platform.UIKit.setStatusBarStyle
+import kotlin.experimental.ExperimentalNativeApi
 
+@OptIn(ExperimentalNativeApi::class)
 fun MainViewController(): UIViewController =
     ComposeUIViewController {
         val appGraph = remember { createIosGraph() }
@@ -22,6 +24,7 @@ fun MainViewController(): UIViewController =
                 DefaultRootComponent(
                     componentContext = DefaultComponentContext(lifecycle = lifecycle),
                     appGraph = appGraph,
+                    isDebugBuild = Platform.isDebugBinary,
                 )
             }
 

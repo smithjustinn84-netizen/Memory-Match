@@ -2,6 +2,7 @@ package io.github.smithjustinn.androidApp
 
 import android.app.Activity
 import android.content.Intent
+import android.content.pm.ApplicationInfo
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -31,6 +32,7 @@ class AppActivity : ComponentActivity() {
             DefaultRootComponent(
                 componentContext = defaultComponentContext(),
                 appGraph = appGraph,
+                isDebugBuild = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0,
             )
 
         handleIntent(intent)

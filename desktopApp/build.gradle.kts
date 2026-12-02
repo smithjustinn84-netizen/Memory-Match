@@ -32,3 +32,8 @@ compose.desktop {
         }
     }
 }
+
+// Development runs only (not release runs or packaged apps): shows the debug menu.
+tasks.withType<JavaExec>().configureEach {
+    if (!name.contains("Release")) systemProperty("memorymatch.debug", "true")
+}
