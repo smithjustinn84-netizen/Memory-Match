@@ -16,7 +16,7 @@ class SetActiveCosmeticUseCase(
     ) {
         val isDefault =
             when (itemType) {
-                ShopItemType.THEME -> itemId == CardBackTheme.GEOMETRIC.id
+                ShopItemType.THEME -> itemId == CardBackTheme.CLASSIC.id
                 ShopItemType.CARD_SKIN -> itemId == CardSymbolTheme.CLASSIC.id
                 ShopItemType.FEATURE -> false
             }

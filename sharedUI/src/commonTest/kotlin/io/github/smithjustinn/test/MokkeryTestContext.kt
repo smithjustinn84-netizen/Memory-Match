@@ -152,8 +152,8 @@ class MokkeryTestContext(
         every { settingsRepository.isThirdEyeEnabled } returns MutableStateFlow(false)
         every { settingsRepository.isHeatShieldEnabled } returns MutableStateFlow(false)
 
-        every { playerEconomyRepository.selectedTheme } returns MutableStateFlow(CardBackTheme.GEOMETRIC)
-        every { playerEconomyRepository.selectedThemeId } returns MutableStateFlow("GEOMETRIC")
+        every { playerEconomyRepository.selectedTheme } returns MutableStateFlow(CardBackTheme.CLASSIC)
+        every { playerEconomyRepository.selectedThemeId } returns MutableStateFlow("theme_classic")
         every { playerEconomyRepository.selectedSkin } returns MutableStateFlow(CardSymbolTheme.CLASSIC)
         every { playerEconomyRepository.selectedSkinId } returns MutableStateFlow("skin_classic")
         every { playerEconomyRepository.balance } returns MutableStateFlow(1000L)

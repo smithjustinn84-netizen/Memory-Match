@@ -103,7 +103,7 @@ private const val STAR_7_DELAY = 1200
 @Composable
 fun CardPreview(
     modifier: Modifier = Modifier,
-    backTheme: CardBackTheme = CardBackTheme.GEOMETRIC,
+    backTheme: CardBackTheme = CardBackTheme.CLASSIC,
     symbolTheme: CardSymbolTheme = CardSymbolTheme.CLASSIC,
     areSuitsMultiColored: Boolean = false,
 ) {

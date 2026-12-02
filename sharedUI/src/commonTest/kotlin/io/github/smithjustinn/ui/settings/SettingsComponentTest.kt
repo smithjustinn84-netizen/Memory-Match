@@ -175,14 +175,14 @@ class SettingsComponentTest : BaseComponentTest() {
         runTest { lifecycle ->
             everySuspend { context.shopItemRepository.getShopItems() } returns
                 listOf(
-                    shopItem("theme_standard", ShopItemType.THEME),
                     shopItem("theme_classic", ShopItemType.THEME),
-                    shopItem("theme_poker", ShopItemType.THEME),
+                    shopItem("theme_standard", ShopItemType.THEME),
+                    shopItem("theme_poker_red", ShopItemType.THEME),
                     shopItem("skin_classic", ShopItemType.CARD_SKIN),
-                    shopItem("skin_neon", ShopItemType.CARD_SKIN),
+                    shopItem("skin_elegant", ShopItemType.CARD_SKIN),
                 )
-            every { context.playerEconomyRepository.unlockedItemIds } returns MutableStateFlow(setOf("theme_classic"))
-            every { context.playerEconomyRepository.selectedThemeId } returns MutableStateFlow("theme_classic")
+            every { context.playerEconomyRepository.unlockedItemIds } returns MutableStateFlow(setOf("theme_standard"))
+            every { context.playerEconomyRepository.selectedThemeId } returns MutableStateFlow("theme_standard")
 
             component = createComponent(lifecycle)
             testDispatcher.scheduler.runCurrent()
@@ -191,8 +191,8 @@ class SettingsComponentTest : BaseComponentTest() {
                 var state = awaitItem()
                 while (state.cardBacks.isEmpty()) state = awaitItem()
 
-                assertEquals(listOf("theme_standard", "theme_classic"), state.cardBacks.map { it.id })
-                assertEquals("theme_classic", state.cardBacks.single { it.isSelected }.id)
+                assertEquals(listOf("theme_classic", "theme_standard"), state.cardBacks.map { it.id })
+                assertEquals("theme_standard", state.cardBacks.single { it.isSelected }.id)
                 assertEquals(listOf("skin_classic"), state.symbolStyles.map { it.id })
                 assertTrue(state.symbolStyles.single().isSelected)
                 cancelAndIgnoreRemainingEvents()
@@ -202,27 +202,27 @@ class SettingsComponentTest : BaseComponentTest() {
     @Test
     fun `selectCardBack equips an owned card back`() =
         runTest { lifecycle ->
-            everySuspend { context.playerEconomyRepository.isItemUnlocked("theme_classic") } returns true
+            everySuspend { context.playerEconomyRepository.isItemUnlocked("theme_standard") } returns true
             everySuspend { context.playerEconomyRepository.selectTheme(any()) } returns Unit
 
             component = createComponent(lifecycle)
             testDispatcher.scheduler.runCurrent()
 
-            component.selectCardBack("theme_classic")
+            component.selectCardBack("theme_standard")
             testDispatcher.scheduler.runCurrent()
 
-            verifySuspend { context.playerEconomyRepository.selectTheme("theme_classic") }
+            verifySuspend { context.playerEconomyRepository.selectTheme("theme_standard") }
         }
 
     @Test
     fun `selectSymbolStyle ignores a style that is not owned`() =
         runTest { lifecycle ->
-            everySuspend { context.playerEconomyRepository.isItemUnlocked("skin_neon") } returns false
+            everySuspend { context.playerEconomyRepository.isItemUnlocked("skin_elegant") } returns false
 
             component = createComponent(lifecycle)
             testDispatcher.scheduler.runCurrent()
 
-            component.selectSymbolStyle("skin_neon")
+            component.selectSymbolStyle("skin_elegant")
             testDispatcher.scheduler.runCurrent()
 
             verifySuspend(VerifyMode.not) { context.playerEconomyRepository.selectSkin(any()) }

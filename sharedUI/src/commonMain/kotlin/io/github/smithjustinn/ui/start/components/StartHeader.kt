@@ -29,7 +29,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun StartHeader(
     modifier: Modifier = Modifier,
-    backTheme: CardBackTheme = CardBackTheme.GEOMETRIC,
+    backTheme: CardBackTheme = CardBackTheme.CLASSIC,
     symbolTheme: CardSymbolTheme = CardSymbolTheme.CLASSIC,
     areSuitsMultiColored: Boolean = false,
 ) {

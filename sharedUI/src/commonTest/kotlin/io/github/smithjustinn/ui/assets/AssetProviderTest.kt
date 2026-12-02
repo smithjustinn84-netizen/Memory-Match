@@ -35,26 +35,39 @@ class AssetProviderTest {
     fun `getSymbolTheme returns correct theme for valid IDs`() {
         assertEquals(CardSymbolTheme.CLASSIC, AssetProvider.getSymbolTheme("skin_classic"))
         assertEquals(CardSymbolTheme.MINIMAL, AssetProvider.getSymbolTheme("skin_minimal"))
-        assertEquals(CardSymbolTheme.TEXT_ONLY, AssetProvider.getSymbolTheme("skin_text"))
         assertEquals(CardSymbolTheme.POKER, AssetProvider.getSymbolTheme("skin_poker"))
+        assertEquals(CardSymbolTheme.ELEGANT, AssetProvider.getSymbolTheme("skin_elegant"))
+        assertEquals(CardSymbolTheme.COURT, AssetProvider.getSymbolTheme("skin_court"))
         assertEquals(CardSymbolTheme.TRADITIONAL, AssetProvider.getSymbolTheme("skin_traditional"))
     }
 
     @Test
     fun `getSymbolTheme returns null for invalid ID`() {
         assertNull(AssetProvider.getSymbolTheme("invalid_id"))
+        assertNull(AssetProvider.getSymbolTheme("skin_neon"))
     }
 
     @Test
     fun `all shop item IDs resolve to valid themes`() {
-        // Test all known back theme IDs
-        val backThemeIds = listOf("theme_standard", "theme_classic", "theme_poker")
+        // Test all curated back theme IDs
+        val backThemeIds =
+            listOf(
+                "theme_classic",
+                "theme_classic_blue",
+                "theme_standard",
+                "theme_standard_charcoal",
+                "theme_pattern",
+                "theme_poker_red",
+                "theme_filigree",
+                "theme_ember",
+            )
         backThemeIds.forEach { id ->
             assertNotNull(AssetProvider.getBackTheme(id), "Back theme ID '$id' should resolve")
         }
 
-        // Test all known symbol theme IDs
-        val symbolThemeIds = listOf("skin_classic", "skin_minimal", "skin_text", "skin_poker", "skin_traditional")
+        // Test all curated symbol theme IDs
+        val symbolThemeIds =
+            listOf("skin_classic", "skin_minimal", "skin_traditional", "skin_court", "skin_poker", "skin_elegant")
         symbolThemeIds.forEach { id ->
             assertNotNull(AssetProvider.getSymbolTheme(id), "Symbol theme ID '$id' should resolve")
         }

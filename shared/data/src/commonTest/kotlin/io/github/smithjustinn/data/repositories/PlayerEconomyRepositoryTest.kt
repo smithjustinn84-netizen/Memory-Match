@@ -103,7 +103,7 @@ class PlayerEconomyRepositoryTest {
             val repository = createRepository(backgroundScope)
             repository.unlockedItemIds.test {
                 val initial = awaitItem()
-                assertTrue(initial.contains("theme_standard"))
+                assertTrue(initial.contains("theme_classic"))
                 assertTrue(initial.contains("skin_classic"))
 
                 repository.unlockItem("item_1")
@@ -120,7 +120,7 @@ class PlayerEconomyRepositoryTest {
             val repository = createRepository(backgroundScope)
             repository.unlockedItemIds.test {
                 val initialItems = awaitItem()
-                assertTrue(initialItems.contains("theme_standard"))
+                assertTrue(initialItems.contains("theme_classic"))
                 assertTrue(initialItems.contains("skin_classic"))
 
                 repository.unlockItem("item_1")
@@ -171,16 +171,16 @@ class PlayerEconomyRepositoryTest {
     fun themeSelectionPersistence_preservesSelectedTheme() =
         runTest(testDispatcher) {
             val repo1 = createRepository(backgroundScope)
-            repo1.selectTheme(CardBackTheme.CLASSIC.id)
+            repo1.selectTheme(CardBackTheme.GEOMETRIC.id)
 
             // Second instance
             val repo2 = createRepository(backgroundScope)
             repo2.selectedTheme.test {
                 val first = awaitItem()
-                if (first == CardBackTheme.GEOMETRIC) {
-                    assertEquals(CardBackTheme.CLASSIC, awaitItem())
+                if (first == CardBackTheme.CLASSIC) {
+                    assertEquals(CardBackTheme.GEOMETRIC, awaitItem())
                 } else {
-                    assertEquals(CardBackTheme.CLASSIC, first)
+                    assertEquals(CardBackTheme.GEOMETRIC, first)
                 }
             }
         }
@@ -209,7 +209,7 @@ class PlayerEconomyRepositoryTest {
             val repository = createRepository(backgroundScope)
             repository.unlockedItemIds.test {
                 val items = awaitItem()
-                assertTrue(items.contains("theme_standard"), "Should contain theme_standard")
+                assertTrue(items.contains("theme_classic"), "Should contain theme_classic")
                 assertTrue(items.contains("skin_classic"), "Should contain skin_classic")
                 assertEquals(2, items.size)
             }
@@ -217,7 +217,7 @@ class PlayerEconomyRepositoryTest {
                 assertEquals(0L, awaitItem())
             }
             repository.selectedTheme.test {
-                assertEquals(CardBackTheme.GEOMETRIC, awaitItem())
+                assertEquals(CardBackTheme.CLASSIC, awaitItem())
             }
             repository.selectedSkin.test {
                 assertEquals(CardSymbolTheme.CLASSIC, awaitItem())
@@ -228,13 +228,13 @@ class PlayerEconomyRepositoryTest {
     fun themeSelection_handlesLegacyNames() =
         runTest(testDispatcher) {
             val repository = createRepository(backgroundScope)
-            repository.selectTheme("CLASSIC") // Old name format
+            repository.selectTheme("GEOMETRIC") // Old name format
             repository.selectedTheme.test {
                 val first = awaitItem()
-                if (first == CardBackTheme.GEOMETRIC) {
-                    assertEquals(CardBackTheme.CLASSIC, awaitItem())
+                if (first == CardBackTheme.CLASSIC) {
+                    assertEquals(CardBackTheme.GEOMETRIC, awaitItem())
                 } else {
-                    assertEquals(CardBackTheme.CLASSIC, first)
+                    assertEquals(CardBackTheme.GEOMETRIC, first)
                 }
             }
 

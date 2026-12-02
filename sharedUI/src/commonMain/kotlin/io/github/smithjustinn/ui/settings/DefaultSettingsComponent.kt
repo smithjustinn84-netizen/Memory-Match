@@ -78,7 +78,7 @@ class DefaultSettingsComponent(
                 cardBacks =
                     items.ownedOptions(
                         type = ShopItemType.THEME,
-                        defaultId = CardBackTheme.GEOMETRIC.id,
+                        defaultId = CardBackTheme.CLASSIC.id,
                         unlocked = unlocked,
                         selectedId = values[SELECTED_THEME_INDEX] as String,
                     ),

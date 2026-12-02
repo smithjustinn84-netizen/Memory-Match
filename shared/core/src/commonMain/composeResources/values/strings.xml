@@ -190,6 +190,9 @@
     <string name="shop_item_active">Active</string>
     <string name="shop_item_equip">Equip</string>
     <string name="shop_item_unlocked">Unlocked</string>
+    <string name="shop_section_card_faces">Card Faces</string>
+    <string name="shop_section_card_backs">Card Backs</string>
+    <string name="shop_section_upgrades">Upgrades</string>
 
     <!-- Score Breakdown -->
     <string name="score_combo_bonus_label_caps">COMBO BONUS</string>

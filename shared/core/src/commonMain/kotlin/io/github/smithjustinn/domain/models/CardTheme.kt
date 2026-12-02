@@ -16,7 +16,7 @@ enum class CardBackTheme(
 
     companion object {
         fun fromIdOrName(value: String): CardBackTheme =
-            entries.find { value.startsWith(it.id) || it.name == value } ?: GEOMETRIC
+            entries.find { value.startsWith(it.id) || it.name == value } ?: CLASSIC
     }
 }
 
@@ -26,14 +26,8 @@ enum class CardSymbolTheme(
 ) {
     CLASSIC("skin_classic"),
     MINIMAL("skin_minimal"),
-    TEXT_ONLY("skin_text"),
     POKER("skin_poker"),
-    NEON("skin_neon"),
-    RETRO("skin_retro"),
     ELEGANT("skin_elegant"),
-    CYBERPUNK("skin_cyberpunk"),
-    PIXEL("skin_pixel"),
-    FUTURISTIC("skin_futuristic"),
     COURT("skin_court"),
     TRADITIONAL("skin_traditional"),
     ;
@@ -46,7 +40,7 @@ enum class CardSymbolTheme(
 
 @Serializable
 data class CardTheme(
-    val back: CardBackTheme = CardBackTheme.GEOMETRIC,
+    val back: CardBackTheme = CardBackTheme.CLASSIC,
     val skin: CardSymbolTheme = CardSymbolTheme.CLASSIC,
     val backColorHex: String? = null,
 )

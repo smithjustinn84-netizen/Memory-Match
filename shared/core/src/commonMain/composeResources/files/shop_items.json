@@ -1,262 +1,108 @@
 [
   {
-    "id": "theme_standard",
-    "name": "Standard Theme",
-    "description": "The default geometric pattern.",
-    "price": 0,
-    "type": "THEME",
-    "hexColor": "#1A237E"
-  },
-  {
-    "id": "theme_standard_green",
-    "name": "Geometric Forest",
-    "description": "Deep forest green geometric pattern.",
-    "price": 400,
-    "type": "THEME",
-    "hexColor": "#1B5E20"
-  },
-  {
-    "id": "theme_standard_charcoal",
-    "name": "Geometric Onyx",
-    "description": "Sleek charcoal geometric pattern.",
-    "price": 400,
-    "type": "THEME",
-    "hexColor": "#263238"
-  },
-  {
-    "id": "theme_standard_orange",
-    "name": "Geometric Amber",
-    "description": "Vibrant orange geometric pattern.",
-    "price": 400,
-    "type": "THEME",
-    "hexColor": "#E65100"
-  },
-  {
-    "id": "theme_standard_pink",
-    "name": "Geometric Rose",
-    "description": "Elegant pink geometric pattern.",
-    "price": 400,
-    "type": "THEME",
-    "hexColor": "#880E4F"
-  },
-  {
     "id": "theme_classic",
-    "name": "Classic Theme",
-    "description": "Traditional card design.",
+    "name": "Classic Oxblood",
+    "description": "Framed diamond lattice in deep oxblood.",
     "price": 0,
     "type": "THEME",
     "hexColor": "#7A1F2B"
   },
   {
     "id": "theme_classic_blue",
-    "name": "Classic Azure",
-    "description": "Traditional design in deep blue.",
+    "name": "Classic Navy",
+    "description": "Framed diamond lattice in midnight navy.",
     "price": 400,
     "type": "THEME",
-    "hexColor": "#1A237E"
+    "hexColor": "#1C3F6E"
   },
   {
-    "id": "theme_classic_green",
-    "name": "Classic Emerald",
-    "description": "Traditional design in vibrant green.",
+    "id": "theme_standard",
+    "name": "Geometric Navy",
+    "description": "Crisp woven checkerboard in casino navy.",
     "price": 400,
     "type": "THEME",
-    "hexColor": "#1B5E20"
+    "hexColor": "#1C3F6E"
   },
   {
-    "id": "theme_classic_purple",
-    "name": "Classic Royal",
-    "description": "Traditional design in royal purple.",
+    "id": "theme_standard_charcoal",
+    "name": "Geometric Onyx",
+    "description": "Sleek woven checkerboard in slate charcoal.",
     "price": 400,
     "type": "THEME",
-    "hexColor": "#4527A0"
-  },
-  {
-    "id": "theme_classic_teal",
-    "name": "Classic Oceanic",
-    "description": "Traditional design in deep teal.",
-    "price": 400,
-    "type": "THEME",
-    "hexColor": "#004D40"
+    "hexColor": "#263238"
   },
   {
     "id": "theme_pattern",
-    "name": "Pattern Theme",
-    "description": "Intricate pattern design.",
+    "name": "Velvet Dots",
+    "description": "Gold pin-dot grid on deep royal plum.",
     "price": 800,
     "type": "THEME",
     "hexColor": "#4527A0"
-  },
-  {
-    "id": "theme_pattern_red",
-    "name": "Pattern Crimson",
-    "description": "Intricate pattern in deep red.",
-    "price": 800,
-    "type": "THEME",
-    "hexColor": "#B71C1C"
-  },
-  {
-    "id": "theme_pattern_blue",
-    "name": "Pattern Cobalt",
-    "description": "Intricate pattern in cobalt blue.",
-    "price": 800,
-    "type": "THEME",
-    "hexColor": "#1A237E"
-  },
-  {
-    "id": "theme_pattern_green",
-    "name": "Pattern Jade",
-    "description": "Intricate pattern in jade green.",
-    "price": 800,
-    "type": "THEME",
-    "hexColor": "#1B5E20"
-  },
-  {
-    "id": "theme_pattern_gold",
-    "name": "Pattern Gilded",
-    "description": "Intricate pattern in regal gold.",
-    "price": 2000,
-    "type": "THEME",
-    "hexColor": "#FFD700"
-  },
-  {
-    "id": "theme_poker",
-    "name": "Poker Theme",
-    "description": "Classic poker table aesthetic.",
-    "price": 800,
-    "type": "THEME",
-    "hexColor": "#004D40"
   },
   {
     "id": "theme_poker_red",
     "name": "Poker Cardinal",
-    "description": "Poker aesthetic in cardinal red.",
+    "description": "Two-tone casino stripes in cardinal red.",
     "price": 800,
     "type": "THEME",
-    "hexColor": "#B71C1C"
-  },
-  {
-    "id": "theme_poker_blue",
-    "name": "Poker Navy",
-    "description": "Poker aesthetic in navy blue.",
-    "price": 800,
-    "type": "THEME",
-    "hexColor": "#1A237E"
-  },
-  {
-    "id": "theme_poker_black",
-    "name": "Poker Midnight",
-    "description": "Poker aesthetic in midnight black.",
-    "price": 2000,
-    "type": "THEME",
-    "hexColor": "#121212"
-  },
-  {
-    "id": "theme_poker_gold",
-    "name": "Poker Executive",
-    "description": "Poker aesthetic in executive gold.",
-    "price": 2000,
-    "type": "THEME",
-    "hexColor": "#FFD700"
+    "hexColor": "#8E1C28"
   },
   {
     "id": "theme_filigree",
     "name": "Filigree",
-    "description": "Brass scrollwork on oxblood.",
-    "price": 1200,
+    "description": "Brass scrollwork engraved on oxblood.",
+    "price": 2000,
     "type": "THEME",
     "hexColor": "#7A1F2B"
   },
   {
     "id": "theme_ember",
     "name": "Ember",
-    "description": "Amber flames on coal.",
-    "price": 1200,
+    "description": "Amber and gold flames forged on coal.",
+    "price": 2000,
     "type": "THEME",
     "hexColor": "#17161A"
   },
   {
     "id": "skin_classic",
     "name": "Standard Face",
-    "description": "Classic card face design.",
+    "description": "Classic pips, ringed Ace of Spades, and court art.",
     "price": 0,
     "type": "CARD_SKIN"
   },
   {
     "id": "skin_minimal",
     "name": "Minimal Face",
-    "description": "Clean, minimalist card design.",
+    "description": "Bold center rank with crisp corner pips.",
+    "price": 400,
+    "type": "CARD_SKIN"
+  },
+  {
+    "id": "skin_traditional",
+    "name": "Traditional Face",
+    "description": "Heritage double-ended woodcut courts and classic pips.",
     "price": 800,
     "type": "CARD_SKIN"
   },
   {
-    "id": "skin_text",
-    "name": "Text-Only Face",
-    "description": "Simple text-based card face.",
-    "price": 400,
+    "id": "skin_court",
+    "name": "Court Face",
+    "description": "Suit-colored illustrated jacks, queens, and kings.",
+    "price": 800,
     "type": "CARD_SKIN"
   },
   {
     "id": "skin_poker",
     "name": "Poker Face",
-    "description": "Traditional poker card style.",
-    "price": 800,
-    "type": "CARD_SKIN"
-  },
-  {
-    "id": "skin_neon",
-    "name": "Neon Face",
-    "description": "Glowing neon card design.",
-    "price": 1000,
-    "type": "CARD_SKIN"
-  },
-  {
-    "id": "skin_retro",
-    "name": "Retro Face",
-    "description": "Classic 80s computer aesthetic.",
+    "description": "Jumbo serif indices with gilded casino borders.",
     "price": 800,
     "type": "CARD_SKIN"
   },
   {
     "id": "skin_elegant",
     "name": "Elegant Face",
-    "description": "Sophisticated and minimal serif design.",
+    "description": "Refined italic serif face with a fine inner frame.",
     "price": 1200,
-    "type": "CARD_SKIN"
-  },
-  {
-    "id": "skin_cyberpunk",
-    "name": "Cyberpunk Face",
-    "description": "High-tech, glitchy card design.",
-    "price": 1500,
-    "type": "CARD_SKIN"
-  },
-  {
-    "id": "skin_pixel",
-    "name": "Pixel Face",
-    "description": "Retro 8-bit pixelated card face.",
-    "price": 1200,
-    "type": "CARD_SKIN"
-  },
-  {
-    "id": "skin_futuristic",
-    "name": "Futuristic Face",
-    "description": "Sleek, data-driven card interface.",
-    "price": 1500,
-    "type": "CARD_SKIN"
-  },
-  {
-    "id": "skin_court",
-    "name": "Court Face",
-    "description": "Illustrated jacks, queens and kings.",
-    "price": 800,
-    "type": "CARD_SKIN"
-  },
-  {
-    "id": "skin_traditional",
-    "name": "Traditional Face",
-    "description": "Heritage double-ended court cards and classic pips.",
-    "price": 800,
     "type": "CARD_SKIN"
   },
   {
@@ -267,17 +113,17 @@
     "type": "FEATURE"
   },
   {
-    "id": "feature_third_eye",
-    "name": "Third Eye",
-    "description": "Unlocks a memory aid that marks cards you've already seen.",
-    "price": 2000,
-    "type": "FEATURE"
-  },
-  {
     "id": "feature_heat_shield",
     "name": "Heat Shield",
     "description": "Prevents your combo from breaking on the first mistake of the game.",
     "price": 1500,
+    "type": "FEATURE"
+  },
+  {
+    "id": "feature_third_eye",
+    "name": "Third Eye",
+    "description": "Unlocks a memory aid that marks cards you've already seen.",
+    "price": 2000,
     "type": "FEATURE"
   }
 ]

@@ -23,8 +23,8 @@ class JsonShopItemRepositoryTest {
             assertTrue(items.isNotEmpty(), "Shop items should not be empty")
 
             val firstItem = items.first()
-            assertEquals("theme_standard", firstItem.id)
-            assertEquals("Standard Theme", firstItem.name)
+            assertEquals("theme_classic", firstItem.id)
+            assertEquals("Classic Oxblood", firstItem.name)
             assertEquals(ShopItemType.THEME, firstItem.type)
         }
 

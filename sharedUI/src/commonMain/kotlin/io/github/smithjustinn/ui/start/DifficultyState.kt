@@ -10,7 +10,7 @@ data class DifficultyState(
     val selectedDifficulty: DifficultyLevel = DifficultyLevel.defaultLevels[1],
     val difficulties: List<DifficultyLevel> = DifficultyLevel.defaultLevels,
     val selectedMode: GameMode = GameMode.TIME_ATTACK,
-    val cardBackTheme: CardBackTheme = CardBackTheme.GEOMETRIC,
+    val cardBackTheme: CardBackTheme = CardBackTheme.CLASSIC,
     val cardSymbolTheme: CardSymbolTheme = CardSymbolTheme.CLASSIC,
     val areSuitsMultiColored: Boolean = false,
     val hasSavedGame: Boolean = false,

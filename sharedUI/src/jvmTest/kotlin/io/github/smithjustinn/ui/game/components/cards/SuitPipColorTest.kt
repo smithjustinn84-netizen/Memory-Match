@@ -51,17 +51,8 @@ class SuitPipColorTest {
         }
     }
 
-    // Text-only has no pips; Neon and Futuristic choose their own colour; Poker and Cyberpunk lay
-    // other colours (a gold glow, a magenta echo) over or beside the mark.
-    private fun facesWithPips() =
-        CardSymbolTheme.entries -
-            setOf(
-                CardSymbolTheme.TEXT_ONLY,
-                CardSymbolTheme.NEON,
-                CardSymbolTheme.FUTURISTIC,
-                CardSymbolTheme.POKER,
-                CardSymbolTheme.CYBERPUNK,
-            )
+    // Poker overlays a gold glow beside the mark.
+    private fun facesWithPips() = CardSymbolTheme.entries - setOf(CardSymbolTheme.POKER)
 
     private companion object {
         val TINT = Color(0xFF00FF00)

@@ -82,7 +82,7 @@ class PlayerEconomyRepositoryImpl(
     override val selectedTheme: StateFlow<CardBackTheme> =
         economyFlow.mapToStateFlow(
             scope = scope,
-            initialValue = CardBackTheme.GEOMETRIC,
+            initialValue = CardBackTheme.CLASSIC,
         ) { entity ->
             val themeId = entity?.selectedThemeId ?: PlayerEconomyEntity().selectedThemeId
             CardBackTheme.fromIdOrName(themeId)

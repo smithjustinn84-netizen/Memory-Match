@@ -191,7 +191,7 @@ object AssetProvider {
             contentAlignment = Alignment.Center,
         ) {
             CardBack(
-                theme = CardBackTheme.GEOMETRIC,
+                theme = CardBackTheme.CLASSIC,
                 backColor = backColor,
                 rotation = rememberUpdatedState(rotation),
             )

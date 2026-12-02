@@ -41,8 +41,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import io.github.smithjustinn.di.LocalAppGraph
+import io.github.smithjustinn.domain.models.CardBackTheme
+import io.github.smithjustinn.domain.models.CardSymbolTheme
 import io.github.smithjustinn.domain.models.ShopItem
 import io.github.smithjustinn.domain.models.ShopItemType
 import io.github.smithjustinn.resources.Res
@@ -55,6 +58,9 @@ import io.github.smithjustinn.resources.shop_bankroll_description
 import io.github.smithjustinn.resources.shop_item_active
 import io.github.smithjustinn.resources.shop_item_equip
 import io.github.smithjustinn.resources.shop_item_unlocked
+import io.github.smithjustinn.resources.shop_section_card_backs
+import io.github.smithjustinn.resources.shop_section_card_faces
+import io.github.smithjustinn.resources.shop_section_upgrades
 import io.github.smithjustinn.resources.shop_title
 import io.github.smithjustinn.services.AudioService
 import io.github.smithjustinn.services.HapticFeedbackType
@@ -212,6 +218,24 @@ private fun ShopItemsGrid(
     modifier: Modifier = Modifier,
 ) {
     val visibleItems = remember(state.items) { state.items.filter { it.isVisible } }
+    val cardFaces = remember(visibleItems) { visibleItems.filter { it.type == ShopItemType.CARD_SKIN } }
+    val cardBacks = remember(visibleItems) { visibleItems.filter { it.type == ShopItemType.THEME } }
+    val upgrades = remember(visibleItems) { visibleItems.filter { it.type == ShopItemType.FEATURE } }
+
+    val activeThemeId =
+        remember(cardBacks, state.activeThemeId) {
+            cardBacks.firstOrNull { it.id == state.activeThemeId }?.id ?: CardBackTheme.CLASSIC.id
+        }
+    val activeSkinId =
+        remember(cardFaces, state.activeSkinId) {
+            cardFaces.firstOrNull { it.id == state.activeSkinId }?.id ?: CardSymbolTheme.CLASSIC.id
+        }
+    val sections =
+        listOf(
+            Triple(SHOP_SECTION_FACES_KEY, stringResource(Res.string.shop_section_card_faces), cardFaces),
+            Triple(SHOP_SECTION_BACKS_KEY, stringResource(Res.string.shop_section_card_backs), cardBacks),
+            Triple(SHOP_SECTION_UPGRADES_KEY, stringResource(Res.string.shop_section_upgrades), upgrades),
+        )
 
     LazyVerticalGrid(
         columns = GridCells.Adaptive(minSize = 160.dp),
@@ -226,7 +250,7 @@ private fun ShopItemsGrid(
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         modifier = modifier.navigationBarsPadding(),
     ) {
-        item(span = { GridItemSpan(maxLineSpan) }) {
+        item(key = "ad_reward", span = { GridItemSpan(maxLineSpan) }) {
             ShopAdRewardCard(
                 isAvailable = state.isRewardedAdAvailable,
                 onWatchAd = onWatchAd,
@@ -234,37 +258,81 @@ private fun ShopItemsGrid(
             )
         }
 
-        // Bolt: Add stable keys to LazyGrid items to prevent unnecessary recompositions
-        // when list state changes (e.g., items added/removed).
-        items(
-            items = visibleItems,
-            key = { item -> item.id },
-        ) { item ->
-            val isEquipped =
-                when (item.type) {
-                    ShopItemType.THEME -> item.id == state.activeThemeId
-                    ShopItemType.CARD_SKIN -> item.id == state.activeSkinId
-                    ShopItemType.FEATURE -> false // Features are not equippable
+        sections.forEach { (sectionKey, title, sectionItems) ->
+            if (sectionItems.isNotEmpty()) {
+                item(key = sectionKey, span = { GridItemSpan(maxLineSpan) }) {
+                    ShopSectionHeader(title = title)
                 }
 
-            val isUnlocked = state.unlockedItemIds.contains(item.id)
-            val shopItemState =
-                when {
-                    isEquipped -> ShopItemState.Equipped
-                    isUnlocked && item.type == ShopItemType.FEATURE -> ShopItemState.UnlockedFeature
-                    isUnlocked -> ShopItemState.Owned
-                    else -> ShopItemState.Locked(item.price, state.balance >= item.price)
-                }
+                // Bolt: Add stable keys to LazyGrid items to prevent unnecessary recompositions
+                // when list state changes (e.g., items added/removed).
+                items(
+                    items = sectionItems,
+                    key = { item -> item.id },
+                ) { item ->
+                    val shopItemState =
+                        resolveShopItemState(
+                            item = item,
+                            activeThemeId = activeThemeId,
+                            activeSkinId = activeSkinId,
+                            unlockedItemIds = state.unlockedItemIds,
+                            balance = state.balance,
+                        )
 
-            ShopItemCard(
-                item = item,
-                shopItemState = shopItemState,
-                onBuy = { onBuyItem(item) },
-                onEquip = { onEquipItem(item) },
-                modifier = Modifier.fillMaxWidth(),
-            )
+                    ShopItemCard(
+                        item = item,
+                        shopItemState = shopItemState,
+                        onBuy = { onBuyItem(item) },
+                        onEquip = { onEquipItem(item) },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            }
         }
     }
+}
+
+private fun resolveShopItemState(
+    item: ShopItem,
+    activeThemeId: String,
+    activeSkinId: String,
+    unlockedItemIds: Set<String>,
+    balance: Long,
+): ShopItemState {
+    val isEquipped =
+        when (item.type) {
+            ShopItemType.THEME -> item.id == activeThemeId
+            ShopItemType.CARD_SKIN -> item.id == activeSkinId
+            ShopItemType.FEATURE -> false // Features are not equippable
+        }
+    val isDefaultStarter =
+        (item.type == ShopItemType.THEME && item.id == CardBackTheme.CLASSIC.id) ||
+            (item.type == ShopItemType.CARD_SKIN && item.id == CardSymbolTheme.CLASSIC.id)
+    val isUnlocked = isDefaultStarter || unlockedItemIds.contains(item.id)
+
+    return when {
+        isEquipped -> ShopItemState.Equipped
+        isUnlocked && item.type == ShopItemType.FEATURE -> ShopItemState.UnlockedFeature
+        isUnlocked -> ShopItemState.Owned
+        else -> ShopItemState.Locked(item.price, balance >= item.price)
+    }
+}
+
+@Composable
+private fun ShopSectionHeader(
+    title: String,
+    modifier: Modifier = Modifier,
+) {
+    Text(
+        text = title.uppercase(),
+        style = PokerTheme.typography.labelMedium.copy(letterSpacing = SECTION_LABEL_LETTER_SPACING_EM.em),
+        color = PokerTheme.colors.goldenYellow,
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(top = SECTION_HEADER_TOP_PADDING_DP.dp)
+                .semantics { heading() },
+    )
 }
 
 @Composable
@@ -506,3 +574,8 @@ private const val NAME_MIN_SP = 12
 private const val NAME_MAX_SP = 16
 private const val AD_ICON_SIZE_DP = 48
 private const val AD_ICON_DISABLED_ALPHA = 0.3f
+private const val SECTION_HEADER_TOP_PADDING_DP = 8
+private const val SECTION_LABEL_LETTER_SPACING_EM = 0.08f
+private const val SHOP_SECTION_FACES_KEY = "section_card_faces"
+private const val SHOP_SECTION_BACKS_KEY = "section_card_backs"
+private const val SHOP_SECTION_UPGRADES_KEY = "section_upgrades"
