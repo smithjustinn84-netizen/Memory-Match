@@ -1,6 +1,6 @@
 # Balance simulation
 
-Simulated players play seeded games through the real `GameReducer`; `BalanceSimulationTest` checks the simulated host against `GameStateMachine`. [baseline.md](baseline.md) holds the numbers before December 2026's tuning and is kept as history. [current.md](current.md) holds what ships now, with candidate A adopted. To regenerate it:
+Simulated players play seeded games through the real `GameReducer`; `BalanceSimulationTest` checks the simulated host against `GameStateMachine`. [baseline.md](baseline.md) holds the numbers before December 2026's tuning and is kept as history. [current.md](current.md) holds what ships now: candidate A and the Daily Challenge time bonus. To regenerate it:
 
 `./gradlew :shared:core:jvmTest --tests '*BalanceReportTest*' -PbalanceReport=docs/balance/current.md`
 
@@ -41,11 +41,11 @@ Full tables and the targets are in [candidates.md](candidates.md). **A was adopt
 
 ## Daily Challenge time bonus
 
-Full tables and targets are in [daily.md](daily.md). Nothing has shipped. Only Daily Challenge reads `timeBonusPerPair` and `timePenaltyPerSecond`, so Time Attack is unaffected.
+Full tables and targets are in [daily.md](daily.md). **700 per pair and 50/s was adopted on 2 December 2026.** Only Daily Challenge reads `timeBonusPerPair` and `timePenaltyPerSecond`, so Time Attack is unaffected.
 
 | Per pair, penalty | 1 Score | 2 Move share | 3 Time share | 4 Speed counts | 5 Bonus reached | 6 Chips |
 | --- | --- | --- | --- | --- | --- | --- |
-| Now: 50, 1/s | no | no | no | no | yes | yes |
+| With A: 50, 1/s | no | no | no | no | yes | yes |
 | 600, 1/s | yes | yes | yes | no | yes | yes |
 | 400, 20/s | no | yes | yes | no | yes | yes |
 | 500, 30/s | no | yes | yes | no | yes | yes |

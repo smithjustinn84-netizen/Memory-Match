@@ -88,8 +88,8 @@ data class ScoringConfig(
     companion object {
         const val DEFAULT_BASE_MATCH_POINTS = 100
         const val DEFAULT_COMBO_BONUS_POINTS = 50
-        const val DEFAULT_TIME_BONUS_PER_PAIR = 50
-        const val DEFAULT_TIME_PENALTY_PER_SECOND = 1
+        const val DEFAULT_TIME_BONUS_PER_PAIR = 700
+        const val DEFAULT_TIME_PENALTY_PER_SECOND = 50
         const val DEFAULT_MOVE_BONUS_MULTIPLIER = 3800
         const val DEFAULT_HEAT_MODE_THRESHOLD = 3
         const val DEFAULT_DOUBLE_DOWN_PENALTY = 500
