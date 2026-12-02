@@ -2,7 +2,6 @@ package io.github.smithjustinn.ui.start
 
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.essenty.lifecycle.doOnResume
-import io.github.smithjustinn.di.AppGraph
 import io.github.smithjustinn.domain.models.DifficultyLevel
 import io.github.smithjustinn.domain.models.DifficultyType
 import io.github.smithjustinn.domain.models.GameMode
@@ -18,7 +17,7 @@ import kotlin.time.Clock
 
 class DefaultStartComponent(
     componentContext: ComponentContext,
-    appGraph: AppGraph,
+    dependencies: StartDependencies,
     private val onNavigateToGame: (
         pairs: Int,
         mode: GameMode,
@@ -31,17 +30,17 @@ class DefaultStartComponent(
     private val onNavigateToDebug: () -> Unit,
 ) : StartComponent,
     ComponentContext by componentContext {
-    private val dispatchers = appGraph.coroutineDispatchers
+    private val dispatchers = dependencies.dispatchers
     private val scope = lifecycle.componentScope(dispatchers.mainImmediate)
 
     private val _state = MutableStateFlow(DifficultyState())
     override val state: StateFlow<DifficultyState> = _state.asStateFlow()
 
-    private val gameStateRepository = appGraph.gameStateRepository
-    private val settingsRepository = appGraph.settingsRepository
-    private val dailyChallengeRepository = appGraph.dailyChallengeRepository
-    private val logger = appGraph.logger
-    private val playerEconomyRepository = appGraph.playerEconomyRepository
+    private val gameStateRepository = dependencies.gameStateRepository
+    private val settingsRepository = dependencies.settingsRepository
+    private val dailyChallengeRepository = dependencies.dailyChallengeRepository
+    private val logger = dependencies.logger
+    private val playerEconomyRepository = dependencies.playerEconomyRepository
 
     init {
         scope.launch {

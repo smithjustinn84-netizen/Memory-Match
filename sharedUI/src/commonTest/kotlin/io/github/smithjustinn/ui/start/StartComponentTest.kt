@@ -266,7 +266,7 @@ class StartComponentTest : BaseComponentTest() {
     private fun createDefaultComponent(lifecycle: Lifecycle): DefaultStartComponent =
         DefaultStartComponent(
             componentContext = DefaultComponentContext(lifecycle = lifecycle),
-            appGraph = context.appGraph,
+            dependencies = context.startDependencies,
             onNavigateToGame = { pairs, mode, difficulty, isNewGame ->
                 navigatedToGame = GameNavArgs(pairs, mode, difficulty, isNewGame)
             },

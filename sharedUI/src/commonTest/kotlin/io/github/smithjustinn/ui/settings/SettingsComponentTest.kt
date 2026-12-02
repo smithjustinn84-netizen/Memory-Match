@@ -236,7 +236,10 @@ class SettingsComponentTest : BaseComponentTest() {
     private fun createComponent(lifecycle: Lifecycle): DefaultSettingsComponent =
         DefaultSettingsComponent(
             componentContext = DefaultComponentContext(lifecycle = lifecycle),
-            appGraph = context.appGraph,
+            settingsRepository = context.settingsRepository,
+            playerEconomyRepository = context.playerEconomyRepository,
+            shopItemRepository = context.shopItemRepository,
+            setActiveCosmeticUseCase = context.appGraph.setActiveCosmeticUseCase,
             onBackClicked = {},
         )
 }

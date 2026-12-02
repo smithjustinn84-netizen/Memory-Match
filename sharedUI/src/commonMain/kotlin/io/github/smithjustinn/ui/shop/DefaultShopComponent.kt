@@ -1,7 +1,6 @@
 package io.github.smithjustinn.ui.shop
 
 import com.arkivanov.decompose.ComponentContext
-import io.github.smithjustinn.di.AppGraph
 import io.github.smithjustinn.domain.models.ShopItem
 import io.github.smithjustinn.resources.Res
 import io.github.smithjustinn.resources.ad_unit_id
@@ -21,24 +20,23 @@ import kotlin.time.Clock
 
 class DefaultShopComponent(
     componentContext: ComponentContext,
-    private val appGraph: AppGraph,
+    private val dependencies: ShopDependencies,
     private val onBackClicked: () -> Unit,
 ) : ShopComponent,
     ComponentContext by componentContext {
-    // All dependencies now come from AppGraph (Metro DI)
-    private val buyItemUseCase = appGraph.buyItemUseCase
-    private val getPlayerBalanceUseCase = appGraph.getPlayerBalanceUseCase
-    private val getShopItemsUseCase = appGraph.getShopItemsUseCase
-    private val setActiveCosmeticUseCase = appGraph.setActiveCosmeticUseCase
-    private val playerEconomyRepository = appGraph.playerEconomyRepository
-    private val hapticsService = appGraph.hapticsService
+    private val buyItemUseCase = dependencies.buyItemUseCase
+    private val getPlayerBalanceUseCase = dependencies.getPlayerBalanceUseCase
+    private val getShopItemsUseCase = dependencies.getShopItemsUseCase
+    private val setActiveCosmeticUseCase = dependencies.setActiveCosmeticUseCase
+    private val playerEconomyRepository = dependencies.playerEconomyRepository
+    private val hapticsService = dependencies.hapticsService
 
     private val _state = MutableStateFlow(ShopState())
     override val state: StateFlow<ShopState> = _state.asStateFlow()
 
     private var lastAdShownTimestamp = 0L
 
-    private val scope = lifecycle.componentScope(appGraph.coroutineDispatchers.mainImmediate)
+    private val scope = lifecycle.componentScope(dependencies.dispatchers.mainImmediate)
 
     init {
         // Initial ad availability
@@ -50,7 +48,7 @@ class DefaultShopComponent(
             val themeIdFlow = playerEconomyRepository.selectedThemeId
             val skinIdFlow = playerEconomyRepository.selectedSkinId
             val allItems =
-                withContext(appGraph.coroutineDispatchers.io) {
+                withContext(dependencies.dispatchers.io) {
                     getShopItemsUseCase()
                 }
 
@@ -110,9 +108,9 @@ class DefaultShopComponent(
     override fun onWatchAdForRewardClicked() {
         if (!_state.value.isRewardedAdAvailable) return
 
-        appGraph.adService.showRewardedAd {
+        dependencies.adService.showRewardedAd {
             scope.launch {
-                appGraph.earnCurrencyUseCase.execute(REWARDED_AD_CHIPS_AMOUNT)
+                dependencies.earnCurrencyUseCase.execute(REWARDED_AD_CHIPS_AMOUNT)
                 hapticsService.performHapticFeedback(HapticFeedbackType.LONG_PRESS)
 
                 // Update cooldown
@@ -129,7 +127,7 @@ class DefaultShopComponent(
                     ) {
                         "test_ad_unit_id"
                     }
-                appGraph.adService.loadRewardedAd(adUnitId)
+                dependencies.adService.loadRewardedAd(adUnitId)
             }
         }
     }

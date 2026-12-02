@@ -2,11 +2,14 @@ package io.github.smithjustinn.ui.settings
 
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.essenty.lifecycle.doOnDestroy
-import io.github.smithjustinn.di.AppGraph
 import io.github.smithjustinn.domain.models.CardBackTheme
 import io.github.smithjustinn.domain.models.CardSymbolTheme
 import io.github.smithjustinn.domain.models.ShopItem
 import io.github.smithjustinn.domain.models.ShopItemType
+import io.github.smithjustinn.domain.repositories.PlayerEconomyRepository
+import io.github.smithjustinn.domain.repositories.SettingsRepository
+import io.github.smithjustinn.domain.repositories.ShopItemRepository
+import io.github.smithjustinn.domain.usecases.economy.SetActiveCosmeticUseCase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -29,15 +32,15 @@ private const val SHOP_ITEMS_INDEX = 9
 
 class DefaultSettingsComponent(
     componentContext: ComponentContext,
-    appGraph: AppGraph,
+    private val settingsRepository: SettingsRepository,
+    private val playerEconomyRepository: PlayerEconomyRepository,
+    private val shopItemRepository: ShopItemRepository,
+    private val setActiveCosmeticUseCase: SetActiveCosmeticUseCase,
     private val onBackClicked: () -> Unit,
 ) : SettingsComponent,
     ComponentContext by componentContext {
     private val scope = CoroutineScope(Dispatchers.Main.immediate + SupervisorJob())
 
-    private val settingsRepository = appGraph.settingsRepository
-    private val playerEconomyRepository = appGraph.playerEconomyRepository
-    private val setActiveCosmeticUseCase = appGraph.setActiveCosmeticUseCase
     private val shopItems = MutableStateFlow<List<ShopItem>>(emptyList())
 
     private val _events = Channel<SettingsUiEvent>(Channel.BUFFERED)
@@ -114,7 +117,7 @@ class DefaultSettingsComponent(
 
     init {
         lifecycle.doOnDestroy { scope.cancel() }
-        scope.launch { shopItems.value = appGraph.shopItemRepository.getShopItems() }
+        scope.launch { shopItems.value = shopItemRepository.getShopItems() }
     }
 
     override fun selectCardBack(id: String) = equip(id, ShopItemType.THEME)

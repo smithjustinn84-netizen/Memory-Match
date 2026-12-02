@@ -1,10 +1,11 @@
 package io.github.smithjustinn.ui.stats
 
+import co.touchlab.kermit.Logger
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.essenty.lifecycle.doOnDestroy
-import io.github.smithjustinn.di.AppGraph
 import io.github.smithjustinn.domain.models.DifficultyLevel
 import io.github.smithjustinn.domain.models.GameMode
+import io.github.smithjustinn.domain.repositories.LeaderboardRepository
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -27,14 +28,12 @@ import kotlinx.coroutines.flow.update
 @OptIn(ExperimentalCoroutinesApi::class)
 class DefaultStatsComponent(
     componentContext: ComponentContext,
-    appGraph: AppGraph,
+    private val leaderboardRepository: LeaderboardRepository,
+    private val logger: Logger,
     private val onBackClicked: () -> Unit,
 ) : StatsComponent,
     ComponentContext by componentContext {
     private val scope = CoroutineScope(Dispatchers.Main.immediate + SupervisorJob())
-
-    private val leaderboardRepository = appGraph.leaderboardRepository
-    private val logger = appGraph.logger
 
     private val _state = MutableStateFlow(StatsState())
     override val state: StateFlow<StatsState> = _state.asStateFlow()

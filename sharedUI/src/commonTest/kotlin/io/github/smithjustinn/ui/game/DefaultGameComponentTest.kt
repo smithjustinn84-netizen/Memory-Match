@@ -267,7 +267,7 @@ class DefaultGameComponentTest : BaseComponentTest() {
     ): DefaultGameComponent =
         DefaultGameComponent(
             componentContext = DefaultComponentContext(lifecycle = lifecycle),
-            appGraph = context.appGraph,
+            dependencies = context.gameDependencies,
             args = args,
             onBackClicked = {},
         )

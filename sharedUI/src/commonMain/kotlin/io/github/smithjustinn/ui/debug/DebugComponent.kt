@@ -1,11 +1,11 @@
 package io.github.smithjustinn.ui.debug
 
 import com.arkivanov.decompose.ComponentContext
-import io.github.smithjustinn.di.AppGraph
 import io.github.smithjustinn.domain.repositories.PlayerEconomyRepository
 import io.github.smithjustinn.domain.services.AdService
 import io.github.smithjustinn.resources.Res
 import io.github.smithjustinn.resources.ad_unit_id
+import io.github.smithjustinn.utils.CoroutineDispatchers
 import io.github.smithjustinn.utils.componentScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -52,18 +52,17 @@ data class DebugState(
 
 class DefaultDebugComponent(
     componentContext: ComponentContext,
-    private val appGraph: AppGraph,
+    private val economyRepository: PlayerEconomyRepository,
+    private val adService: AdService,
+    dispatchers: CoroutineDispatchers,
     private val onBackClicked: () -> Unit,
 ) : DebugComponent,
     ComponentContext by componentContext {
     private val _state = MutableStateFlow(DebugState())
     override val state: StateFlow<DebugState> = _state.asStateFlow()
 
-    private val economyRepository: PlayerEconomyRepository = appGraph.playerEconomyRepository
-    private val adService: AdService = appGraph.adService
-
     // Use lifecycle.componentScope extension
-    private val scope = lifecycle.componentScope(appGraph.coroutineDispatchers.mainImmediate)
+    private val scope = lifecycle.componentScope(dispatchers.mainImmediate)
 
     init {
         economyRepository.balance

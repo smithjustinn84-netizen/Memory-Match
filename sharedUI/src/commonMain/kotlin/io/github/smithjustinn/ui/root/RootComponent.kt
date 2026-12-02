@@ -130,7 +130,7 @@ class DefaultRootComponent(
     private fun createStartComponent(componentContext: ComponentContext): StartComponent =
         DefaultStartComponent(
             componentContext = componentContext,
-            appGraph = appGraph,
+            dependencies = appGraph.startDependencies,
             onNavigateToGame =
                 @OptIn(DelicateDecomposeApi::class) { pairs, mode, difficulty, forceNewGame ->
                     navigation.push(
@@ -167,7 +167,7 @@ class DefaultRootComponent(
     ): GameComponent =
         DefaultGameComponent(
             componentContext = componentContext,
-            appGraph = appGraph,
+            dependencies = appGraph.gameDependencies,
             args =
                 GameArgs(
                     pairCount = config.pairs,
@@ -182,28 +182,34 @@ class DefaultRootComponent(
     private fun createSettingsComponent(componentContext: ComponentContext): SettingsComponent =
         DefaultSettingsComponent(
             componentContext = componentContext,
-            appGraph = appGraph,
+            settingsRepository = appGraph.settingsRepository,
+            playerEconomyRepository = appGraph.playerEconomyRepository,
+            shopItemRepository = appGraph.shopItemRepository,
+            setActiveCosmeticUseCase = appGraph.setActiveCosmeticUseCase,
             onBackClicked = navigation::pop,
         )
 
     private fun createShopComponent(componentContext: ComponentContext): ShopComponent =
         DefaultShopComponent(
             componentContext = componentContext,
-            appGraph = appGraph,
+            dependencies = appGraph.shopDependencies,
             onBackClicked = navigation::pop,
         )
 
     private fun createStatsComponent(componentContext: ComponentContext): StatsComponent =
         DefaultStatsComponent(
             componentContext = componentContext,
-            appGraph = appGraph,
+            leaderboardRepository = appGraph.leaderboardRepository,
+            logger = appGraph.logger,
             onBackClicked = navigation::pop,
         )
 
     private fun createDebugComponent(componentContext: ComponentContext): DebugComponent =
         DefaultDebugComponent(
             componentContext = componentContext,
-            appGraph = appGraph,
+            economyRepository = appGraph.playerEconomyRepository,
+            adService = appGraph.adService,
+            dispatchers = appGraph.coroutineDispatchers,
             onBackClicked = navigation::pop,
         )
 

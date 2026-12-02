@@ -2,7 +2,6 @@ package io.github.smithjustinn.ui.game
 
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.essenty.lifecycle.doOnDestroy
-import io.github.smithjustinn.di.AppGraph
 import io.github.smithjustinn.domain.GameAction
 import io.github.smithjustinn.domain.GameEffect
 import io.github.smithjustinn.domain.GameStateMachine
@@ -44,12 +43,12 @@ import kotlin.time.Duration.Companion.minutes
 
 class DefaultGameComponent(
     componentContext: ComponentContext,
-    private val appGraph: AppGraph,
+    private val dependencies: GameDependencies,
     private val args: GameArgs,
     private val onBackClicked: () -> Unit,
 ) : GameComponent,
     ComponentContext by componentContext {
-    private val dispatchers = appGraph.coroutineDispatchers
+    private val dispatchers = dependencies.dispatchers
     private val scope = lifecycle.componentScope(dispatchers.mainImmediate)
 
     private var gameSessionJob: Job? = null
@@ -90,7 +89,7 @@ class DefaultGameComponent(
 
             startGame(args)
 
-            val shopItems = appGraph.shopItemRepository.getShopItems()
+            val shopItems = dependencies.shopItemRepository.getShopItems()
 
             launch { observeGameStats() }
 
@@ -101,8 +100,8 @@ class DefaultGameComponent(
     }
 
     private fun createSettingsFlow(): Flow<GameSettingsState> {
-        val settings = appGraph.settingsRepository
-        val unlockedIds = appGraph.playerEconomyRepository.unlockedItemIds
+        val settings = dependencies.settingsRepository
+        val unlockedIds = dependencies.playerEconomyRepository.unlockedItemIds
 
         val validThirdEye =
             combine(settings.isThirdEyeEnabled, unlockedIds) { enabled, ids ->
@@ -149,7 +148,7 @@ class DefaultGameComponent(
     }
 
     private suspend fun observeGameStats() {
-        appGraph.gameStatsRepository.getAllStats().collect { statsList ->
+        dependencies.gameStatsRepository.getAllStats().collect { statsList ->
             val totalGames = statsList.sumOf { it.gamesPlayed }
             _state.update { it.copy(totalGamesPlayed = totalGames) }
         }
@@ -161,25 +160,25 @@ class DefaultGameComponent(
             try {
                 getString(Res.string.ad_unit_id)
             } catch (e: Exception) {
-                appGraph.logger.w(e) { "Failed to load ad unit ID" }
+                dependencies.logger.w(e) { "Failed to load ad unit ID" }
                 return
             }
 
         // Observe ad loaded state and update UI
         scope.launch {
-            appGraph.adService.isAdLoaded.collect {
+            dependencies.adService.isAdLoaded.collect {
                 updateAdAvailability()
             }
         }
 
-        appGraph.adService.loadRewardedAd(adUnitId)
+        dependencies.adService.loadRewardedAd(adUnitId)
     }
 
     private suspend fun observeTheme(shopItems: List<ShopItem>) {
         combine(
-            appGraph.playerEconomyRepository.selectedThemeId,
-            appGraph.playerEconomyRepository.selectedSkin,
-            appGraph.settingsRepository.areSuitsMultiColored,
+            dependencies.playerEconomyRepository.selectedThemeId,
+            dependencies.playerEconomyRepository.selectedSkin,
+            dependencies.settingsRepository.areSuitsMultiColored,
         ) { themeId: String, skin: CardSymbolTheme, multiColor: Boolean ->
             val theme = CardBackTheme.fromIdOrName(themeId)
             val hexColor = shopItems.find { item -> item.id == themeId }?.hexColor
@@ -204,7 +203,7 @@ class DefaultGameComponent(
         // Flush the old machine state in the background using application scope
         // to ensure it completes even if this component is being destroyed.
         oldMachine?.let { machine ->
-            appGraph.applicationScope.launch(dispatchers.io) {
+            dependencies.applicationScope.launch(dispatchers.io) {
                 machine.flush()
             }
         }
@@ -221,14 +220,14 @@ class DefaultGameComponent(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                appGraph.logger.e(e) { "Error starting game" }
+                dependencies.logger.e(e) { "Error starting game" }
             }
         }
     }
 
     private fun loadGameStats(pairCount: Int) {
         activeGameScope?.launch {
-            appGraph.getGameStatsUseCase(pairCount).collect { stats ->
+            dependencies.getGameStatsUseCase(pairCount).collect { stats ->
                 _state.update {
                     it.copy(
                         bestScore = stats?.bestScore ?: 0,
@@ -240,7 +239,7 @@ class DefaultGameComponent(
     }
 
     private suspend fun initializeGameState(args: GameArgs): GameInitResult {
-        val savedGame = if (args.forceNewGame) null else appGraph.getSavedGameUseCase()
+        val savedGame = if (args.forceNewGame) null else dependencies.getSavedGameUseCase()
         return if (savedGame != null && isSavedGameValid(savedGame, args.pairCount, args.mode, args.difficulty)) {
             GameInitResult(savedGame.gameState, savedGame.elapsedTimeSeconds, isResumed = true)
         } else {
@@ -352,7 +351,7 @@ class DefaultGameComponent(
         seed: Long?,
     ): MemoryGameState {
         val initialState =
-            appGraph
+            dependencies
                 .startNewGameUseCase(
                     pairCount = pairCount,
                     mode = mode,
@@ -450,7 +449,7 @@ class DefaultGameComponent(
             )
         }
         scope.launch {
-            appGraph.earnCurrencyUseCase.execute(effect.amount)
+            dependencies.earnCurrencyUseCase.execute(effect.amount)
         }
     }
 
@@ -479,7 +478,7 @@ class DefaultGameComponent(
         val currentState = _state.value
         if (!currentState.canShowRewardedAd || currentState.game.mode != GameMode.TIME_ATTACK) return
 
-        appGraph.adService.showRewardedAd { bonusSeconds ->
+        dependencies.adService.showRewardedAd { bonusSeconds ->
             scope.launch {
                 gameStateMachine?.dispatch(GameAction.AddTime(bonusSeconds))
 
@@ -489,7 +488,7 @@ class DefaultGameComponent(
 
                 // Reload ad for next time
                 val adUnitId = getString(Res.string.ad_unit_id)
-                appGraph.adService.loadRewardedAd(adUnitId)
+                dependencies.adService.loadRewardedAd(adUnitId)
             }
         }
     }
@@ -498,9 +497,9 @@ class DefaultGameComponent(
         val currentState = _state.value
         if (!currentState.canShowRewardedAd || !currentState.canDoubleRewards || hasDoubledRewards) return
 
-        appGraph.adService.showRewardedAd {
+        dependencies.adService.showRewardedAd {
             scope.launch {
-                appGraph.earnCurrencyUseCase.execute(lastEarnedAmount)
+                dependencies.earnCurrencyUseCase.execute(lastEarnedAmount)
                 hasDoubledRewards = true
                 _state.update { it.copy(canDoubleRewards = false) }
 
@@ -510,7 +509,7 @@ class DefaultGameComponent(
 
                 // Reload ad for next time
                 val adUnitId = getString(Res.string.ad_unit_id)
-                appGraph.adService.loadRewardedAd(adUnitId)
+                dependencies.adService.loadRewardedAd(adUnitId)
             }
         }
     }
@@ -519,7 +518,7 @@ class DefaultGameComponent(
         val now = Clock.System.now().toEpochMilliseconds()
         val timeSinceLastAd = now - lastAdShownTimestamp
         val isCooldownOver = timeSinceLastAd >= AD_COOLDOWN_MILLIS
-        val isAdReady = appGraph.adService.isAdLoaded.value
+        val isAdReady = dependencies.adService.isAdLoaded.value
 
         val isAvailable = isCooldownOver && isAdReady
         _state.update { it.copy(isRewardedAdAvailable = isAvailable) }
@@ -549,7 +548,7 @@ class DefaultGameComponent(
             val isLeaderboardEligible = args.mode == GameMode.DAILY_CHALLENGE || args.seed == null
 
             if (isLeaderboardEligible) {
-                appGraph.saveGameResultUseCase(
+                dependencies.saveGameResultUseCase(
                     pairCount = wonState.pairCount,
                     score = wonState.score,
                     timeSeconds = _state.value.elapsedTimeSeconds, // Or from wonState / internal stat
@@ -559,7 +558,7 @@ class DefaultGameComponent(
             }
 
             handleDailyChallenge(wonState)
-            appGraph.clearSavedGameUseCase()
+            dependencies.clearSavedGameUseCase()
         }
     }
 
@@ -567,13 +566,13 @@ class DefaultGameComponent(
         // Game Over logic already mostly handled by state update in Machine
         // Helper to clear save
         scope.launch {
-            appGraph.clearSavedGameUseCase()
+            dependencies.clearSavedGameUseCase()
         }
     }
 
     private suspend fun handleDailyChallenge(bonuses: MemoryGameState) {
         if (bonuses.mode == GameMode.DAILY_CHALLENGE) {
-            appGraph.dailyChallengeRepository.saveChallengeResult(
+            dependencies.dailyChallengeRepository.saveChallengeResult(
                 Clock.System.now().toEpochMilliseconds() / GameConstants.MILLIS_IN_DAY,
                 bonuses.score,
                 _state.value.elapsedTimeSeconds,
@@ -589,8 +588,8 @@ class DefaultGameComponent(
     override fun onToggleAudio() {
         scope.launch {
             val enabled = !(_state.value.isMusicEnabled || _state.value.isSoundEnabled)
-            appGraph.settingsRepository.setMusicEnabled(enabled)
-            appGraph.settingsRepository.setSoundEnabled(enabled)
+            dependencies.settingsRepository.setMusicEnabled(enabled)
+            dependencies.settingsRepository.setSoundEnabled(enabled)
         }
     }
 
@@ -598,8 +597,8 @@ class DefaultGameComponent(
         if (isComplete) {
             scope.launch {
                 _state.update { it.copy(showWalkthrough = false) }
-                appGraph.settingsRepository.setWalkthroughCompleted(true)
-                if (appGraph.settingsRepository.isPeekEnabled.first()) {
+                dependencies.settingsRepository.setWalkthroughCompleted(true)
+                if (dependencies.settingsRepository.isPeekEnabled.first()) {
                     startPeekSequence()
                 } else {
                     gameStateMachine?.dispatch(GameAction.StartGame)
@@ -625,11 +624,11 @@ class DefaultGameComponent(
         game: MemoryGameState,
         time: Long,
     ) {
-        appGraph.applicationScope.launch(appGraph.coroutineDispatchers.io) {
+        dependencies.applicationScope.launch(dependencies.dispatchers.io) {
             if (game.isGameOver) {
-                appGraph.clearSavedGameUseCase()
+                dependencies.clearSavedGameUseCase()
             } else if (game.cards.isNotEmpty()) {
-                appGraph.saveGameStateUseCase(game, time)
+                dependencies.saveGameStateUseCase(game, time)
             }
         }
     }

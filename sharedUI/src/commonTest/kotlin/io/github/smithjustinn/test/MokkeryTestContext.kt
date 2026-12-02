@@ -19,7 +19,10 @@ import io.github.smithjustinn.domain.repositories.PlayerEconomyRepository
 import io.github.smithjustinn.domain.repositories.SettingsRepository
 import io.github.smithjustinn.domain.repositories.ShopItemRepository
 import io.github.smithjustinn.domain.services.AdService
+import io.github.smithjustinn.domain.usecases.economy.BuyItemUseCase
 import io.github.smithjustinn.domain.usecases.economy.DefaultEarnCurrencyUseCase
+import io.github.smithjustinn.domain.usecases.economy.GetPlayerBalanceUseCase
+import io.github.smithjustinn.domain.usecases.economy.GetShopItemsUseCase
 import io.github.smithjustinn.domain.usecases.economy.SetActiveCosmeticUseCase
 import io.github.smithjustinn.domain.usecases.game.ClearSavedGameUseCase
 import io.github.smithjustinn.domain.usecases.game.GetSavedGameUseCase
@@ -29,6 +32,9 @@ import io.github.smithjustinn.domain.usecases.stats.GetGameStatsUseCase
 import io.github.smithjustinn.domain.usecases.stats.SaveGameResultUseCase
 import io.github.smithjustinn.services.AudioService
 import io.github.smithjustinn.services.HapticsService
+import io.github.smithjustinn.ui.game.GameDependencies
+import io.github.smithjustinn.ui.shop.ShopDependencies
+import io.github.smithjustinn.ui.start.StartDependencies
 import io.github.smithjustinn.utils.CoroutineDispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.TestDispatcher
@@ -63,17 +69,61 @@ class MokkeryTestContext(
             default = testDispatcher,
         )
 
+    /** What each screen's component gets, built from the mocks above (and served by [appGraph] too). */
+    val startDependencies by lazy {
+        StartDependencies(
+            dispatchers = coroutineDispatchers,
+            logger = logger,
+            gameStateRepository = gameStateRepository,
+            settingsRepository = settingsRepository,
+            dailyChallengeRepository = dailyChallengeRepository,
+            playerEconomyRepository = playerEconomyRepository,
+        )
+    }
+
+    val gameDependencies by lazy {
+        GameDependencies(
+            dispatchers = coroutineDispatchers,
+            applicationScope = appGraph.applicationScope,
+            logger = logger,
+            settingsRepository = settingsRepository,
+            playerEconomyRepository = playerEconomyRepository,
+            shopItemRepository = shopItemRepository,
+            gameStatsRepository = gameStatsRepository,
+            dailyChallengeRepository = dailyChallengeRepository,
+            adService = adService,
+            startNewGameUseCase = StartNewGameUseCase(),
+            getGameStatsUseCase = GetGameStatsUseCase(gameStatsRepository),
+            getSavedGameUseCase = GetSavedGameUseCase(gameStateRepository, logger),
+            saveGameStateUseCase = SaveGameStateUseCase(gameStateRepository, logger),
+            clearSavedGameUseCase = ClearSavedGameUseCase(gameStateRepository, logger),
+            saveGameResultUseCase = SaveGameResultUseCase(gameStatsRepository, leaderboardRepository, logger),
+            earnCurrencyUseCase = DefaultEarnCurrencyUseCase(playerEconomyRepository),
+        )
+    }
+
+    val shopDependencies by lazy {
+        ShopDependencies(
+            dispatchers = coroutineDispatchers,
+            playerEconomyRepository = playerEconomyRepository,
+            buyItemUseCase = BuyItemUseCase(playerEconomyRepository, shopItemRepository),
+            getPlayerBalanceUseCase = GetPlayerBalanceUseCase(playerEconomyRepository),
+            getShopItemsUseCase = GetShopItemsUseCase(shopItemRepository),
+            setActiveCosmeticUseCase = appGraph.setActiveCosmeticUseCase,
+            earnCurrencyUseCase = DefaultEarnCurrencyUseCase(playerEconomyRepository),
+            adService = adService,
+            hapticsService = hapticsService,
+        )
+    }
+
     init {
         setupAppGraph()
         setupDefaultMockBehaviors()
     }
 
     private fun setupAppGraph() {
-        every { appGraph.gameStateRepository } returns gameStateRepository
         every { appGraph.settingsRepository } returns settingsRepository
-        every { appGraph.gameStatsRepository } returns gameStatsRepository
         every { appGraph.leaderboardRepository } returns leaderboardRepository
-        every { appGraph.dailyChallengeRepository } returns dailyChallengeRepository
         every { appGraph.playerEconomyRepository } returns playerEconomyRepository
         every { appGraph.shopItemRepository } returns shopItemRepository
         every { appGraph.audioService } returns audioService
@@ -83,21 +133,11 @@ class MokkeryTestContext(
         every { appGraph.coroutineDispatchers } returns coroutineDispatchers
         every { appGraph.applicationScope } returns TestScope(coroutineDispatchers.main)
 
-        // UseCases - initialized with mocked repositories where needed
-
-        // UseCases - initialized with mocked repositories where needed
-        every { appGraph.startNewGameUseCase } returns StartNewGameUseCase()
         every { appGraph.setActiveCosmeticUseCase } returns SetActiveCosmeticUseCase(playerEconomyRepository)
-        every { appGraph.getGameStatsUseCase } returns GetGameStatsUseCase(gameStatsRepository)
-        every { appGraph.saveGameResultUseCase } returns
-            SaveGameResultUseCase(gameStatsRepository, leaderboardRepository, logger)
-        every { appGraph.earnCurrencyUseCase } returns DefaultEarnCurrencyUseCase(playerEconomyRepository)
-        every { appGraph.getSavedGameUseCase } returns
-            GetSavedGameUseCase(gameStateRepository, logger)
-        every { appGraph.saveGameStateUseCase } returns
-            SaveGameStateUseCase(gameStateRepository, logger)
-        every { appGraph.clearSavedGameUseCase } returns
-            ClearSavedGameUseCase(gameStateRepository, logger)
+
+        every { appGraph.startDependencies } returns startDependencies
+        every { appGraph.gameDependencies } returns gameDependencies
+        every { appGraph.shopDependencies } returns shopDependencies
     }
 
     private fun setupDefaultMockBehaviors() {

@@ -11,7 +11,6 @@ import dev.mokkery.mock
 import dev.mokkery.verify
 import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
-import io.github.smithjustinn.di.AppGraph
 import io.github.smithjustinn.domain.models.CardBackTheme
 import io.github.smithjustinn.domain.models.CardSymbolTheme
 import io.github.smithjustinn.domain.models.ShopItem
@@ -41,7 +40,6 @@ class DefaultShopComponentTest {
     private val hapticsService = mock<HapticsService>()
     private val adService = mock<AdService>()
     private val earnCurrencyUseCase = mock<EarnCurrencyUseCase>()
-    private val appGraph = mock<AppGraph>()
 
     // Use real use cases since they are final classes and cannot be mocked by Mokkery
     private val buyItemUseCase = BuyItemUseCase(playerEconomyRepository, shopItemRepository)
@@ -58,20 +56,24 @@ class DefaultShopComponentTest {
             default = testDispatcher,
         )
 
+    private val dependencies =
+        ShopDependencies(
+            dispatchers = coroutineDispatchers,
+            playerEconomyRepository = playerEconomyRepository,
+            buyItemUseCase = buyItemUseCase,
+            getPlayerBalanceUseCase = getPlayerBalanceUseCase,
+            getShopItemsUseCase = getShopItemsUseCase,
+            setActiveCosmeticUseCase = setActiveCosmeticUseCase,
+            earnCurrencyUseCase = earnCurrencyUseCase,
+            adService = adService,
+            hapticsService = hapticsService,
+        )
+
     private val lifecycle = LifecycleRegistry()
     private val componentContext = DefaultComponentContext(lifecycle)
 
     @BeforeTest
     fun setup() {
-        every { appGraph.coroutineDispatchers } returns coroutineDispatchers
-        every { appGraph.adService } returns adService
-        every { appGraph.earnCurrencyUseCase } returns earnCurrencyUseCase
-        every { appGraph.buyItemUseCase } returns buyItemUseCase
-        every { appGraph.getPlayerBalanceUseCase } returns getPlayerBalanceUseCase
-        every { appGraph.getShopItemsUseCase } returns getShopItemsUseCase
-        every { appGraph.setActiveCosmeticUseCase } returns setActiveCosmeticUseCase
-        every { appGraph.playerEconomyRepository } returns playerEconomyRepository
-        every { appGraph.hapticsService } returns hapticsService
         every { playerEconomyRepository.balance } returns MutableStateFlow(1000L)
         every { playerEconomyRepository.unlockedItemIds } returns MutableStateFlow(emptySet())
         every { playerEconomyRepository.selectedTheme } returns MutableStateFlow(CardBackTheme.GEOMETRIC)
@@ -103,7 +105,7 @@ class DefaultShopComponentTest {
             val component =
                 DefaultShopComponent(
                     componentContext = componentContext,
-                    appGraph = appGraph,
+                    dependencies = dependencies,
                     onBackClicked = {},
                 )
 
@@ -135,7 +137,7 @@ class DefaultShopComponentTest {
             val component =
                 DefaultShopComponent(
                     componentContext = componentContext,
-                    appGraph = appGraph,
+                    dependencies = dependencies,
                     onBackClicked = {},
                 )
 
@@ -165,7 +167,7 @@ class DefaultShopComponentTest {
             val component =
                 DefaultShopComponent(
                     componentContext = componentContext,
-                    appGraph = appGraph,
+                    dependencies = dependencies,
                     onBackClicked = {},
                 )
 

@@ -17,7 +17,8 @@ class StatsComponentTest : BaseComponentTest() {
     private fun createComponent(lifecycle: Lifecycle): DefaultStatsComponent =
         DefaultStatsComponent(
             componentContext = DefaultComponentContext(lifecycle = lifecycle),
-            appGraph = context.appGraph,
+            leaderboardRepository = context.leaderboardRepository,
+            logger = context.logger,
             onBackClicked = {},
         )
 

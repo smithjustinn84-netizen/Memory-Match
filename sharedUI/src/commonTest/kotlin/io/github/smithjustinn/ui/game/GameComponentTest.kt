@@ -46,7 +46,7 @@ class GameComponentTest : BaseComponentTest() {
     ): DefaultGameComponent =
         DefaultGameComponent(
             componentContext = DefaultComponentContext(lifecycle = lifecycle),
-            appGraph = context.appGraph,
+            dependencies = context.gameDependencies,
             args = GameArgs(pairCount, mode, DifficultyType.CASUAL, forceNewGame),
             onBackClicked = {},
         )

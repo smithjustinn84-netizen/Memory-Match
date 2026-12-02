@@ -17,7 +17,7 @@ The project uses **Metro (1.5+)**, a compile-time dependency injection framework
    - Per platform: `AndroidUiModule`, `IosUiModule`, `JvmUiModule` in `sharedUI/src/<platform>Main/.../di/`.
 4. **Graphs**: Each platform has one `@DependencyGraph(AppScope::class)` interface (`AndroidAppGraph`, `IosAppGraph`, `JvmAppGraph`) that extends `AppGraph` and the provider interfaces. Runtime inputs such as the Android `Context` enter through its `@DependencyGraph.Factory`.
 5. **AppGraph**: A plain interface in `sharedUI/src/commonMain/.../di/AppGraph.kt` listing what the UI layer may use.
-   - Pass `AppGraph` to Decompose components at construction.
+   - `RootComponent` is the only component that takes it. Other components get just what they use: plain constructor parameters, or an `@Inject` `XDependencies` class exposed on `AppGraph` when the list is long (see `GameDependencies`).
    - In Composables, read it from `LocalAppGraph`.
 6. **Errors are compile errors**: a missing binding fails the build of the platform graph, not the app at runtime. Compile a platform target (`./mm.py build desktop`) after changing the graph; the metadata-only build does not validate it.
 
@@ -31,18 +31,17 @@ class LeaderboardRepositoryImpl(
 ) : LeaderboardRepository
 ```
 
-## Example (AppGraph usage)
+## Example (component dependencies)
 ```kotlin
-class DefaultGameComponent(
-    private val appGraph: AppGraph,
+class DefaultStatsComponent(
     componentContext: ComponentContext,
-) : GameComponent, ComponentContext by componentContext {
-    private val gameStateRepository = appGraph.gameStateRepository
-    // ...
-}
+    private val leaderboardRepository: LeaderboardRepository,
+    private val logger: Logger,
+    private val onBackClicked: () -> Unit,
+) : StatsComponent, ComponentContext by componentContext
 ```
 
 ## Adding a dependency the UI needs
 1. Make it injectable (`@Inject`, plus `@ContributesBinding` or an `@Provides` function).
-2. Add a property for it to `AppGraph`; Metro implements it in every platform graph.
-3. In tests, stub it on the mocked graph in `MokkeryTestContext` (`every { appGraph.myUseCase } returns ...`), or every component test that touches it fails with `CallNotMockedException`.
+2. Add it to the component's `XDependencies` class; Metro fills it in. For a component with plain parameters, add a parameter and pass it in `RootComponent`, with a property on `AppGraph` if there isn't one.
+3. In tests, add it to the matching dependencies in `MokkeryTestContext`, or to the component's constructor call.
