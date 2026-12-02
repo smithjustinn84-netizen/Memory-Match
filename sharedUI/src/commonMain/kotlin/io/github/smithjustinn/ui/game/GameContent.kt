@@ -61,6 +61,7 @@ import io.github.smithjustinn.theme.PokerTheme
 import io.github.smithjustinn.ui.components.AdaptiveDensity
 import io.github.smithjustinn.ui.components.PokerButton
 import io.github.smithjustinn.ui.game.components.effects.ParticleEmbers
+import io.github.smithjustinn.ui.game.components.effects.STEAM_DURATION_MS
 import io.github.smithjustinn.ui.game.components.effects.SteamEffect
 import io.github.smithjustinn.ui.game.components.grid.GameGrid
 import io.github.smithjustinn.ui.game.components.grid.GridCardState
@@ -80,7 +81,6 @@ import org.jetbrains.compose.resources.stringResource
 
 private object LayoutConstants {
     const val SHAKE_RESET_OFFSET = 0f
-    const val STEAM_DURATION_MS = 1200
     const val COMPACT_HEIGHT_THRESHOLD_DP = 500
     const val SPEECH_BUBBLE_TOP_PADDING_DP = 80
     const val MUTATOR_INDICATORS_TOP_OFFSET_DP = 60
@@ -122,7 +122,7 @@ fun GameContent(
                 runShakeAnimation(shakeOffset)
             }
             scope.launch {
-                delay(LayoutConstants.STEAM_DURATION_MS.toLong())
+                delay(STEAM_DURATION_MS.toLong())
                 showSteam = false
             }
         },
@@ -135,7 +135,7 @@ fun GameContent(
                 showSteam = true
                 scope.launch { runShakeAnimation(shakeOffset) }
                 scope.launch {
-                    delay(LayoutConstants.STEAM_DURATION_MS.toLong())
+                    delay(STEAM_DURATION_MS.toLong())
                     showSteam = false
                 }
             },
@@ -181,6 +181,7 @@ private fun GameMainScreenWrapper(
                 GameBackground(
                     isHeatMode = state.isHeatMode,
                     comboMultiplier = state.game.comboMultiplier,
+                    coldColors = currentColors,
                 )
                 GameMainScreen(
                     state = state,

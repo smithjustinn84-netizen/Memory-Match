@@ -2,12 +2,15 @@ package io.github.smithjustinn.ui.game
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -21,23 +24,32 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.CacheDrawScope
-import androidx.compose.ui.draw.DrawResult
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import io.github.smithjustinn.di.LocalAppGraph
 import io.github.smithjustinn.services.AudioService
 import io.github.smithjustinn.services.HapticFeedbackType
+import io.github.smithjustinn.theme.AppColors
+import io.github.smithjustinn.theme.HeatAppColors
 import io.github.smithjustinn.theme.PokerTheme
+import io.github.smithjustinn.ui.components.ShaderProgram
+import io.github.smithjustinn.ui.components.createShaderProgram
 import io.github.smithjustinn.ui.game.components.effects.CardFountainOverlay
 import io.github.smithjustinn.ui.game.components.effects.ConfettiEffect
+import io.github.smithjustinn.ui.game.components.effects.FELT_BURN_DURATION_MS
+import io.github.smithjustinn.ui.game.components.effects.FELT_BURN_SHADER
+import io.github.smithjustinn.ui.game.components.effects.FeltGeometry
 import io.github.smithjustinn.ui.game.components.effects.HeatFlames
+import io.github.smithjustinn.ui.game.components.effects.drawFeltBurn
 import io.github.smithjustinn.ui.game.components.hud.ResultsCard
 import io.github.smithjustinn.utils.Constants
 import kotlinx.coroutines.launch
@@ -52,28 +64,24 @@ private const val RESULTS_SCRIM_ALPHA = 0.86f
 private const val RESULTS_MAX_WIDTH = 550
 
 /**
- * The table: one felt gradient, lit slightly above centre and falling off to the rail colour.
- * In heat mode the felt tokens are the ember palette, so the same gradient cross-fades to red.
+ * The table: one felt gradient, lit slightly above centre and falling off to the rail colour. Heat
+ * mode burns it away from the bottom up to the ember palette, and cooling burns it back.
+ *
+ * @param coldColors the palette outside heat mode, whichever one is in force now.
  */
 @Composable
-fun GameBackground(
+internal fun GameBackground(
     isHeatMode: Boolean,
     comboMultiplier: Int,
+    coldColors: AppColors,
 ) {
-    val colors = PokerTheme.colors
-    val transition = tween<Color>(durationMillis = HEAT_TRANSITION_DURATION_MS)
-
-    val centerColor by animateColorAsState(colors.feltGreenCenter, transition, label = "feltCenter")
-    val feltColor by animateColorAsState(colors.feltGreen, transition, label = "felt")
-    val edgeColor by animateColorAsState(colors.feltGreenDark, transition, label = "feltEdge")
-
-    Box(
-        modifier =
-            Modifier
-                .fillMaxSize()
-                // The gradient is rebuilt only when the size or a felt colour changes.
-                .drawWithCache { drawFelt(centerColor, feltColor, edgeColor) },
-    ) {
+    Box(modifier = Modifier.fillMaxSize()) {
+        val burnShader = remember { createShaderProgram(FELT_BURN_SHADER) }
+        if (burnShader != null) {
+            BurningFelt(burnShader, isHeatMode, coldColors, Modifier.matchParentSize())
+        } else {
+            FadingFelt(Modifier.matchParentSize())
+        }
         HeatFlames(
             isVisible = isHeatMode,
             height = (250 + comboMultiplier * 10).coerceAtMost(500).dp,
@@ -82,29 +90,100 @@ fun GameBackground(
     }
 }
 
-/** An elliptical radial gradient: a circular one, stretched horizontally around its focus. */
-private fun CacheDrawScope.drawFelt(
+@Composable
+private fun BurningFelt(
+    shader: ShaderProgram,
+    isHeatMode: Boolean,
+    coldColors: AppColors,
+    modifier: Modifier = Modifier,
+) {
+    // Read only while drawing. At either end the plain gradient is drawn and the shader is idle.
+    val burn =
+        animateFloatAsState(
+            targetValue = if (isHeatMode) 1f else 0f,
+            animationSpec = tween(FELT_BURN_DURATION_MS, easing = LinearEasing),
+            label = "feltBurn",
+        )
+    Spacer(
+        modifier =
+            modifier
+                // Own layer: the burn redraws every frame and must not make the table redraw with it.
+                .graphicsLayer()
+                .drawWithCache {
+                    val geometry = feltGeometry(size)
+                    val cold =
+                        felt(
+                            geometry,
+                            coldColors.feltGreenCenter,
+                            coldColors.feltGreen,
+                            coldColors.feltGreenDark,
+                        )
+                    val hot =
+                        felt(
+                            geometry,
+                            HeatAppColors.feltGreenCenter,
+                            HeatAppColors.feltGreen,
+                            HeatAppColors.feltGreenDark,
+                        )
+                    onDrawBehind {
+                        val progress = burn.value
+                        if (progress >= 1f) hot() else cold()
+                        if (progress > 0f && progress < 1f) drawFeltBurn(shader, geometry, HeatAppColors, progress)
+                    }
+                },
+    )
+}
+
+/** Where shaders don't exist: the felt tokens are the ember palette in heat mode, so cross-fade to them. */
+@Composable
+private fun FadingFelt(modifier: Modifier = Modifier) {
+    val colors = PokerTheme.colors
+    val transition = tween<Color>(durationMillis = HEAT_TRANSITION_DURATION_MS)
+
+    val centerColor by animateColorAsState(colors.feltGreenCenter, transition, label = "feltCenter")
+    val feltColor by animateColorAsState(colors.feltGreen, transition, label = "felt")
+    val edgeColor by animateColorAsState(colors.feltGreenDark, transition, label = "feltEdge")
+
+    Spacer(
+        // The gradient is rebuilt only when the size or a felt colour changes.
+        modifier =
+            modifier.drawWithCache {
+                val felt = felt(feltGeometry(size), centerColor, feltColor, edgeColor)
+                onDrawBehind { felt() }
+            },
+    )
+}
+
+/** The felt's gradient is a circular one, stretched horizontally around its focus. */
+private fun feltGeometry(size: Size): FeltGeometry =
+    FeltGeometry(
+        focus = Offset(size.width * FELT_FOCUS_X, size.height * FELT_FOCUS_Y),
+        radiusX = size.width * FELT_RADIUS_WIDTH_FRACTION,
+        radiusY = size.height * FELT_RADIUS_HEIGHT_FRACTION,
+        midStop = FELT_MID_STOP,
+    )
+
+private fun felt(
+    geometry: FeltGeometry,
     centerColor: Color,
     feltColor: Color,
     edgeColor: Color,
-): DrawResult {
-    val radius = size.height * FELT_RADIUS_HEIGHT_FRACTION
-    if (radius <= 0f) return onDrawBehind { drawRect(edgeColor) }
+): DrawScope.() -> Unit {
+    val radius = geometry.radiusY
+    if (radius <= 0f) return { drawRect(edgeColor) }
 
-    val focus = Offset(size.width * FELT_FOCUS_X, size.height * FELT_FOCUS_Y)
-    val stretch = size.width * FELT_RADIUS_WIDTH_FRACTION / radius
     val brush =
         Brush.radialGradient(
             0f to centerColor,
-            FELT_MID_STOP to feltColor,
+            geometry.midStop to feltColor,
             1f to edgeColor,
-            center = focus,
+            center = geometry.focus,
             radius = radius,
         )
-    return onDrawBehind {
+    return {
         drawRect(edgeColor)
-        scale(scaleX = stretch, scaleY = 1f, pivot = focus) {
-            drawCircle(brush = brush, radius = radius, center = focus)
+        scale(scaleX = geometry.radiusX / radius, scaleY = 1f, pivot = geometry.focus) {
+            drawCircle(brush = brush, radius = radius, center = geometry.focus)
         }
     }
 }

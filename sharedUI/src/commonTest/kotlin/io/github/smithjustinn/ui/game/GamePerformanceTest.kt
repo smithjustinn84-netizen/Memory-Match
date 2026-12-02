@@ -4,8 +4,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
@@ -18,8 +22,10 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import io.github.smithjustinn.theme.AppTheme
+import io.github.smithjustinn.theme.PokerTheme
 import io.github.smithjustinn.ui.game.components.cards.ShimmerEffect
 import io.github.smithjustinn.ui.game.components.effects.HeatFlames
+import io.github.smithjustinn.ui.game.components.effects.SteamEffect
 import io.github.smithjustinn.ui.game.components.grid.GridBackground
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -51,6 +57,25 @@ class GamePerformanceTest {
     fun heatFlamesDoNotRedrawTheirSiblings() =
         runComposeUiTest {
             assertEquals(0, siblingDrawsWhileAnimating { HeatFlames(isVisible = true, height = 100.dp) })
+        }
+
+    @Test
+    fun steamDoesNotRedrawItsSiblings() =
+        runComposeUiTest {
+            assertEquals(0, siblingDrawsWhileAnimating { SteamEffect(isVisible = true) })
+        }
+
+    @Test
+    fun burningFeltDoesNotRedrawItsSiblings() =
+        runComposeUiTest {
+            assertEquals(
+                0,
+                siblingDrawsWhileAnimating {
+                    var isHeatMode by remember { mutableStateOf(false) }
+                    LaunchedEffect(Unit) { isHeatMode = true }
+                    GameBackground(isHeatMode, comboMultiplier = 1, coldColors = PokerTheme.colors)
+                },
+            )
         }
 
     @Test

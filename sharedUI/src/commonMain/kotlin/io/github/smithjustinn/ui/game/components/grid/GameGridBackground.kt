@@ -1,5 +1,6 @@
 package io.github.smithjustinn.ui.game.components.grid
 
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -9,6 +10,11 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
@@ -19,6 +25,8 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import io.github.smithjustinn.theme.PokerTheme
+import io.github.smithjustinn.ui.game.components.effects.FELT_BURN_DURATION_MS
+import kotlinx.coroutines.delay
 import kotlin.random.Random
 
 private const val FELT_TEXTURE_SEED = 42
@@ -28,6 +36,8 @@ private const val SPOTLIGHT_X_START = 0.2f
 private const val SPOTLIGHT_X_END = 0.8f
 private const val SPOTLIGHT_Y_OFFSET_FRACTION = 0.3f
 private const val SPOTLIGHT_DURATION_MS = 15000
+private const val SPOTLIGHT_OUT_MS = 150
+private const val SPOTLIGHT_IN_MS = 400
 private const val SPOTLIGHT_ALPHA = 0.35f
 private const val SPOTLIGHT_RADIUS_MULTIPLIER = 0.9f
 
@@ -41,7 +51,20 @@ private const val NOISE_STROKE_WIDTH = 2f
  */
 @Composable
 internal fun GridBackground(modifier: Modifier = Modifier) {
-    val spotlightColor = PokerTheme.colors.feltGreenCenter
+    val targetColor = PokerTheme.colors.feltGreenCenter
+
+    // The wrong colour of light greys the felt, so while the felt burns to another palette the
+    // spotlight goes out and comes back in the new colour once the burn is over.
+    var spotlightColor by remember { mutableStateOf(targetColor) }
+    val strength = remember { Animatable(1f) }
+    LaunchedEffect(targetColor) {
+        if (spotlightColor != targetColor) {
+            strength.animateTo(0f, tween(SPOTLIGHT_OUT_MS))
+            spotlightColor = targetColor
+            delay(FELT_BURN_DURATION_MS.toLong() - SPOTLIGHT_OUT_MS)
+        }
+        strength.animateTo(1f, tween(SPOTLIGHT_IN_MS))
+    }
 
     // Dynamic Spotlight Animation
     val infiniteTransition = rememberInfiniteTransition(label = "spotlight")
@@ -79,7 +102,12 @@ internal fun GridBackground(modifier: Modifier = Modifier) {
                             // Bolt: Read state inside draw phase to skip recomposition
                             val shift = size.width * spotlightXState.value
                             translate(left = shift) {
-                                drawRect(brush = spotlight, topLeft = Offset(-shift, 0f), size = size)
+                                drawRect(
+                                    brush = spotlight,
+                                    topLeft = Offset(-shift, 0f),
+                                    size = size,
+                                    alpha = strength.value,
+                                )
                             }
                         }
                     },

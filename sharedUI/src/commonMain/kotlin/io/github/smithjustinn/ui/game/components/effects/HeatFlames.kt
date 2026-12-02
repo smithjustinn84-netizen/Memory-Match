@@ -31,31 +31,14 @@ private const val NANOS_PER_SECOND = 1_000_000_000f
  * Rising noise, thinned out with height and coloured by how hot it is. uCell is the size of one
  * noise cell in pixels, so flames keep their shape when the combo makes them taller.
  */
-private const val FLAME_SHADER = """
+private const val FLAME_SHADER =
+    SHADER_NOISE + """
 uniform float2 uSize;
 uniform float uCell;
 uniform float uTime;
 layout(color) uniform half4 uEdge;
 layout(color) uniform half4 uBody;
 layout(color) uniform half4 uCore;
-
-// Small multipliers on purpose: with large ones, rounding on phone GPUs gives neighbouring cells
-// different values for the corner they share, and the flames show seams.
-float hash(float2 p) {
-    float3 q = fract(p.xyx * 0.1031);
-    q += dot(q, q.yzx + 33.33);
-    return fract((q.x + q.y) * q.z);
-}
-
-float noise(float2 p) {
-    float2 i = floor(p);
-    float2 f = fract(p);
-    f = f * f * (3.0 - 2.0 * f);
-    return mix(
-        mix(hash(i), hash(i + float2(1.0, 0.0)), f.x),
-        mix(hash(i + float2(0.0, 1.0)), hash(i + float2(1.0, 1.0)), f.x),
-        f.y);
-}
 
 half4 main(float2 xy) {
     float up = uSize.y - xy.y;
