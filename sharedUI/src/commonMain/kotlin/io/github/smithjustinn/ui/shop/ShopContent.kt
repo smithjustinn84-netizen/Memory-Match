@@ -289,12 +289,13 @@ fun ShopItemCard(
         val spacing = PokerTheme.spacing
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.padding(spacing.medium).heightIn(min = 280.dp),
+            // AppCard already pads the sides; doubling it here left no room for prices on phones.
+            modifier = Modifier.padding(vertical = spacing.medium).heightIn(min = 280.dp),
         ) {
             ShopItemPreview(
                 itemId = item.id,
                 hexColor = item.hexColor,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = spacing.medium),
             )
 
             Spacer(modifier = Modifier.height(spacing.medium))
@@ -443,7 +444,8 @@ private fun ShopAdRewardCard(
         val spacing = PokerTheme.spacing
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.padding(spacing.medium).heightIn(min = 280.dp),
+            // AppCard already pads the sides; doubling it here left no room for prices on phones.
+            modifier = Modifier.padding(vertical = spacing.medium).heightIn(min = 280.dp),
         ) {
             Box(
                 modifier = Modifier.fillMaxWidth().weight(1f),

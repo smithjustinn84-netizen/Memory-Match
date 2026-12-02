@@ -10,9 +10,11 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -201,15 +203,19 @@ private fun StartTopActions(
 ) {
     val spacing = PokerTheme.spacing
 
-    Box(modifier = modifier.fillMaxSize()) {
-        // Top Start Action Row
-        Row(
-            modifier =
-                Modifier
-                    .align(Alignment.TopStart)
-                    .padding(spacing.medium),
-        ) {
-            ShopPill(onClick = onShopClick)
+    Row(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(spacing.medium),
+        horizontalArrangement = Arrangement.spacedBy(spacing.extraSmall),
+    ) {
+        Row(modifier = Modifier.weight(1f)) {
+            // Weighted, so the wallet is measured first and the shop label gives way to long balances.
+            ShopPill(
+                onClick = onShopClick,
+                modifier = Modifier.weight(1f, fill = false),
+            )
 
             WalletBadge(
                 amount = totalBalance,
@@ -217,14 +223,7 @@ private fun StartTopActions(
             )
         }
 
-        // Top End Action Row
-        Row(
-            modifier =
-                Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(spacing.medium),
-            horizontalArrangement = Arrangement.spacedBy(spacing.small),
-        ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(spacing.small)) {
             MedallionIcon(
                 icon = AppIcons.Trophy,
                 onClick = onStatsClick,
@@ -345,6 +344,7 @@ private fun ShopPill(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val label = stringResource(Res.string.shop_title)
     val hapticsService = LocalAppGraph.current.hapticsService
 
     Surface(
@@ -355,12 +355,21 @@ private fun ShopPill(
         shape = CircleShape,
         color = PokerTheme.colors.oakWood.copy(alpha = MEDALLION_BG_ALPHA),
         border = medallionBorder(),
-        modifier = modifier.height(MEDALLION_SIZE_DP.dp).semantics { role = Role.Button },
+        modifier =
+            modifier
+                .height(MEDALLION_SIZE_DP.dp)
+                .semantics {
+                    contentDescription = label
+                    role = Role.Button
+                },
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
+        // A label that does not fit wraps to a second line, which is dropped: the pill becomes a round icon.
+        FlowRow(
+            itemVerticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(PokerTheme.spacing.small),
-            modifier = Modifier.padding(start = PILL_START_PADDING_DP.dp, end = PokerTheme.spacing.medium),
+            verticalArrangement = Arrangement.Center,
+            maxLines = 1,
+            modifier = Modifier.padding(horizontal = PILL_START_PADDING_DP.dp),
         ) {
             Icon(
                 imageVector = ShopIcons.ShoppingCart,
@@ -369,9 +378,11 @@ private fun ShopPill(
                 modifier = Modifier.size(PILL_ICON_SIZE_DP.dp),
             )
             Text(
-                text = stringResource(Res.string.shop_title),
+                text = label,
                 style = PokerTheme.typography.labelLarge,
                 color = PokerTheme.colors.goldenYellow,
+                maxLines = 1,
+                softWrap = false,
             )
         }
     }
@@ -412,6 +423,8 @@ private fun WalletBadge(
                 text = formattedAmount,
                 style = PokerTheme.typography.labelLarge.copy(fontFamily = PokerTheme.fonts.mono),
                 color = PokerTheme.colors.goldenYellow,
+                maxLines = 1,
+                softWrap = false,
             )
         }
     }
