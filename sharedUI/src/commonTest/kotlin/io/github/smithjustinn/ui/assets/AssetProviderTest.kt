@@ -37,6 +37,7 @@ class AssetProviderTest {
         assertEquals(CardSymbolTheme.MINIMAL, AssetProvider.getSymbolTheme("skin_minimal"))
         assertEquals(CardSymbolTheme.TEXT_ONLY, AssetProvider.getSymbolTheme("skin_text"))
         assertEquals(CardSymbolTheme.POKER, AssetProvider.getSymbolTheme("skin_poker"))
+        assertEquals(CardSymbolTheme.TRADITIONAL, AssetProvider.getSymbolTheme("skin_traditional"))
     }
 
     @Test
@@ -53,7 +54,7 @@ class AssetProviderTest {
         }
 
         // Test all known symbol theme IDs
-        val symbolThemeIds = listOf("skin_classic", "skin_minimal", "skin_text", "skin_poker")
+        val symbolThemeIds = listOf("skin_classic", "skin_minimal", "skin_text", "skin_poker", "skin_traditional")
         symbolThemeIds.forEach { id ->
             assertNotNull(AssetProvider.getSymbolTheme(id), "Symbol theme ID '$id' should resolve")
         }
@@ -74,6 +75,15 @@ class AssetProviderTest {
         runComposeUiTest {
             setContent {
                 AssetProvider.CardPreview(shopItemId = "skin_classic")
+            }
+        }
+
+    @OptIn(ExperimentalTestApi::class)
+    @Test
+    fun `CardPreview renders traditional card face preview successfully`() =
+        runComposeUiTest {
+            setContent {
+                AssetProvider.CardPreview(shopItemId = "skin_traditional")
             }
         }
 

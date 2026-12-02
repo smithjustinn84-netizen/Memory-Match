@@ -253,6 +253,13 @@
     "type": "CARD_SKIN"
   },
   {
+    "id": "skin_traditional",
+    "name": "Traditional Face",
+    "description": "Heritage double-ended court cards and classic pips.",
+    "price": 800,
+    "type": "CARD_SKIN"
+  },
+  {
     "id": "feature_four_color_suits",
     "name": "Four Color Deck",
     "description": "Unlock unique colors for all four card suits (Red, Blue, Green, Black).",

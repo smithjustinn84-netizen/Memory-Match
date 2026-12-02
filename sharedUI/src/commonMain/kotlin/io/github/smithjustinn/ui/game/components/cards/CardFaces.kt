@@ -158,6 +158,17 @@ object CardFaces {
         }
 
     @Composable
+    fun Traditional(modifier: Modifier = Modifier) =
+        PreviewContainer(modifier) {
+            TraditionalCardFace(
+                rank = Rank.King,
+                suit = Suit.Hearts,
+                suitColor = PokerTheme.colors.tacticalRed,
+                getFontSize = { getPreviewFontSize(it) },
+            )
+        }
+
+    @Composable
     fun Render(
         theme: CardTheme,
         rank: Rank,
@@ -245,6 +256,7 @@ private fun CardFaceSymbols(
         CardSymbolTheme.PIXEL -> PixelCardFace(rank, suit, suitColor, ::getFontSize)
         CardSymbolTheme.FUTURISTIC -> FuturisticCardFace(rank, suit, ::getFontSize)
         CardSymbolTheme.COURT -> CourtCardFace(rank, suit, suitColor, ::getFontSize)
+        CardSymbolTheme.TRADITIONAL -> TraditionalCardFace(rank, suit, suitColor, ::getFontSize)
     }
 }
 

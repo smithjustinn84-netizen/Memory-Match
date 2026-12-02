@@ -142,13 +142,19 @@ object AssetProvider {
         theme: CardSymbolTheme,
         modifier: Modifier = Modifier,
     ) {
-        val suitColor = Color.Black // Spades is black
+        val isTraditional = theme == CardSymbolTheme.TRADITIONAL
+        val rank =
+            when (theme) {
+                CardSymbolTheme.COURT, CardSymbolTheme.TRADITIONAL -> Rank.King
+                else -> Rank.Ace
+            }
+        val suit = if (isTraditional) Suit.Hearts else Suit.Spades
+        val suitColor = if (isTraditional) PokerTheme.colors.tacticalRed else Color.Black
 
         Box(modifier = modifier) {
             CardFace(
-                // The court face only differs from the classic one on J, Q and K.
-                rank = if (theme == CardSymbolTheme.COURT) Rank.King else Rank.Ace,
-                suit = Suit.Spades,
+                rank = rank,
+                suit = suit,
                 suitColor = suitColor,
                 theme = theme,
             )

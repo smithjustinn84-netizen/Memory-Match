@@ -30,10 +30,12 @@ class CardThemeTest {
         assertEquals(CardSymbolTheme.CLASSIC, CardSymbolTheme.fromIdOrName("skin_classic"))
         assertEquals(CardSymbolTheme.PIXEL, CardSymbolTheme.fromIdOrName("skin_pixel"))
         assertEquals(CardSymbolTheme.COURT, CardSymbolTheme.fromIdOrName("skin_court"))
+        assertEquals(CardSymbolTheme.TRADITIONAL, CardSymbolTheme.fromIdOrName("skin_traditional"))
 
         // Exact name match
         assertEquals(CardSymbolTheme.MINIMAL, CardSymbolTheme.fromIdOrName("MINIMAL"))
         assertEquals(CardSymbolTheme.NEON, CardSymbolTheme.fromIdOrName("NEON"))
+        assertEquals(CardSymbolTheme.TRADITIONAL, CardSymbolTheme.fromIdOrName("TRADITIONAL"))
 
         // Fallback to CLASSIC for invalid inputs (including startsWith which shouldn't work here)
         assertEquals(CardSymbolTheme.CLASSIC, CardSymbolTheme.fromIdOrName("skin_pixel_suffix"))
