@@ -13,22 +13,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import io.github.smithjustinn.di.LocalAppGraph
 import io.github.smithjustinn.resources.Res
 import io.github.smithjustinn.resources.app_name
 import io.github.smithjustinn.resources.walkthrough_desc_combos
@@ -40,9 +34,8 @@ import io.github.smithjustinn.resources.walkthrough_skip
 import io.github.smithjustinn.resources.walkthrough_title_combos
 import io.github.smithjustinn.resources.walkthrough_title_find_pairs
 import io.github.smithjustinn.resources.walkthrough_title_welcome
-import io.github.smithjustinn.services.HapticFeedbackType
-import io.github.smithjustinn.theme.ModernGold
 import io.github.smithjustinn.theme.PokerTheme
+import io.github.smithjustinn.ui.components.PokerButton
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -82,9 +75,9 @@ private fun WalkthroughDialog(
             modifier
                 .padding(32.dp)
                 .widthIn(max = 400.dp),
-        shape = RoundedCornerShape(24.dp),
-        color = PokerTheme.colors.hudBackground.copy(alpha = 0.9f),
-        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.2f)),
+        shape = PokerTheme.shapes.large,
+        color = PokerTheme.colors.raisedSurface,
+        border = BorderStroke(1.dp, PokerTheme.colors.goldenYellow.copy(alpha = 0.22f)),
         shadowElevation = 24.dp,
     ) {
         WalkthroughContent(step, onNext, onDismiss)
@@ -112,28 +105,20 @@ private fun WalkthroughContent(
 @Composable
 private fun WalkthroughTexts(step: Int) {
     Text(
-        text = stringResource(getTitleRes(step)).uppercase(),
-        style =
-            MaterialTheme.typography.headlineSmall.copy(
-                fontFamily = PokerTheme.fonts.display,
-            ),
-        fontWeight = FontWeight.Black,
-        color = ModernGold,
+        text = stringResource(getTitleRes(step)),
+        style = PokerTheme.typography.headlineSmall,
+        color = PokerTheme.colors.goldenYellow,
         textAlign = TextAlign.Center,
-        letterSpacing = 1.sp,
+        modifier = Modifier.semantics { heading() },
     )
 
-    Spacer(modifier = Modifier.height(16.dp))
+    Spacer(modifier = Modifier.height(PokerTheme.spacing.medium))
 
     Text(
         text = stringResource(getDescriptionRes(step)),
-        style =
-            MaterialTheme.typography.bodyLarge.copy(
-                fontFamily = PokerTheme.fonts.display,
-            ),
+        style = PokerTheme.typography.bodyLarge,
         textAlign = TextAlign.Center,
-        color = Color.White.copy(alpha = 0.9f),
-        lineHeight = 24.sp,
+        color = PokerTheme.colors.ivory,
     )
 }
 
@@ -143,49 +128,27 @@ private fun WalkthroughActions(
     onNext: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val haptics = LocalAppGraph.current.hapticsService
+    val isLastStep = step >= LAST_STEP
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceEvenly,
-        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(PokerTheme.spacing.small),
     ) {
-        TextButton(
-            onClick = {
-                haptics.performHapticFeedback(HapticFeedbackType.LIGHT)
-                onDismiss()
-            },
-        ) {
-            Text(
-                stringResource(Res.string.walkthrough_skip),
-                color = Color.White.copy(alpha = 0.6f),
-                fontWeight = FontWeight.Bold,
-                fontFamily = PokerTheme.fonts.display,
-            )
-        }
-
-        Button(
-            onClick = {
-                haptics.performHapticFeedback(HapticFeedbackType.LIGHT)
-                if (step < 2) onNext() else onDismiss()
-            },
-            colors = ButtonDefaults.buttonColors(containerColor = ModernGold),
-            shape = RoundedCornerShape(12.dp),
-        ) {
-            Text(
-                if (step <
-                    2
-                ) {
-                    stringResource(Res.string.walkthrough_next)
-                } else {
-                    stringResource(Res.string.walkthrough_got_it)
-                },
-                fontWeight = FontWeight.Black,
-                color = Color.Black, // Dark text on Gold button
-                fontFamily = PokerTheme.fonts.display,
-            )
-        }
+        PokerButton(
+            text = stringResource(Res.string.walkthrough_skip),
+            onClick = onDismiss,
+            modifier = Modifier.weight(1f),
+            containerColor = Color.Transparent,
+        )
+        PokerButton(
+            text = stringResource(if (isLastStep) Res.string.walkthrough_got_it else Res.string.walkthrough_next),
+            onClick = if (isLastStep) onDismiss else onNext,
+            modifier = Modifier.weight(1f),
+            isPrimary = true,
+        )
     }
 }
+
+private const val LAST_STEP = 2
 
 private fun getTitleRes(step: Int): StringResource =
     when (step) {

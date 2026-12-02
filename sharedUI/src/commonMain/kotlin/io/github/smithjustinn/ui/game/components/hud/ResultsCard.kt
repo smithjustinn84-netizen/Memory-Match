@@ -32,7 +32,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
@@ -53,7 +52,6 @@ import io.github.smithjustinn.resources.best_score_label
 import io.github.smithjustinn.resources.busted
 import io.github.smithjustinn.resources.buy_in_back_to_lobby
 import io.github.smithjustinn.resources.casino_header_title
-import io.github.smithjustinn.resources.clean_number_format
 import io.github.smithjustinn.resources.double_rewards
 import io.github.smithjustinn.resources.double_rewards_ad_note
 import io.github.smithjustinn.resources.game_complete
@@ -77,6 +75,7 @@ import io.github.smithjustinn.ui.components.AppIcons
 import io.github.smithjustinn.ui.components.PokerButton
 import io.github.smithjustinn.ui.components.ShopIcons
 import io.github.smithjustinn.ui.extensions.pokerClickable
+import io.github.smithjustinn.utils.formatGrouped
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
@@ -151,7 +150,8 @@ fun ResultsCard(
                 Receipt(scale = { scale.value }) {
                     CasinoHeader(titleRes, isWon)
                     ReceiptDivider()
-                    PayoutSection(scoreBreakdown)
+                    // A lost round scores nothing, so it has no line items.
+                    if (scoreBreakdown != ScoreBreakdown()) PayoutSection(scoreBreakdown)
                     GameStatsRow(moves, elapsedTimeSeconds)
                     ReceiptDivider()
                     TotalPayout(
@@ -368,7 +368,7 @@ private fun TotalPayout(
                 modifier = Modifier.size(TOTAL_CHIP_ICON_DP.dp).align(Alignment.CenterVertically),
             )
             Text(
-                text = stringResource(Res.string.clean_number_format, animatedScore()),
+                text = formatGrouped(animatedScore().toLong()),
                 style = monoBold.copy(fontSize = TotalValueFontSize, lineHeight = TotalValueFontSize),
                 color = totalColor,
                 maxLines = 1,
@@ -379,7 +379,7 @@ private fun TotalPayout(
         if (isNewHighScore) {
             NewHighScoreStamp()
         } else {
-            ReceiptCaption(text = stringResource(Res.string.best_score_label, highScore))
+            ReceiptCaption(text = stringResource(Res.string.best_score_label, formatGrouped(highScore.toLong())))
         }
     }
 }
@@ -439,7 +439,6 @@ private fun ResultsActions(
             onClick = onShareReplay,
             modifier = Modifier.fillMaxWidth(),
             leadingIcon = AppIcons.Share,
-            containerColor = Color.Transparent,
         )
 
         if (onBackToLobby != null) {

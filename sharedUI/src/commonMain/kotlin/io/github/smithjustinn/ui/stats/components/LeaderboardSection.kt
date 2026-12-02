@@ -40,6 +40,7 @@ import io.github.smithjustinn.theme.PokerTheme
 import io.github.smithjustinn.ui.components.AppCard
 import io.github.smithjustinn.ui.components.AppIcons
 import io.github.smithjustinn.ui.start.displayNameRes
+import io.github.smithjustinn.utils.formatGrouped
 import io.github.smithjustinn.utils.formatTime
 import kotlinx.collections.immutable.ImmutableList
 import org.jetbrains.compose.resources.stringResource
@@ -145,7 +146,7 @@ private fun LeaderboardRow(
         RankMedal(rank)
 
         Text(
-            text = formatScore(entry.score),
+            text = formatGrouped(entry.score.toLong()),
             style =
                 PokerTheme.typography.titleLarge.copy(
                     fontFamily = PokerTheme.fonts.mono,
@@ -246,15 +247,6 @@ private fun StatMiniItem(
     }
 }
 
-/** Groups the digits of a (non-negative) score in threes: 7389 becomes "7,389". */
-private fun formatScore(score: Int): String =
-    score
-        .toString()
-        .reversed()
-        .chunked(DIGIT_GROUP_SIZE)
-        .joinToString(",")
-        .reversed()
-
 private const val HEADING_GAP_DP = 12
 private const val HEADING_SP = 20
 private const val HEADING_LINE_HEIGHT_SP = 26
@@ -269,7 +261,6 @@ private const val MOVES_MIN_WIDTH_DP = 48
 private const val STAT_LABEL_SP = 11
 private const val STAT_VALUE_SP = 15
 private const val LABEL_LETTER_SPACING_EM = 0.08f
-private const val DIGIT_GROUP_SIZE = 3
 
 private const val RANK_1 = 1
 private const val RANK_2 = 2

@@ -9,7 +9,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -41,9 +41,11 @@ fun MutatorIndicators(
     modifier: Modifier = Modifier,
     compact: Boolean = false,
 ) {
-    Column(
+    FlowRow(
         modifier = modifier.padding(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
+        maxItemsInEachRow = if (compact) 1 else Int.MAX_VALUE,
     ) {
         activeMutators.forEach { mutator ->
             MutatorBadge(mutator = mutator, compact = compact)

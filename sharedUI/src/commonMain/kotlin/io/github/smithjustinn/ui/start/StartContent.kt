@@ -43,7 +43,6 @@ import io.github.smithjustinn.di.LocalAppGraph
 import io.github.smithjustinn.domain.models.DifficultyLevel
 import io.github.smithjustinn.domain.models.GameMode
 import io.github.smithjustinn.resources.Res
-import io.github.smithjustinn.resources.clean_number_format
 import io.github.smithjustinn.resources.debug
 import io.github.smithjustinn.resources.settings
 import io.github.smithjustinn.resources.shop_title
@@ -58,6 +57,7 @@ import io.github.smithjustinn.ui.components.ShopIcons
 import io.github.smithjustinn.ui.components.pokerBackground
 import io.github.smithjustinn.ui.start.components.DifficultySelectionSection
 import io.github.smithjustinn.ui.start.components.StartHeader
+import io.github.smithjustinn.utils.formatGrouped
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
@@ -394,7 +394,7 @@ private fun WalletBadge(
     modifier: Modifier = Modifier,
 ) {
     val walletLabel = stringResource(Res.string.wallet_label)
-    val formattedAmount = stringResource(Res.string.clean_number_format, amount)
+    val formattedAmount = formatGrouped(amount)
 
     Surface(
         shape = CircleShape,

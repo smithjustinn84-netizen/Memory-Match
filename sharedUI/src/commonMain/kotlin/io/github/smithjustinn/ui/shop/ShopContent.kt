@@ -11,15 +11,16 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -35,11 +36,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.github.smithjustinn.di.LocalAppGraph
 import io.github.smithjustinn.domain.models.ShopItem
 import io.github.smithjustinn.domain.models.ShopItemType
@@ -49,11 +51,9 @@ import io.github.smithjustinn.resources.shop_ad_reward_cooldown
 import io.github.smithjustinn.resources.shop_ad_reward_description
 import io.github.smithjustinn.resources.shop_ad_reward_title
 import io.github.smithjustinn.resources.shop_back_description
-import io.github.smithjustinn.resources.shop_balance_format
 import io.github.smithjustinn.resources.shop_bankroll_description
 import io.github.smithjustinn.resources.shop_item_active
 import io.github.smithjustinn.resources.shop_item_equip
-import io.github.smithjustinn.resources.shop_item_price_format
 import io.github.smithjustinn.resources.shop_item_unlocked
 import io.github.smithjustinn.resources.shop_title
 import io.github.smithjustinn.services.AudioService
@@ -66,6 +66,7 @@ import io.github.smithjustinn.ui.components.AuroraEffect
 import io.github.smithjustinn.ui.components.PokerButton
 import io.github.smithjustinn.ui.components.ShopIcons
 import io.github.smithjustinn.ui.components.pokerBackground
+import io.github.smithjustinn.utils.formatGrouped
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 
@@ -150,27 +151,35 @@ private fun ShopHeader(
         modifier =
             modifier
                 .fillMaxWidth()
-                .padding(16.dp),
+                .padding(
+                    start = HEADER_START_PADDING_DP.dp,
+                    end = PokerTheme.spacing.medium,
+                    top = PokerTheme.spacing.small,
+                    bottom = PokerTheme.spacing.small,
+                ),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val backDesc = stringResource(Res.string.shop_back_description)
         IconButton(
             onClick = onBackClicked,
-            modifier = Modifier.semantics { contentDescription = backDesc },
+            modifier = Modifier.size(BACK_BUTTON_SIZE_DP.dp).semantics { contentDescription = backDesc },
         ) {
             Icon(
                 imageVector = AppIcons.ChevronLeft,
                 contentDescription = null,
-                tint = PokerTheme.colors.onBackground,
-                modifier = Modifier.size(32.dp),
+                tint = PokerTheme.colors.ivory,
             )
         }
-        Spacer(modifier = Modifier.width(16.dp))
+        Spacer(modifier = Modifier.width(PokerTheme.spacing.small))
         Text(
             text = stringResource(Res.string.shop_title),
-            style = MaterialTheme.typography.headlineMedium,
-            color = PokerTheme.colors.onBackground,
-            fontWeight = FontWeight.Bold,
+            style =
+                PokerTheme.typography.headlineSmall.copy(
+                    fontSize = HEADER_TITLE_SP.sp,
+                    lineHeight = HEADER_TITLE_LINE_HEIGHT_SP.sp,
+                ),
+            color = PokerTheme.colors.ivory,
+            modifier = Modifier.semantics { heading() },
         )
         Spacer(modifier = Modifier.weight(1f))
 
@@ -186,8 +195,8 @@ private fun ShopHeader(
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(
-                text = stringResource(Res.string.shop_balance_format, balance),
-                style = MaterialTheme.typography.titleMedium,
+                text = formatGrouped(balance),
+                style = PokerTheme.typography.labelLarge.copy(fontFamily = PokerTheme.fonts.mono),
                 color = PokerTheme.colors.goldenYellow,
             )
         }
@@ -217,7 +226,7 @@ private fun ShopItemsGrid(
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         modifier = modifier.navigationBarsPadding(),
     ) {
-        item {
+        item(span = { GridItemSpan(maxLineSpan) }) {
             ShopAdRewardCard(
                 isAvailable = state.isRewardedAdAvailable,
                 onWatchAd = onWatchAd,
@@ -290,7 +299,7 @@ fun ShopItemCard(
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             // AppCard already pads the sides; doubling it here left no room for prices on phones.
-            modifier = Modifier.padding(vertical = spacing.medium).heightIn(min = 280.dp),
+            modifier = Modifier.padding(vertical = spacing.extraSmall),
         ) {
             ShopItemPreview(
                 itemId = item.id,
@@ -306,7 +315,6 @@ fun ShopItemCard(
                 modifier = Modifier.fillMaxWidth(),
             )
 
-            Spacer(modifier = Modifier.weight(1f))
             Spacer(modifier = Modifier.height(spacing.medium))
 
             ShopActionButton(
@@ -351,10 +359,12 @@ private fun ShopItemInfo(
             text = name,
             style = PokerTheme.typography.titleMedium,
             color = PokerTheme.colors.ivory,
-            minLines = 2,
-            maxLines = 2,
+            // One line, shrinking on narrow phones, so every card in a row keeps the same height.
+            maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center,
+            autoSize = TextAutoSize.StepBased(minFontSize = NAME_MIN_SP.sp, maxFontSize = NAME_MAX_SP.sp),
+            modifier = Modifier.fillMaxWidth(),
         )
 
         if (description.isNotEmpty()) {
@@ -363,6 +373,8 @@ private fun ShopItemInfo(
                 text = description,
                 style = MaterialTheme.typography.labelMedium,
                 color = PokerTheme.colors.sage,
+                // Always two lines tall, so the buttons in a row of items line up.
+                minLines = 2,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.Center,
@@ -408,11 +420,11 @@ private fun ShopActionButton(
         }
         is ShopItemState.Locked -> {
             PokerButton(
-                text = stringResource(Res.string.shop_item_price_format, shopItemState.price),
+                text = formatGrouped(shopItemState.price),
                 leadingIcon = ShopIcons.CasinoChip,
                 onClick = onBuy,
                 modifier = modifier,
-                contentColor = if (shopItemState.canAfford) PokerTheme.colors.goldenYellow else Color(0xFFE57373),
+                contentColor = if (shopItemState.canAfford) PokerTheme.colors.goldenYellow else PokerTheme.colors.sage,
             )
         }
     }
@@ -442,66 +454,55 @@ private fun ShopAdRewardCard(
         border = if (isAvailable) BorderStroke(1.dp, PokerTheme.colors.bonusGreen) else null,
     ) {
         val spacing = PokerTheme.spacing
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            // AppCard already pads the sides; doubling it here left no room for prices on phones.
-            modifier = Modifier.padding(vertical = spacing.medium).heightIn(min = 280.dp),
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(spacing.medium),
         ) {
-            Box(
-                modifier = Modifier.fillMaxWidth().weight(1f),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = ShopIcons.CasinoChip,
-                    contentDescription = null,
-                    tint =
-                        if (isAvailable) {
-                            PokerTheme.colors.goldenYellow
-                        } else {
-                            PokerTheme.colors.onSurface.copy(
-                                alpha = 0.3f,
-                            )
-                        },
-                    modifier = Modifier.size(80.dp),
+            Icon(
+                imageVector = ShopIcons.CasinoChip,
+                contentDescription = null,
+                tint =
+                    if (isAvailable) {
+                        PokerTheme.colors.goldenYellow
+                    } else {
+                        PokerTheme.colors.onSurface.copy(alpha = AD_ICON_DISABLED_ALPHA)
+                    },
+                modifier = Modifier.size(AD_ICON_SIZE_DP.dp),
+            )
+            Column {
+                Text(
+                    text = stringResource(Res.string.shop_ad_reward_title),
+                    style = PokerTheme.typography.titleMedium,
+                    color = PokerTheme.colors.ivory,
+                )
+                Text(
+                    text = stringResource(Res.string.shop_ad_reward_description),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = PokerTheme.colors.sage,
                 )
             }
-
-            Spacer(modifier = Modifier.height(spacing.medium))
-
-            Text(
-                text = stringResource(Res.string.shop_ad_reward_title),
-                style = PokerTheme.typography.titleMedium,
-                color = PokerTheme.colors.ivory,
-                textAlign = TextAlign.Center,
-            )
-
-            Spacer(modifier = Modifier.height(4.dp))
-
-            Text(
-                text = stringResource(Res.string.shop_ad_reward_description),
-                style = MaterialTheme.typography.labelMedium,
-                color = PokerTheme.colors.sage,
-                textAlign = TextAlign.Center,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-
-            Spacer(modifier = Modifier.height(spacing.large))
-
-            PokerButton(
-                text =
-                    if (isAvailable) {
-                        stringResource(Res.string.shop_ad_reward_button)
-                    } else {
-                        stringResource(
-                            Res.string.shop_ad_reward_cooldown,
-                        )
-                    },
-                onClick = onWatchAd,
-                enabled = isAvailable,
-                modifier = Modifier.fillMaxWidth(),
-                isPrimary = isAvailable,
-            )
         }
+
+        Spacer(modifier = Modifier.height(spacing.medium))
+
+        PokerButton(
+            text =
+                stringResource(
+                    if (isAvailable) Res.string.shop_ad_reward_button else Res.string.shop_ad_reward_cooldown,
+                ),
+            onClick = onWatchAd,
+            enabled = isAvailable,
+            modifier = Modifier.fillMaxWidth(),
+            isPrimary = isAvailable,
+        )
     }
 }
+
+private const val HEADER_TITLE_SP = 26
+private const val HEADER_TITLE_LINE_HEIGHT_SP = 32
+private const val HEADER_START_PADDING_DP = 10
+private const val BACK_BUTTON_SIZE_DP = 44
+private const val NAME_MIN_SP = 12
+private const val NAME_MAX_SP = 16
+private const val AD_ICON_SIZE_DP = 48
+private const val AD_ICON_DISABLED_ALPHA = 0.3f

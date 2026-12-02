@@ -2,7 +2,7 @@
     <string name="app_name">Memory Match</string>
     <string name="select_difficulty">Select Difficulty</string>
     <string name="how_many_pairs">How many pairs?</string>
-    <string name="pairs_format">%1$d Pairs</string>
+    <string name="pairs_format">%1$d pairs</string>
     <string name="game_complete">Game Complete!</string>
     <string name="quit_game_title">Quit Game?</string>
     <string name="quit_game_message">Are you sure you want to quit the current game? Your progress will be lost.</string>
@@ -11,18 +11,18 @@
     <string name="score_label">Score: %1$d</string>
     <string name="combo_format">Combo x%1$d</string>
     <string name="back_content_description">Back</string>
-    <string name="restart_content_description">Restart Game</string>
-    <string name="mute_content_description">Mute Music</string>
-    <string name="unmute_content_description">Unmute Music</string>
+    <string name="restart_content_description">Restart game</string>
+    <string name="mute_content_description">Mute music</string>
+    <string name="unmute_content_description">Unmute music</string>
     <string name="cyclone">Cyclone</string>
     <string name="open_github">Open github</string>
-    <string name="start">Start New Game</string>
+    <string name="start">Start new game</string>
     <string name="stop">Stop</string>
     <string name="theme">Theme</string>
     <string name="success_emoji">🎉</string>
     <string name="success_title">Congratulations!</string>
     <string name="success_message">You've matched all the cards!</string>
-    <string name="play_again">Play Again</string>
+    <string name="play_again">Play again</string>
     <string name="final_score">Final Score: %1$d</string>
     <string name="final_score_label">Final Score</string>
     <string name="time_label">Time: %1$s</string>
@@ -36,7 +36,7 @@
     <string name="difficulty_master">Memory Master</string>
     <string name="difficulty_shark">Card Shark</string>
 
-    <string name="best_score_label">Best: %1$d</string>
+    <string name="best_score_label">Best: %1$s</string>
     <string name="best_time_label">Best: %1$s</string>
     <string name="match_comment_prefix"> • %1$s</string>
 
@@ -76,7 +76,7 @@
 
     <string name="score_breakdown_title">Score Breakdown</string>
     <string name="score_match_points">Match Points</string>
-    <string name="score_time_bonus">Time Bonus</string>
+    <string name="score_time_bonus">Time bonus</string>
     <string name="score_move_bonus">Efficiency Bonus</string>
 
     <string name="high_scores">High Scores</string>
@@ -85,7 +85,7 @@
     <string name="no_stats_yet">No games played yet</string>
     <string name="receipt_new_high_score">New high score</string>
     <string name="new_high_score">New High Score! 🎉</string>
-    <string name="resume_game">Resume Saved Game</string>
+    <string name="resume_game">Resume saved game</string>
     <string name="peek_cards">Peek Cards</string>
     <string name="settings">Settings</string>
     <string name="stats">Stats</string>
@@ -103,12 +103,12 @@
     <string name="daily_challenge_won">You beat the Daily Challenge! See you tomorrow! 🎉</string>
 
     <!-- Walkthrough -->
-    <string name="walkthrough_skip">SKIP</string>
-    <string name="walkthrough_next">NEXT</string>
-    <string name="walkthrough_got_it">GOT IT!</string>
+    <string name="walkthrough_skip">Skip</string>
+    <string name="walkthrough_next">Next</string>
+    <string name="walkthrough_got_it">Got it!</string>
     <string name="walkthrough_title_welcome">Welcome to Memory Match!</string>
-    <string name="walkthrough_title_find_pairs">Find Pairs</string>
-    <string name="walkthrough_title_combos">Combos &amp; Bonuses</string>
+    <string name="walkthrough_title_find_pairs">Find pairs</string>
+    <string name="walkthrough_title_combos">Combos &amp; bonuses</string>
     <string name="walkthrough_desc_welcome">Test your memory by finding matching pairs of cards. Flip two cards at a time to see if they match!</string>
     <string name="walkthrough_desc_find_pairs">When you find a match, the cards stay face up. Match all pairs to win the game.</string>
     <string name="walkthrough_desc_combos">Match pairs quickly to build a combo multiplier and earn more points. In Time Attack mode, matches also give you extra time!</string>
@@ -116,21 +116,21 @@
     <!-- Settings -->
     <string name="settings_appearance">Appearance</string>
     <string name="settings_gameplay_audio">Gameplay &amp; Audio</string>
-    <string name="settings_card_back_style">Card Back Style</string>
-    <string name="settings_symbol_style">Symbol Style</string>
-    <string name="settings_four_color_deck">Four Color Deck</string>
+    <string name="settings_card_back_style">Card back style</string>
+    <string name="settings_symbol_style">Symbol style</string>
+    <string name="settings_four_color_deck">Four color deck</string>
     <string name="settings_four_color_deck_desc">Use different colors for each suit (Hearts Red, Diamonds Blue, Clubs Green, Spades Black)</string>
-    <string name="settings_sound_effects">Sound Effects</string>
+    <string name="settings_sound_effects">Sound effects</string>
     <string name="settings_sound_effects_desc">Play sounds for card flips, matches, and wins</string>
-    <string name="settings_game_music">Game Music</string>
+    <string name="settings_game_music">Game music</string>
     <string name="settings_game_music_desc">Play background music during gameplay</string>
-    <string name="settings_enable_peek">Enable Memory Peek</string>
+    <string name="settings_enable_peek">Enable memory peek</string>
     <string name="settings_enable_peek_desc">Show cards briefly at the start of the game</string>
-    <string name="settings_enable_third_eye">Memory Aid</string>
+    <string name="settings_enable_third_eye">Memory aid</string>
     <string name="settings_enable_third_eye_desc">Mark cards you've previously seen during the game</string>
-    <string name="settings_enable_heat_shield">Heat Shield</string>
+    <string name="settings_enable_heat_shield">Heat shield</string>
     <string name="settings_enable_heat_shield_desc">Prevents combo break on first mistake</string>
-    <string name="settings_reset_walkthrough">Reset Walkthrough</string>
+    <string name="settings_reset_walkthrough">Reset walkthrough</string>
     <string name="settings_reset_walkthrough_desc">Show the tutorial again on the next game</string>
     <string name="settings_reset">Reset</string>
 
@@ -152,8 +152,8 @@
     <string name="casino_header_title">MEMORY MATCH CASINO</string>
     <string name="circuit_completed">CIRCUIT COMPLETED</string>
     <string name="high_roller_suite">HIGH ROLLER SUITE</string>
-    <string name="score_double_down">Double Or Nothing</string>
-    <string name="score_move_efficiency">Move Efficiency</string>
+    <string name="score_double_down">Double or nothing</string>
+    <string name="score_move_efficiency">Move efficiency</string>
     <string name="share_receipt">Share receipt</string>
     <string name="hud_pot_label">POT</string>
     <string name="hud_score_label">SCORE</string>
@@ -164,8 +164,8 @@
     <string name="high_roller_circuit">HIGH ROLLER CIRCUIT</string>
     <string name="mode_high_roller">High Roller</string>
     <string name="total_payout_chips">Payout in chips</string>
-    <string name="score_match_points_label">Base Match Pts</string>
-    <string name="score_combo_bonus_label">Combo Bonus</string>
+    <string name="score_match_points_label">Match points</string>
+    <string name="score_combo_bonus_label">Combo bonus</string>
     <string name="mode_time_attack_caps">Time Attack</string>
     <string name="mode_daily_challenge_caps">Daily Challenge</string>
     <string name="mode_high_roller_caps">HIGH ROLLER</string>
@@ -181,7 +181,7 @@
     <string name="mutator_blackout">BLACKOUT</string>
     <string name="mutator_mirage">MIRAGE</string>
     <string name="wallet_label">WALLET</string>
-    <string name="score_daily_challenge_bonus">Daily Challenge Bonus</string>
+    <string name="score_daily_challenge_bonus">Daily Challenge bonus</string>
 
     <!-- Shop -->
     <string name="shop_title">The Shop</string>
@@ -190,8 +190,6 @@
     <string name="shop_item_active">Active</string>
     <string name="shop_item_equip">Equip</string>
     <string name="shop_item_unlocked">Unlocked</string>
-    <string name="shop_item_price_format">$%1$d</string>
-    <string name="shop_balance_format">$%1$d</string>
 
     <!-- Score Breakdown -->
     <string name="score_combo_bonus_label_caps">COMBO BONUS</string>
@@ -205,13 +203,12 @@
     <string name="timer_minus_seconds_format">-%1$ss</string>
 
     <!-- Receipt -->
-    <string name="receipt_plus_amount_format">+%1$d</string>
+    <string name="receipt_plus_amount_format">+%1$s</string>
 
     <!-- Combo -->
     <string name="combo_badge_format">%1$dx</string>
 
     <!-- General -->
-    <string name="clean_number_format">%1$d</string>
     <string name="shop_purchase_failed">Purchase failed</string>
     <string name="ad_unit_id">ca-app-pub-3940256099942544/5224354917</string>
     <string name="debug">Debug</string>
@@ -254,7 +251,7 @@
     <string name="suit_spades">Spades</string>
     <string name="double_rewards">2x rewards</string>
     <string name="double_rewards_ad_note">Watch ad to double</string>
-    <string name="shop_ad_reward_title">Free Chips!</string>
+    <string name="shop_ad_reward_title">Free chips!</string>
     <string name="shop_ad_reward_description">Watch a short video to earn 200 chips</string>
     <string name="shop_ad_reward_button">Watch ad</string>
     <string name="shop_ad_reward_cooldown">Available soon</string>

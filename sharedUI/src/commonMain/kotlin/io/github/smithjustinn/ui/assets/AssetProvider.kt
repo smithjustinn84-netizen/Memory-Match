@@ -73,7 +73,7 @@ object AssetProvider {
                     .padding(PokerTheme.spacing.small)
                     // The card's own corners: a rounder clip would shave the border at each corner.
                     .clip(RoundedCornerShape(CARD_CORNER_RADIUS_DP.dp))
-                    .background(Color.White),
+                    .background(PokerTheme.colors.cardStock),
         ) {
             when {
                 backTheme != null -> {

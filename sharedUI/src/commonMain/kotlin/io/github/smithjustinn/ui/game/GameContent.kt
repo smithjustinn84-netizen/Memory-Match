@@ -391,13 +391,24 @@ private fun GameMainContent(
     val showBottomPanel = !useCompactUI
 
     Box(modifier = modifier.fillMaxSize()) {
-        GameGrid(
-            gridCardState = gridCardState,
-            settings = gridSettings,
-            onCardClick = onCardClick,
-            scorePositionInTable = scorePosition,
-            bottomInset = if (showBottomPanel) bottomPanelHeight else 0.dp,
-        )
+        Column(modifier = Modifier.fillMaxSize()) {
+            // Above the cards, not over them. Compact landscape has no height to spare, so GameHUD floats them.
+            if (!useCompactUI && hudState.activeMutators.isNotEmpty()) {
+                MutatorIndicators(
+                    activeMutators = hudState.activeMutators,
+                    modifier = Modifier.align(Alignment.CenterHorizontally),
+                )
+            }
+            Box(modifier = Modifier.weight(1f)) {
+                GameGrid(
+                    gridCardState = gridCardState,
+                    settings = gridSettings,
+                    onCardClick = onCardClick,
+                    scorePositionInTable = scorePosition,
+                    bottomInset = if (showBottomPanel) bottomPanelHeight else 0.dp,
+                )
+            }
+        }
 
         GameHUD(
             state = hudState,
@@ -412,7 +423,9 @@ private fun GameMainContent(
                 modifier =
                     Modifier
                         .align(Alignment.BottomCenter)
-                        .onSizeChanged { bottomPanelHeight = with(density) { it.height.toDp() } },
+                        .onSizeChanged { bottomPanelHeight = with(density) { it.height.toDp() } }
+                        // Keeps its space so the table does not move, but must not show behind the results.
+                        .graphicsLayer { alpha = if (state.game.isGameOver) 0f else 1f },
             )
         }
 
@@ -464,17 +477,19 @@ private fun BoxScope.GameHUD(
                 LayoutConstants.MUTATOR_INDICATORS_TOP_OFFSET_DP
         ).dp
 
-    MutatorIndicators(
-        activeMutators = state.activeMutators,
-        modifier =
-            Modifier
-                .align(Alignment.TopStart)
-                .padding(
-                    top = mutatorTopPadding,
-                    start = PokerTheme.spacing.medium,
-                ),
-        compact = useCompactUI,
-    )
+    if (useCompactUI) {
+        MutatorIndicators(
+            activeMutators = state.activeMutators,
+            modifier =
+                Modifier
+                    .align(Alignment.TopStart)
+                    .padding(
+                        top = mutatorTopPadding,
+                        start = PokerTheme.spacing.medium,
+                    ),
+            compact = true,
+        )
+    }
 
     DealerSpeechBubble(
         matchComment = state.matchComment,

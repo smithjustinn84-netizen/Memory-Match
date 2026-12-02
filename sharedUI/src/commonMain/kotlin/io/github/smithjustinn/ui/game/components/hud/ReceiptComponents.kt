@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.sp
 import io.github.smithjustinn.resources.Res
 import io.github.smithjustinn.resources.receipt_plus_amount_format
 import io.github.smithjustinn.theme.PokerTheme
+import io.github.smithjustinn.utils.formatGrouped
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.ceil
 import kotlin.math.roundToInt
@@ -190,7 +191,7 @@ fun PayoutRow(
 ) {
     ReceiptLineItem(
         label = label,
-        value = stringResource(Res.string.receipt_plus_amount_format, amount),
+        value = stringResource(Res.string.receipt_plus_amount_format, formatGrouped(amount.toLong())),
         modifier = modifier,
         color = color,
     )
