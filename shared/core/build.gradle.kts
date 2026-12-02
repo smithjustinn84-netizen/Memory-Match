@@ -62,6 +62,12 @@ kotlin {
 
 tasks.withType<Test> {
     timeout.set(Duration.ofSeconds(120))
+    // -PbalanceReport=<file> makes BalanceReportTest play its full grid and write the report there.
+    providers.gradleProperty("balanceReport").orNull?.let { path ->
+        systemProperty("balanceReport", rootDir.resolve(path).path)
+        timeout.set(Duration.ofMinutes(10))
+        outputs.upToDateWhen { false }
+    }
 }
 
 compose.resources {
