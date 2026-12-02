@@ -63,7 +63,7 @@ def main():
             layers.append((role, [shift(d)]))
 
     print(f"internal val {name} =")
-    print("    CardBackArt(")
+    print("    CardArt(")
     print(f"        width = {round(max_x - min_x)}f,")
     print(f"        height = {round(max_y - min_y)}f,")
     print("        layers =")

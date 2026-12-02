@@ -55,7 +55,7 @@ object AssetProvider {
     /**
      * Renders a preview of a card asset based on the shop item ID.
      * - For card back themes: Shows the back pattern
-     * - For card skins: Shows an Ace of Spades in that style
+     * - For card skins: Shows an Ace of Spades in that style (a King for the court face)
      */
     @Composable
     fun CardPreview(
@@ -146,7 +146,8 @@ object AssetProvider {
 
         Box(modifier = modifier) {
             CardFace(
-                rank = Rank.Ace,
+                // The court face only differs from the classic one on J, Q and K.
+                rank = if (theme == CardSymbolTheme.COURT) Rank.King else Rank.Ace,
                 suit = Suit.Spades,
                 suitColor = suitColor,
                 theme = theme,

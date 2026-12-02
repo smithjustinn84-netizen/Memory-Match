@@ -3,8 +3,8 @@ package io.github.smithjustinn.ui.game.components.cards
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.vector.PathParser
 
-/** The colour role of one layer of a card back's art, resolved against the theme when drawn. */
-internal enum class ArtInk { BASE, GOLD, AMBER, CORAL, CREAM }
+/** The colour role of one layer of card art, resolved against the theme when drawn. */
+internal enum class ArtInk { BASE, GOLD, AMBER, CORAL, CREAM, SUIT, HAIR, INK }
 
 /** One run of same-coloured shapes, as SVG path data in the art's own units. */
 internal class ArtLayer(
@@ -13,10 +13,10 @@ internal class ArtLayer(
 )
 
 /**
- * Vector art for the middle of a card back, [width] by [height] units, painted layer by layer in
+ * Vector art for the middle of a card back or face, [width] by [height] units, painted layer by layer in
  * order. Later layers cut detail into earlier ones by painting in [ArtInk.BASE].
  */
-internal class CardBackArt(
+internal class CardArt(
     val width: Float,
     val height: Float,
     private val layers: List<ArtLayer>,

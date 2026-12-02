@@ -5,7 +5,7 @@ package io.github.smithjustinn.ui.game.components.cards
 // Each layer's colour is a role resolved at draw time, so the theme can recolour the art.
 
 internal val EmberArt =
-    CardBackArt(
+    CardArt(
         width = 3290f,
         height = 4696f,
         layers =
@@ -218,7 +218,7 @@ internal val EmberArt =
     )
 
 internal val FiligreeArt =
-    CardBackArt(
+    CardArt(
         width = 2549f,
         height = 4139f,
         layers =

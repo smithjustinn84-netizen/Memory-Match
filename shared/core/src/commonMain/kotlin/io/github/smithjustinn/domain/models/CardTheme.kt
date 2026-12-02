@@ -34,6 +34,7 @@ enum class CardSymbolTheme(
     CYBERPUNK("skin_cyberpunk"),
     PIXEL("skin_pixel"),
     FUTURISTIC("skin_futuristic"),
+    COURT("skin_court"),
     ;
 
     companion object {

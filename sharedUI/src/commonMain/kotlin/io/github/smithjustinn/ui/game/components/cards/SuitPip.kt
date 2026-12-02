@@ -27,7 +27,7 @@ import androidx.compose.ui.unit.isSpecified
 import io.github.smithjustinn.domain.models.Suit
 
 /** Side of the square, in path units, that each suit is drawn in. */
-private const val PIP_VIEWPORT = 100f
+internal const val PIP_VIEWPORT = 100f
 
 private const val HEART =
     "M50 96 C22 72 2 54 2 31 C2 15 14 5 27 5 C37 5 46 11 50 21 C54 11 63 5 73 5 C86 5 98 15 98 31 " +
@@ -44,7 +44,7 @@ private const val SPADE =
         "C41 93 45.5 85 46.5 75 C42 82 35 86 26 86 C15 86 5 78 5 65 C5 42 42 22 50 3 Z"
 
 /** Parsed once and shared by every card: path data never changes, only the transform does. */
-private val pipPaths: Map<Suit, Path> by lazy {
+internal val pipPaths: Map<Suit, Path> by lazy {
     Suit.entries.associateWith { suit ->
         val pathData =
             when (suit) {

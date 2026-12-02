@@ -29,6 +29,7 @@ class CardThemeTest {
         // Exact ID match
         assertEquals(CardSymbolTheme.CLASSIC, CardSymbolTheme.fromIdOrName("skin_classic"))
         assertEquals(CardSymbolTheme.PIXEL, CardSymbolTheme.fromIdOrName("skin_pixel"))
+        assertEquals(CardSymbolTheme.COURT, CardSymbolTheme.fromIdOrName("skin_court"))
 
         // Exact name match
         assertEquals(CardSymbolTheme.MINIMAL, CardSymbolTheme.fromIdOrName("MINIMAL"))

@@ -492,7 +492,7 @@ internal fun EmberCardBack(baseColor: Color) {
             ArtInk.GOLD -> HeatGold
             ArtInk.AMBER -> HeatAmber
             ArtInk.CORAL -> HeatCoral
-            ArtInk.CREAM -> palette.border
+            else -> palette.border
         }
     }
 }
@@ -503,7 +503,7 @@ internal fun EmberCardBack(baseColor: Color) {
  */
 @Composable
 private fun ArtCardBack(
-    art: CardBackArt,
+    art: CardArt,
     baseColor: Color,
     palette: CardBackPalette,
     inkColor: (ArtInk) -> Color,

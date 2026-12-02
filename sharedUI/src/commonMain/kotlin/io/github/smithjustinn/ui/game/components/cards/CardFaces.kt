@@ -244,6 +244,7 @@ private fun CardFaceSymbols(
         CardSymbolTheme.CYBERPUNK -> CyberpunkCardFace(rank, suit, suitColor, ::getFontSize)
         CardSymbolTheme.PIXEL -> PixelCardFace(rank, suit, suitColor, ::getFontSize)
         CardSymbolTheme.FUTURISTIC -> FuturisticCardFace(rank, suit, ::getFontSize)
+        CardSymbolTheme.COURT -> CourtCardFace(rank, suit, suitColor, ::getFontSize)
     }
 }
 
@@ -709,7 +710,7 @@ internal fun ClassicCardFace(
 }
 
 @Composable
-private fun ClassicCornerIndex(
+internal fun ClassicCornerIndex(
     rank: Rank,
     suit: Suit,
     suitColor: Color,

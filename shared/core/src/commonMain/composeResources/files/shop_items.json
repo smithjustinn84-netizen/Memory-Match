@@ -246,6 +246,13 @@
     "type": "CARD_SKIN"
   },
   {
+    "id": "skin_court",
+    "name": "Court Face",
+    "description": "Illustrated jacks, queens and kings.",
+    "price": 800,
+    "type": "CARD_SKIN"
+  },
+  {
     "id": "feature_four_color_suits",
     "name": "Four Color Deck",
     "description": "Unlock unique colors for all four card suits (Red, Blue, Green, Black).",
