@@ -15,7 +15,7 @@ When an agent is asked to create a new feature or component, it MUST follow this
 ## 2. Data Layer
 - [ ] **Repository Implementation**: Implement the interface in `shared:data`.
 - [ ] **Persistence (If needed)**: Update Room entities and DAOs in `shared:data`.
-- [ ] **Networking (If needed)**: Create Ktor services/APIs in `shared:data`.
+- [ ] **Networking (If needed)**: The app has no network layer yet; adding one is an architecture decision, so write an ADR in `docs/adr/` first.
 
 ## 3. UI Layer (sharedUI)
 - [ ] **Decompose Component**: Create `XComponent` and `DefaultXComponent`.

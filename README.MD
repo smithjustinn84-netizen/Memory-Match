@@ -49,7 +49,7 @@ Memory-Match goes beyond a simple card game by introducing high-stakes mechanics
 
 ### 🕹️ Game Modes
 *   **Time Attack**: Race against the clock! Every match rewards you with extra seconds, while mismatches penalize your remaining time. How long can you survive?
-*   **Daily Challenge**: A unique, fixed puzzle generated every 24 hours. Compete with others on the same board and see who can achieve the best score.
+*   **Daily Challenge**: A unique, fixed puzzle generated every 24 hours. Everyone gets the same board each day; your best scores are kept on the device.
 
 ### 🔥 Combo-Driven "Heat" System
 Success breeds intensity. By matching multiple pairs in quick succession, you build a **Combo Multiplier**.
@@ -96,7 +96,6 @@ graph TD
 
     subgraph Data_Layer [shared:data]
         DB[Room KMP Database]
-        API[Ktor Network Client]
         Repo[Repositories]
     end
 
@@ -136,7 +135,7 @@ We use a **Component-Based MVI** pattern powered by **Decompose**, ensuring stri
 | **Presentation**| UI & Platform Interop      | Compose Multiplatform (`@Composable`)        |
 | **Navigation**  | Lifecycle & Backstack      | Decompose Components (e.g., `GameComponent`) |
 | **Logic**       | State Machine & Rules      | `GameStateMachine` + Domain Services (`MatchEvaluator`, etc.) |
-| **Data**        | Persistence & Networking   | Room KMP, Ktor, Repositories                 |
+| **Data**        | Persistence                | Room KMP, Repositories                       |
 
 ### 🔄 Unidirectional Data Flow (UDF)
 
@@ -152,7 +151,7 @@ We use a **Component-Based MVI** pattern powered by **Decompose**, ensuring stri
 | Module           | Responsibility                                                                 |
 | :--------------- | :----------------------------------------------------------------------------- |
 | `:shared:core`   | The "Brain". Contains domain models, `GameStateMachine`, and common utilities. |
-| `:shared:data`   | The "Memory". Manages `Room` database, `Ktor` network client, and repositories.|
+| `:shared:data`   | The "Memory". Manages the `Room` database and repositories.|
 | `:sharedUI`      | The "Body". All `Compose` UI, `Decompose` components, and platform abstractions.|
 | `:androidApp`    | Android entry point, `AndroidManifest`, and specific platform initialization. |
 | `:iosApp`        | iOS Swift entry point (UIKit wrapper) and Xcode project configuration.         |
@@ -170,7 +169,6 @@ We use a **Component-Based MVI** pattern powered by **Decompose**, ensuring stri
 | **DI**          | **Metro**                 | 1.5.2       | Compile-time dependency graph, KMP-native           |
 | **Navigation**  | **Decompose**             | 3.6.2       | Lifecycle-aware, platform-agnostic navigation       |
 | **Persistence** | **Room (KMP)**            | 2.8.5       | Type-safe SQLite, Bundled Drivers                   |
-| **Animations**  | **Compottie**             | 2.3.3       | Lottie for KMP                                      |
 | **Testing**     | **Turbine + Mokkery**     | 1.2.1 / 3.x | Flow-first testing, KSP-based mocking               |
 
 ---

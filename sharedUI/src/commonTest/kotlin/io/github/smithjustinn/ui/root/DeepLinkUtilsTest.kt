@@ -4,7 +4,6 @@ import io.github.smithjustinn.domain.models.GameMode
 import io.github.smithjustinn.ui.game.GameArgs
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
@@ -109,12 +108,47 @@ class DeepLinkUtilsTest {
     }
 
     @Test
-    fun `parse invalid url throws exception`() {
-        val url = ":"
-        // Ktor's Url parser wraps the failure in a URLParserException, which is a subtype of IllegalStateException.
-        assertFailsWith<IllegalStateException> {
-            DeepLinkUtils.parseDeepLink(url)
-        }
+    fun `parse invalid url returns null`() {
+        assertNull(DeepLinkUtils.parseDeepLink(":"))
+        assertNull(DeepLinkUtils.parseDeepLink(""))
+        assertNull(DeepLinkUtils.parseDeepLink("memorymatch:game"))
+        assertNull(DeepLinkUtils.parseDeepLink("://game"))
+    }
+
+    @Test
+    fun `percent-encoded values are decoded`() {
+        val params = DeepLinkUtils.parseDeepLink("memorymatch://game?mode=DAILY%5FCHALLENGE&pairs=%31%32")
+        assertNotNull(params)
+        assertEquals(GameMode.DAILY_CHALLENGE, params.mode)
+        assertEquals(12, params.pairs)
+    }
+
+    @Test
+    fun `malformed escapes are kept as written`() {
+        val params = DeepLinkUtils.parseDeepLink("memorymatch://game?pairs=%-1&seed=%zz")
+        assertNotNull(params)
+        assertEquals(8, params.pairs)
+        assertNull(params.seed)
+    }
+
+    @Test
+    fun `scheme and host match case-insensitively but port and userinfo are rejected`() {
+        assertNotNull(DeepLinkUtils.parseDeepLink("MemoryMatch://GAME?pairs=4"))
+        assertNull(DeepLinkUtils.parseDeepLink("memorymatch://game:8080?pairs=4"))
+        assertNull(DeepLinkUtils.parseDeepLink("memorymatch://user@game?pairs=4"))
+    }
+
+    @Test
+    fun `first value wins for repeated keys`() {
+        val params = DeepLinkUtils.parseDeepLink("memorymatch://game?pairs=4&pairs=10")
+        assertNotNull(params)
+        assertEquals(4, params.pairs)
+    }
+
+    @Test
+    fun `sanitize drops fragment and lists repeated keys once`() {
+        val sanitized = DeepLinkUtils.sanitizeForLogging("memorymatch://game?seed=1&seed=2#secret")
+        assertEquals("memorymatch://game?seed=REDACTED", sanitized)
     }
 
     @Test

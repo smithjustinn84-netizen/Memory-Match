@@ -135,7 +135,7 @@ class MemoryGameIntegrationTest {
     }
 
     @Test
-    fun `resetErrorCards should flip back error cards`() {
+    fun `resetUnmatchedCards should flip back error cards`() {
         val pairCount = 4
         val initialState = GameFactory.createInitialState(pairCount)
         val firstCard = initialState.cards[0]
@@ -144,7 +144,7 @@ class MemoryGameIntegrationTest {
         val (state1, _) = MatchEvaluator.flipCard(initialState, firstCard.id)
         val (state2, _) = MatchEvaluator.flipCard(state1, secondCard.id)
 
-        val state3 = MatchEvaluator.resetErrorCards(state2)
+        val state3 = MatchEvaluator.resetUnmatchedCards(state2)
 
         assertFalse(state3.cards.any { it.isError })
         assertFalse(state3.cards.any { it.isFaceUp })

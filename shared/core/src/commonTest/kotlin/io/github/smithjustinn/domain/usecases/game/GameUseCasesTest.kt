@@ -107,33 +107,4 @@ class GameUseCasesTest {
             everySuspend { repository.saveGameState(any(), any()) } throws RuntimeException("DB Error")
             useCase(MemoryGameState(), 100L)
         }
-
-    @Test
-    fun testCalculateFinalScoreUseCase() {
-        val useCase = CalculateFinalScoreUseCase()
-        val state = MemoryGameState(score = 100, pairCount = 8, isGameWon = true, moves = 8)
-        // Elapsed time is low so bonus should be applied
-        val result = useCase(state, 10L)
-        assertNotNull(result)
-    }
-
-    @Test
-    fun testFlipCardUseCase() {
-        val useCase = FlipCardUseCase()
-        val state = StartNewGameUseCase().invoke(4, isHeatShieldEnabled = false)
-        val result = useCase(state, state.cards[0].id)
-        assertEquals(true, result.first.cards[0].isFaceUp)
-    }
-
-    @Test
-    fun testResetErrorCardsUseCase() {
-        val useCase = ResetErrorCardsUseCase()
-        // Difficult to set up error state without logic methods, but we can try
-        // Actually ResetErrorCards relies on MatchEvaluator.resetErrorCards(state).
-        // We assume Logic is correct, we just check usecase calls it.
-        // A more complex state setup is required here, but for coverage invocation is enough.
-        val state = MemoryGameState()
-        val result = useCase(state)
-        assertEquals(state, result) // No errors to reset
-    }
 }

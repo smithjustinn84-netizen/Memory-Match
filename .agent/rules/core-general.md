@@ -29,7 +29,7 @@ Before generating code, you **MUST** align with:
 - **DI**: Metro (compile-time)
 - **Nav**: Decompose
 - **DB**: Room (KMP)
-- **Network**: Ktor 3.x
+- **Network**: none; the app is offline-only
 - **Testing**: Turbine + Mokkery
 
 ## 2. Compose Best Practices (2026)

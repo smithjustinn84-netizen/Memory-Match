@@ -56,10 +56,6 @@ kotlin {
             api(libs.decompose.extensions.compose)
             implementation(libs.kotlinx.collections.immutable)
             implementation(libs.kotlinx.datetime)
-            implementation(libs.bundles.coil)
-            implementation(libs.compottie)
-            implementation(libs.compottie.resources)
-            implementation(libs.ktor.client.core)
         }
 
         commonTest.dependencies {
@@ -70,7 +66,6 @@ kotlin {
         if (buildAndroid) {
             androidMain.dependencies {
                 implementation(libs.kotlinx.coroutines.android)
-                implementation(libs.ktor.client.okhttp)
                 implementation(libs.google.play.services.ads)
             }
         }
@@ -79,7 +74,6 @@ kotlin {
             jvmMain.dependencies {
                 implementation(compose.desktop.currentOs)
                 implementation(libs.kotlinx.coroutines.swing)
-                implementation(libs.ktor.client.okhttp)
 
                 // JavaFX Media for .m4a support on Desktop
                 val jfxVersion = libs.versions.javafx.get()
@@ -90,12 +84,6 @@ kotlin {
                     implementation("org.openjfx:javafx-$module:$jfxVersion")
                     implementation("org.openjfx:javafx-$module:$jfxVersion:$classifier")
                 }
-            }
-        }
-
-        if (buildIos) {
-            iosMain.dependencies {
-                implementation(libs.ktor.client.darwin)
             }
         }
     }

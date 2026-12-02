@@ -63,8 +63,8 @@ We follow a **Local-First, Modular-Core** strategy. The project is structured to
     *   **Purpose**: The heart of the application. Contains common utilities, base classes, and core domain logic.
     *   **Key Dependencies**: `kotlinx-coroutines`, `kotlinx-datetime`, `kermit` (logging).
 *   **`:shared:data`**:
-    *   **Purpose**: Data layer implementation. Handles persistence, networking, and repositories.
-    *   **Key Tech**: `Room KMP` (Database), `Ktor` (Network).
+    *   **Purpose**: Data layer implementation. Handles persistence and repositories.
+    *   **Key Tech**: `Room KMP` (Database).
 *   **`:sharedUI`**:
     *   **Purpose**: The massive shared UI module. Contains all screens, components, and view models.
     *   **Key Tech**: `Compose Multiplatform`, `Decompose`, `Metro`.
@@ -100,8 +100,6 @@ We stay on the bleeding edge of the Kotlin ecosystem.
 | **DI**         | Metro                 | 1.5+    | Compile-time graph, `AppGraph`.|
 | **Navigation** | Decompose             | 3.4.0+  | Platform-agnostic navigation. |
 | **DB**         | Room KMP              | 2.8.4+  | Type-safe SQLite.             |
-| **Images**     | Coil                  | 3.3.0+  | Shared image loading.         |
-| **Animation**  | Compottie             | 2.0.2+  | Lottie for Compose KMP.       |
 | **Testing**    | Turbine + Mokkery     | -       | Flow testing & KSP mocking.   |
 
 ---

@@ -19,13 +19,11 @@ To maintain the high quality of the Memory-Match project, follow these specializ
 *   **[UI Resources](ui-resources.md)**: Handing strings, images, and fonts via `Res`.
 *   **[UI Android](ui-android.md)**: Platform-specific hooks for the Android application.
 *   **[UI iOS](ui-ios.md)**: Platform-specific UI considerations for Swift/Compose interop.
-*   **[Lottie Animations](lottie-compose-kmp.md)**: Integrating Compottie for animations.
 
 ---
 
-## 💾 3. Data & Networking
+## 💾 3. Data
 *   **[Data Room](data-room.md)**: Persistence rules, migrations, and Room KMP usage.
-*   **[Data Network](data-network.md)**: Ktor 3.x configuration and API client standards.
 
 ---
 

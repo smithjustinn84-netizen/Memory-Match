@@ -31,7 +31,7 @@ The game engine is built on a **unidirectional data flow** architecture, often r
 The `MemoryGameState` is an immutable data class. Key properties include:
 
 *   **`cards`**: List of `CardState` (Face Up, Matched, Error, etc.).
-*   **`mode`**: `TIME_ATTACK` or `CLASSIC`.
+*   **`mode`**: `TIME_ATTACK` or `DAILY_CHALLENGE`.
 *   **`score`**: Current score.
 *   **`comboMultiplier`**: Multiplier for consecutive matches (Heat Mode).
 *   **`isDoubleDownActive`**: Flag for the high-risk/high-reward mode.
@@ -102,9 +102,9 @@ graph TD
     E --> F[Effect: PlayLoseSound]
     D -- No --> G[Continue]
     
-    B -- Classic --> G
+    B -- Daily Challenge --> G
     
-    G --> H[Logic: resetErrorCards]
+    G --> H[Logic: resetUnmatchedCards]
     H --> I[Cards: Face Down & Clear Error]
     I --> J[Update State]
 ```

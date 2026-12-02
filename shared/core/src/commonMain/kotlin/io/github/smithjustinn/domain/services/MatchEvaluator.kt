@@ -39,23 +39,6 @@ object MatchEvaluator {
     }
 
     /**
-     * Resets all error cards back to face-down and clears the error flag.
-     */
-    fun resetErrorCards(state: MemoryGameState): MemoryGameState {
-        val newCards =
-            state.cards.mutate { list ->
-                for (i in list.indices) {
-                    val card = list[i]
-                    if (card.isError) {
-                        list[i] = card.copy(isFaceUp = false, isError = false, wasSeen = true)
-                    }
-                }
-            }
-
-        return if (newCards !== state.cards) state.copy(cards = newCards) else state
-    }
-
-    /**
      * Resets all unmatched cards back to face-down.
      */
     fun resetUnmatchedCards(state: MemoryGameState): MemoryGameState {

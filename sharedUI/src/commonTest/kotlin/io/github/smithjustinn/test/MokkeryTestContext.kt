@@ -21,11 +21,8 @@ import io.github.smithjustinn.domain.repositories.ShopItemRepository
 import io.github.smithjustinn.domain.services.AdService
 import io.github.smithjustinn.domain.usecases.economy.DefaultEarnCurrencyUseCase
 import io.github.smithjustinn.domain.usecases.economy.SetActiveCosmeticUseCase
-import io.github.smithjustinn.domain.usecases.game.CalculateFinalScoreUseCase
 import io.github.smithjustinn.domain.usecases.game.ClearSavedGameUseCase
-import io.github.smithjustinn.domain.usecases.game.FlipCardUseCase
 import io.github.smithjustinn.domain.usecases.game.GetSavedGameUseCase
-import io.github.smithjustinn.domain.usecases.game.ResetErrorCardsUseCase
 import io.github.smithjustinn.domain.usecases.game.SaveGameStateUseCase
 import io.github.smithjustinn.domain.usecases.game.StartNewGameUseCase
 import io.github.smithjustinn.domain.usecases.stats.GetGameStatsUseCase
@@ -91,9 +88,6 @@ class MokkeryTestContext(
         // UseCases - initialized with mocked repositories where needed
         every { appGraph.startNewGameUseCase } returns StartNewGameUseCase()
         every { appGraph.setActiveCosmeticUseCase } returns SetActiveCosmeticUseCase(playerEconomyRepository)
-        every { appGraph.flipCardUseCase } returns FlipCardUseCase()
-        every { appGraph.resetErrorCardsUseCase } returns ResetErrorCardsUseCase()
-        every { appGraph.calculateFinalScoreUseCase } returns CalculateFinalScoreUseCase()
         every { appGraph.getGameStatsUseCase } returns GetGameStatsUseCase(gameStatsRepository)
         every { appGraph.saveGameResultUseCase } returns
             SaveGameResultUseCase(gameStatsRepository, leaderboardRepository, logger)

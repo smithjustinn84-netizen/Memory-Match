@@ -16,11 +16,8 @@ import io.github.smithjustinn.domain.usecases.economy.EarnCurrencyUseCase
 import io.github.smithjustinn.domain.usecases.economy.GetPlayerBalanceUseCase
 import io.github.smithjustinn.domain.usecases.economy.GetShopItemsUseCase
 import io.github.smithjustinn.domain.usecases.economy.SetActiveCosmeticUseCase
-import io.github.smithjustinn.domain.usecases.game.CalculateFinalScoreUseCase
 import io.github.smithjustinn.domain.usecases.game.ClearSavedGameUseCase
-import io.github.smithjustinn.domain.usecases.game.FlipCardUseCase
 import io.github.smithjustinn.domain.usecases.game.GetSavedGameUseCase
-import io.github.smithjustinn.domain.usecases.game.ResetErrorCardsUseCase
 import io.github.smithjustinn.domain.usecases.game.SaveGameStateUseCase
 import io.github.smithjustinn.domain.usecases.game.StartNewGameUseCase
 import io.github.smithjustinn.domain.usecases.stats.GetGameStatsUseCase
@@ -57,9 +54,6 @@ interface AppGraph {
 
     // Game Use Cases
     val startNewGameUseCase: StartNewGameUseCase
-    val flipCardUseCase: FlipCardUseCase
-    val resetErrorCardsUseCase: ResetErrorCardsUseCase
-    val calculateFinalScoreUseCase: CalculateFinalScoreUseCase
     val getGameStatsUseCase: GetGameStatsUseCase
     val saveGameResultUseCase: SaveGameResultUseCase
     val getSavedGameUseCase: GetSavedGameUseCase

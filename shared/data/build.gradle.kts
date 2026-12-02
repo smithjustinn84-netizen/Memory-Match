@@ -45,29 +45,10 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(project(":shared:core"))
-            implementation(libs.bundles.ktor.common)
             api(libs.bundles.room)
             implementation(libs.kermit)
             implementation(libs.compose.runtime)
             implementation(libs.compose.resources)
-        }
-
-        if (buildAndroid) {
-            androidMain.dependencies {
-                implementation(libs.ktor.client.okhttp)
-            }
-        }
-
-        if (buildJvm) {
-            jvmMain.dependencies {
-                implementation(libs.ktor.client.okhttp)
-            }
-        }
-
-        if (buildIos) {
-            iosMain.dependencies {
-                implementation(libs.ktor.client.darwin)
-            }
         }
 
         commonTest.dependencies {
