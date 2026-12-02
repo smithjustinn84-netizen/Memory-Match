@@ -21,9 +21,10 @@ import kotlin.test.assertEquals
  * the key state fields and the last saved time. These pin behaviour across the move to a pure reducer.
  * Mirage and match comments are random, so they are left out.
  *
- * Recorded on the machine before the pure-reducer refactor, with two deliberate changes since:
+ * Recorded on the machine before the pure-reducer refactor, with deliberate changes since:
  * saves record the time after the change instead of before it (`lastSave`), and a mismatch
- * penalty that runs out the clock reports 0 seconds instead of a negative number.
+ * penalty that runs out the clock reports 0 seconds instead of a negative number. Winning scores and
+ * chips use the balance numbers adopted in December 2026.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class GameStateMachineCharacterizationTest : BaseLogicTest() {
@@ -275,8 +276,8 @@ class GameStateMachineCharacterizationTest : BaseLogicTest() {
                 "reset: moves=1 score=0 pot=0 combo=0 over=false won=false busted=false dd=false shield=false up=0 err=0 matched=0 lastSave=2 effects=[TimerUpdate(seconds=3)]"
         const val EXPECTED_WIN =
             "init: moves=0 score=0 pot=0 combo=0 over=false won=false busted=false dd=false shield=false up=0 err=0 matched=0 lastSave=20 effects=[]\n" +
-                "won: moves=2 score=10480 pot=0 combo=2 over=true won=true busted=false dd=false shield=false up=0 err=0 matched=4 lastSave=23 effects=[PlayFlipSound, PlayFlipSound, VibrateMatch, PlayMatchSound(combo=1), TimerUpdate(seconds=23), TimeGain(amount=3), PlayFlipSound, PlayFlipSound, VibrateMatch, PlayMatchSound(combo=2), EarnCurrency(amount=104), PlayWinSound, VibrateMatch, GameWon(score=10480)]\n" +
-                "breakdown=ScoreBreakdown(basePoints=200, comboBonus=50, doubleDownBonus=0, timeBonus=230, moveBonus=10000, dailyChallengeBonus=0, totalScore=10480, earnedCurrency=104)"
+                "won: moves=2 score=5890 pot=0 combo=2 over=true won=true busted=false dd=false shield=false up=0 err=0 matched=4 lastSave=23 effects=[PlayFlipSound, PlayFlipSound, VibrateMatch, PlayMatchSound(combo=1), TimerUpdate(seconds=23), TimeGain(amount=3), PlayFlipSound, PlayFlipSound, VibrateMatch, PlayMatchSound(combo=2), EarnCurrency(amount=73), PlayWinSound, VibrateMatch, GameWon(score=5890)]\n" +
+                "breakdown=ScoreBreakdown(basePoints=200, comboBonus=50, doubleDownBonus=0, timeBonus=1840, moveBonus=3800, dailyChallengeBonus=0, totalScore=5890, earnedCurrency=73)"
         const val EXPECTED_TIMEOUT = "timeout: moves=0 score=0 pot=0 combo=0 over=true won=false busted=false dd=false shield=false up=0 err=0 matched=0 lastSave=0 effects=[TimerUpdate(seconds=1), VibrateTick, TimerUpdate(seconds=0), VibrateWarning, PlayLoseSound, GameOver]"
         const val EXPECTED_PENALTY_TIMEOUT = "penalty: moves=1 score=0 pot=0 combo=0 over=true won=false busted=false dd=false shield=false up=2 err=2 matched=0 lastSave=0 effects=[TimerUpdate(seconds=0), TimeLoss(amount=2), VibrateWarning, PlayLoseSound, GameOver]"
         const val EXPECTED_DOUBLE_DOWN =
@@ -286,8 +287,8 @@ class GameStateMachineCharacterizationTest : BaseLogicTest() {
                 "bust: moves=0 score=0 pot=0 combo=3 over=true won=false busted=true dd=false shield=false up=2 err=2 matched=0 lastSave=30 effects=[PlayFlipSound, PlayFlipSound, PlayLoseSound, GameOver]\n" +
                 "after: moves=0 score=0 pot=0 combo=3 over=true won=false busted=true dd=false shield=false up=2 err=2 matched=0 lastSave=30 effects=[]"
         const val EXPECTED_DOUBLE_DOWN_WIN =
-            "won: moves=3 score=16100 pot=0 combo=6 over=true won=true busted=false dd=false shield=false up=0 err=0 matched=6 lastSave=50 effects=[PlayFlipSound, PlayFlipSound, VibrateMatch, PlayMatchSound(combo=4), VibrateHeat, TimerUpdate(seconds=39), TimeGain(amount=9), PlayFlipSound, PlayFlipSound, VibrateMatch, PlayMatchSound(combo=5), VibrateHeat, TimerUpdate(seconds=50), TimeGain(amount=11), PlayFlipSound, PlayFlipSound, VibrateMatch, PlayMatchSound(combo=6), EarnCurrency(amount=161), PlayWinSound, VibrateMatch, GameWon(score=16100)]\n" +
-                "breakdown=ScoreBreakdown(basePoints=300, comboBonus=2500, doubleDownBonus=2800, timeBonus=500, moveBonus=10000, dailyChallengeBonus=0, totalScore=16100, earnedCurrency=161)"
+            "won: moves=3 score=13400 pot=0 combo=6 over=true won=true busted=false dd=false shield=false up=0 err=0 matched=6 lastSave=50 effects=[PlayFlipSound, PlayFlipSound, VibrateMatch, PlayMatchSound(combo=4), VibrateHeat, TimerUpdate(seconds=39), TimeGain(amount=9), PlayFlipSound, PlayFlipSound, VibrateMatch, PlayMatchSound(combo=5), VibrateHeat, TimerUpdate(seconds=50), TimeGain(amount=11), PlayFlipSound, PlayFlipSound, VibrateMatch, PlayMatchSound(combo=6), EarnCurrency(amount=167), PlayWinSound, VibrateMatch, GameWon(score=13400)]\n" +
+                "breakdown=ScoreBreakdown(basePoints=300, comboBonus=2500, doubleDownBonus=2800, timeBonus=4000, moveBonus=3800, dailyChallengeBonus=0, totalScore=13400, earnedCurrency=167)"
         const val EXPECTED_SHIELD =
             "shield: moves=1 score=0 pot=0 combo=2 over=false won=false busted=false dd=false shield=false up=2 err=2 matched=0 lastSave=30 effects=[PlayFlipSound, PlayFlipSound, HeatShieldUsed]\n" +
                 "reset: moves=1 score=0 pot=0 combo=2 over=false won=false busted=false dd=false shield=false up=0 err=0 matched=0 lastSave=30 effects=[TimerUpdate(seconds=28), TimeLoss(amount=2)]"

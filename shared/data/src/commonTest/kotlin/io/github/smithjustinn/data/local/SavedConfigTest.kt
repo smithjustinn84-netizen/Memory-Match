@@ -10,10 +10,11 @@ class SavedConfigTest {
     private val converters = Converters()
 
     @Test
-    fun `a save from before the tunable payouts loads with their defaults`() {
+    fun `a save keeps its own scoring and takes defaults for settings it lacks`() {
         val old = """{"pairCount":8,"score":120,"config":{"baseMatchPoints":100,"moveBonusMultiplier":10000}}"""
         val loaded = converters.toGameState(old)
-        assertEquals(MemoryGameState(pairCount = 8, score = 120), loaded)
+        val config = ScoringConfig(moveBonusMultiplier = 10_000)
+        assertEquals(MemoryGameState(pairCount = 8, score = 120, config = config), loaded)
     }
 
     @Test

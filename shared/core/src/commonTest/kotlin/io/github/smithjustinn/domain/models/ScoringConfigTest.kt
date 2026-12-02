@@ -12,7 +12,9 @@ class ScoringConfigTest {
         assertEquals(50, config.comboBonusPoints)
         assertEquals(50, config.timeBonusPerPair)
         assertEquals(1, config.timePenaltyPerSecond)
-        assertEquals(10000, config.moveBonusMultiplier)
+        assertEquals(3800, config.moveBonusMultiplier)
+        assertEquals(80, config.timeAttackPointsPerSecond)
+        assertEquals(80, config.pointsPerChip)
         assertEquals(3, config.heatModeThreshold)
         assertEquals(6, config.theNutsThreshold)
     }

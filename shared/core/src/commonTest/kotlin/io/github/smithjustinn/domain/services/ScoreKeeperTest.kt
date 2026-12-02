@@ -54,7 +54,7 @@ class ScoreKeeperTest {
         val resultState = ScoreKeeper.applyFinalBonuses(initialState, elapsedTimeSeconds = 30)
 
         assertEquals(10450, resultState.score)
-        assertEquals(604, resultState.scoreBreakdown?.earnedCurrency)
+        assertEquals(630, resultState.scoreBreakdown?.earnedCurrency)
         assertEquals(500, resultState.scoreBreakdown?.dailyChallengeBonus)
     }
 

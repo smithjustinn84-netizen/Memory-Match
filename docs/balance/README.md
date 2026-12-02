@@ -1,8 +1,8 @@
 # Balance simulation
 
-Simulated players play seeded games through the real `GameReducer`; `BalanceSimulationTest` checks the simulated host against `GameStateMachine`. Numbers are in [baseline.md](baseline.md). To regenerate:
+Simulated players play seeded games through the real `GameReducer`; `BalanceSimulationTest` checks the simulated host against `GameStateMachine`. [baseline.md](baseline.md) holds the numbers before December 2026's tuning and is kept as history. [current.md](current.md) holds what ships now, with candidate A adopted. To regenerate it:
 
-`./gradlew :shared:core:jvmTest --tests '*BalanceReportTest*' -PbalanceReport=docs/balance/baseline.md`
+`./gradlew :shared:core:jvmTest --tests '*BalanceReportTest*' -PbalanceReport=docs/balance/current.md`
 
 ## What the model assumes
 
@@ -25,7 +25,7 @@ Ranges cover WEAK to STRONG, at 1.0 s per flip with the peek on, unless stated.
 
 ## Tuning candidates
 
-Full tables and the targets are in [candidates.md](candidates.md). None has shipped. Daily Challenge was not run for them, though the move bonus and points per chip affect it too.
+Full tables and the targets are in [candidates.md](candidates.md). **A was adopted on 1 December 2026.** Daily Challenge was not part of the comparison. Under A its scores drop by about 47% for AVERAGE (Blackout: 9,325 to 4,935), because the smaller move bonus applies there and the Time Attack clock bonus does not; its chips drop about 5% (593 to 561).
 
 | | 1 Move share | 2 Time share | 3 Win rates | 4 Clock | 5 Pay ratio | 6 Scores | 7 Casual pay |
 | --- | --- | --- | --- | --- | --- | --- | --- |

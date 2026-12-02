@@ -23,10 +23,10 @@ enum class DifficultyType {
             }
 
     companion object {
-        const val MULTIPLIER_TOURIST = 0.25
+        const val MULTIPLIER_TOURIST = 0.4
         const val MULTIPLIER_CASUAL = 1.0
-        const val MULTIPLIER_MASTER = 2.5
-        const val MULTIPLIER_SHARK = 5.0
+        const val MULTIPLIER_MASTER = 1.75
+        const val MULTIPLIER_SHARK = 2.75
     }
 }
 

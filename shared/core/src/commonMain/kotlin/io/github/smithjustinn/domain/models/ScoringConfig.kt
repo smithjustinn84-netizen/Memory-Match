@@ -90,7 +90,7 @@ data class ScoringConfig(
         const val DEFAULT_COMBO_BONUS_POINTS = 50
         const val DEFAULT_TIME_BONUS_PER_PAIR = 50
         const val DEFAULT_TIME_PENALTY_PER_SECOND = 1
-        const val DEFAULT_MOVE_BONUS_MULTIPLIER = 10000
+        const val DEFAULT_MOVE_BONUS_MULTIPLIER = 3800
         const val DEFAULT_HEAT_MODE_THRESHOLD = 3
         const val DEFAULT_DOUBLE_DOWN_PENALTY = 500
         const val DEFAULT_HIGH_ROLLER_THRESHOLD = 1
@@ -115,8 +115,8 @@ data class ScoringConfig(
         const val DEFAULT_MATCH_MILESTONE_INTERVAL = 4
         const val DEFAULT_POT_MISMATCH_PENALTY = 0.25
 
-        const val DEFAULT_TIME_ATTACK_POINTS_PER_SECOND = 10
-        const val DEFAULT_POINTS_PER_CHIP = 100
+        const val DEFAULT_TIME_ATTACK_POINTS_PER_SECOND = 80
+        const val DEFAULT_POINTS_PER_CHIP = 80
         const val DEFAULT_DAILY_CHALLENGE_CHIPS = 500
     }
 }

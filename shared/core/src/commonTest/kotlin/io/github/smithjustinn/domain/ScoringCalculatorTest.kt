@@ -33,10 +33,10 @@ class ScoringCalculatorTest {
         // Time Bonus: (8 * 10 - 30 * 1) = 50
         // Move Bonus: (8 / 20 * 1000) = 400
         // Total Score: 10000 + 50 + 400 = 10450
-        // Earned Currency: (10450 / 100) + 500 = 104 + 500 = 604
+        // Earned Currency: (10450 / 80) + 500 = 130 + 500 = 630
 
         assertEquals(10450, resultState.score)
-        assertEquals(604, resultState.scoreBreakdown.earnedCurrency)
+        assertEquals(630, resultState.scoreBreakdown.earnedCurrency)
         assertEquals(500, resultState.scoreBreakdown.dailyChallengeBonus)
     }
 
@@ -82,19 +82,19 @@ class ScoringCalculatorTest {
         val masterResult = ScoringCalculator.applyFinalBonuses(masterState, 0)
         val sharkResult = ScoringCalculator.applyFinalBonuses(sharkState, 0)
 
-        // Time Attack uses simplified time bonus: 0 * 10 = 0
-        // Move Bonus: 8 / 8 * 10000 = 10000
-        // Total Score: 10000 + 10000 = 20000
+        // Time Attack uses simplified time bonus: 0 * 80 = 0
+        // Move Bonus: 8 / 8 * 3800 = 3800
+        // Total Score: 10000 + 3800 = 13800
 
-        // Tourist: (20000 / 100) * 0.25 = 200 * 0.25 = 50
-        // Casual: (20000 / 100) * 1.0 = 200 * 1.0 = 200
-        // Master: (20000 / 100) * 2.5 = 200 * 2.5 = 500
-        // Shark: (20000 / 100) * 5.0 = 200 * 5.0 = 1000
+        // Tourist: (13800 / 80) * 0.4 = 172 * 0.4 = 68
+        // Casual: (13800 / 80) * 1.0 = 172 * 1.0 = 172
+        // Master: (13800 / 80) * 1.75 = 172 * 1.75 = 301
+        // Shark: (13800 / 80) * 2.75 = 172 * 2.75 = 473
 
-        assertEquals(50, touristResult.scoreBreakdown.earnedCurrency)
-        assertEquals(200, casualResult.scoreBreakdown.earnedCurrency)
-        assertEquals(500, masterResult.scoreBreakdown.earnedCurrency)
-        assertEquals(1000, sharkResult.scoreBreakdown.earnedCurrency)
+        assertEquals(68, touristResult.scoreBreakdown.earnedCurrency)
+        assertEquals(172, casualResult.scoreBreakdown.earnedCurrency)
+        assertEquals(301, masterResult.scoreBreakdown.earnedCurrency)
+        assertEquals(473, sharkResult.scoreBreakdown.earnedCurrency)
     }
 
     @Test

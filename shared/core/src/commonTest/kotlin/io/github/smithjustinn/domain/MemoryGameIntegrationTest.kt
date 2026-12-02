@@ -219,7 +219,7 @@ class MemoryGameIntegrationTest {
         val finalState = ScoreKeeper.applyFinalBonuses(state, remainingTime)
 
         assertEquals(40, finalState.scoreBreakdown.basePoints)
-        assertEquals((remainingTime * 10).toInt(), finalState.scoreBreakdown.timeBonus)
+        assertEquals((remainingTime * 80).toInt(), finalState.scoreBreakdown.timeBonus)
         assertTrue(finalState.scoreBreakdown.moveBonus > 0)
         assertEquals(finalState.score, finalState.scoreBreakdown.totalScore)
     }

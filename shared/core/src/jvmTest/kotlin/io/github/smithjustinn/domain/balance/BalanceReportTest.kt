@@ -16,7 +16,7 @@ import kotlin.test.Test
 
 /**
  * Plays the whole grid and writes the report. Skipped unless asked for:
- * `./gradlew :shared:core:jvmTest --tests '*BalanceReportTest*' -PbalanceReport=docs/balance/baseline.md`
+ * `./gradlew :shared:core:jvmTest --tests '*BalanceReportTest*' -PbalanceReport=docs/balance/current.md`
  */
 class BalanceReportTest {
     private class Cell(
