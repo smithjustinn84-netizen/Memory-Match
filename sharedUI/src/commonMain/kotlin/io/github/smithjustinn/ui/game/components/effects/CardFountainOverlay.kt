@@ -25,6 +25,7 @@ import io.github.smithjustinn.ui.game.components.cards.CardVisualState
 import io.github.smithjustinn.ui.game.components.cards.PlayingCard
 import kotlin.math.PI
 import kotlin.math.cos
+import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.random.Random
 
@@ -80,8 +81,7 @@ private class CelebrationCard(
     var alpha by mutableStateOf(1f)
 
     fun update(
-        gravity: Float,
-        friction: Float,
+        step: Float,
         elapsedSeconds: Float,
         screenHeight: Float,
     ) {
@@ -89,12 +89,12 @@ private class CelebrationCard(
         if (activeTime < 0) return
 
         // Update physics
-        x += vx
-        y += vy
-        vy += gravity
+        x += vx * step
+        y += vy * step
+        val friction = FRICTION.pow(step)
+        vy = (vy + GRAVITY * step) * friction
         vx *= friction
-        vy *= friction
-        rotation += physics.vRot
+        rotation += physics.vRot * step
 
         // Appearance animation (Pop in)
         scale =
@@ -106,7 +106,7 @@ private class CelebrationCard(
 
         // Exit animation (Fade out when falling off screen or after duration)
         if (y > screenHeight + OFF_SCREEN_THRESHOLD || activeTime > MAX_CELEBRATION_DURATION) {
-            alpha = (alpha - FADE_OUT_STEP).coerceAtLeast(0f)
+            alpha = (alpha - FADE_OUT_STEP * step).coerceAtLeast(0f)
         }
     }
 }
@@ -175,6 +175,7 @@ private fun PhysicsEngine(
 ) {
     var startTimeNanos by remember { mutableLongStateOf(0L) }
     LaunchedEffect(celebrationCards.size) {
+        val frameStep = FrameStep()
         if (celebrationCards.isNotEmpty()) {
             // Stops once every card has faded out, instead of ticking for as long as the
             // results screen stays open.
@@ -183,12 +184,13 @@ private fun PhysicsEngine(
                 withFrameNanos { frameTime ->
                     if (startTimeNanos == 0L) startTimeNanos = frameTime
                     val elapsedSeconds = (frameTime - startTimeNanos) / NANOS_PER_SECOND
+                    val step = frameStep.next(frameTime)
                     anyVisible = false
                     // Bolt: Use index-based loop instead of forEach to avoid
                     // Iterator allocation inside withFrameNanos loop
                     for (i in 0 until celebrationCards.size) {
                         val card = celebrationCards[i]
-                        card.update(GRAVITY, FRICTION, elapsedSeconds, heightPx)
+                        card.update(step, elapsedSeconds, heightPx)
                         if (card.alpha > 0f) anyVisible = true
                     }
                 }

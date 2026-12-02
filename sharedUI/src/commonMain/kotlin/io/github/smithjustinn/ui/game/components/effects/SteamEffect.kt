@@ -45,10 +45,10 @@ private class SteamParticle(
         alpha = Random.nextFloat() * INITIAL_ALPHA_RANDOM + INITIAL_ALPHA_BASE
     }
 
-    fun update() {
-        y -= speed
-        life += 1f
-        alpha -= FADE_SPEED
+    fun update(step: Float) {
+        y -= speed * step
+        life += step
+        alpha -= FADE_SPEED * step
     }
 }
 
@@ -71,6 +71,7 @@ fun SteamEffect(
         }
 
     val frameState = remember { mutableLongStateOf(0L) }
+    val frameStep = remember { FrameStep() }
 
     LaunchedEffect(isVisible) {
         if (isVisible) {
@@ -86,7 +87,7 @@ fun SteamEffect(
 
     // Own layer: this redraws every frame and must not make the table underneath redraw with it.
     Canvas(modifier = modifier.fillMaxSize().graphicsLayer()) {
-        frameState.longValue // Trigger redraw
+        val step = frameStep.next(frameState.longValue) // Reading the state triggers the redraw
 
         // Bolt: Use index-based loop instead of forEach to prevent Iterator allocation in hot Canvas draw loop
         for (i in 0 until particles.size) {
@@ -96,7 +97,7 @@ fun SteamEffect(
             }
 
             if (p.alpha > 0f) {
-                p.update()
+                p.update(step)
 
                 drawCircle(
                     color = Color.White.copy(alpha = p.alpha.coerceIn(0f, 1f)),

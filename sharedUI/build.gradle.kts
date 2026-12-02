@@ -1,3 +1,4 @@
+import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
 
@@ -44,6 +45,18 @@ kotlin {
     if (buildIos) {
         iosArm64()
         iosSimulatorArm64()
+    }
+
+    // skikoMain: code shared by the targets that draw with Skia directly (desktop and iOS).
+    @OptIn(ExperimentalKotlinGradlePluginApi::class)
+    applyDefaultHierarchyTemplate {
+        common {
+            group("skiko") {
+                withJvm()
+                withIosArm64()
+                withIosSimulatorArm64()
+            }
+        }
     }
 
     sourceSets {

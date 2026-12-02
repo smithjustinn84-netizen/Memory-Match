@@ -39,12 +39,12 @@ private class Particle(
     var rotation = Random.nextFloat() * MAX_ROTATION_DEG
     private val vRot = (Random.nextFloat() - ROTATION_SPEED_OFFSET) * ROTATION_SPEED_MULTIPLIER
 
-    fun update() {
-        x += vx
-        y += vy
-        vy += GRAVITY_ACCEL
-        alpha -= ALPHA_DECAY
-        rotation += vRot
+    fun update(step: Float) {
+        x += vx * step
+        y += vy * step
+        vy += GRAVITY_ACCEL * step
+        alpha -= ALPHA_DECAY * step
+        rotation += vRot * step
     }
 }
 
@@ -89,14 +89,16 @@ fun ConfettiEffect(
         particles.addAll(newParticles)
 
         // Animation loop
+        val frameStep = FrameStep()
         while (particles.isNotEmpty()) {
             withFrameNanos { time ->
                 frameState.longValue = time
+                val step = frameStep.next(time)
 
                 // Iterate backwards to avoid Iterator allocation and O(N^2) shifting during removal
                 for (i in particles.indices.reversed()) {
                     val p = particles[i]
-                    p.update()
+                    p.update(step)
                     if (p.alpha <= 0) {
                         particles.removeAt(i)
                     }

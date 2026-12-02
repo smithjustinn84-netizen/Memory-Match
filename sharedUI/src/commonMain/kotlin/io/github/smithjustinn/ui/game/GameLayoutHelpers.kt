@@ -34,13 +34,10 @@ import androidx.compose.ui.unit.dp
 import io.github.smithjustinn.di.LocalAppGraph
 import io.github.smithjustinn.services.AudioService
 import io.github.smithjustinn.services.HapticFeedbackType
-import io.github.smithjustinn.theme.HeatAmber
-import io.github.smithjustinn.theme.HeatCoral
-import io.github.smithjustinn.theme.HeatGold
 import io.github.smithjustinn.theme.PokerTheme
-import io.github.smithjustinn.ui.components.AuroraEffect
 import io.github.smithjustinn.ui.game.components.effects.CardFountainOverlay
 import io.github.smithjustinn.ui.game.components.effects.ConfettiEffect
+import io.github.smithjustinn.ui.game.components.effects.HeatFlames
 import io.github.smithjustinn.ui.game.components.hud.ResultsCard
 import io.github.smithjustinn.utils.Constants
 import kotlinx.coroutines.launch
@@ -77,15 +74,11 @@ fun GameBackground(
                 // The gradient is rebuilt only when the size or a felt colour changes.
                 .drawWithCache { drawFelt(centerColor, feltColor, edgeColor) },
     ) {
-        if (isHeatMode) {
-            AuroraEffect(
-                baseColor = HeatAmber,
-                accentColor = HeatCoral,
-                highlightColor = HeatGold,
-                height = (250 + comboMultiplier * 10).coerceAtMost(500).dp,
-                modifier = Modifier.align(Alignment.BottomCenter),
-            )
-        }
+        HeatFlames(
+            isVisible = isHeatMode,
+            height = (250 + comboMultiplier * 10).coerceAtMost(500).dp,
+            modifier = Modifier.align(Alignment.BottomCenter),
+        )
     }
 }
 

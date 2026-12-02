@@ -32,7 +32,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
@@ -109,6 +110,7 @@ internal const val BASE_CARD_WIDTH = 80f
 // Size ratios and scaling
 // CARD_ASPECT_RATIO is now shared from GameGridMetrics.kt
 private const val GLOW_SIZE_MULTIPLIER = 0.75f
+private const val GLOW_SOLID_STOP = 0.5f
 internal const val HALF_DIVISOR = 2
 private const val SHAKE_REPEAT_COUNT = 3
 
@@ -597,13 +599,19 @@ private fun CardBody(
                     scaleY = visuals.scale.value
                     cameraDistance = CAMERA_DISTANCE_MULTIPLIER * density
                     alpha = 1f
-                }.drawBehind {
-                    if (visuals.visualState.isRecentlyMatched) {
-                        drawCircle(
-                            color = glowColor.copy(alpha = visuals.matchedGlowAlpha.value),
-                            radius = size.maxDimension * GLOW_SIZE_MULTIPLIER,
-                            center = center,
+                }.drawWithCache {
+                    // Solid behind the card, fading to nothing around it.
+                    val radius = size.maxDimension * GLOW_SIZE_MULTIPLIER
+                    val glow =
+                        Brush.radialGradient(
+                            GLOW_SOLID_STOP to glowColor,
+                            1f to glowColor.copy(alpha = 0f),
+                            radius = radius,
                         )
+                    onDrawBehind {
+                        if (visuals.visualState.isRecentlyMatched) {
+                            drawCircle(brush = glow, radius = radius, alpha = visuals.matchedGlowAlpha.value)
+                        }
                     }
                 },
     ) {

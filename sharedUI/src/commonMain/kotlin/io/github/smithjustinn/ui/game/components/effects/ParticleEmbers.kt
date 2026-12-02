@@ -68,10 +68,10 @@ private class EmberParticle(
         drift = (Random.nextFloat() - DRIFT_OFFSET) * DRIFT_FACTOR
     }
 
-    fun update() {
-        y -= speed
-        x += drift
-        life += 1f
+    fun update(step: Float) {
+        y -= speed * step
+        x += drift * step
+        life += step
 
         // simple fade in/out
         val halfLife = maxLife / 2
@@ -114,6 +114,7 @@ fun ParticleEmbers(
         }
 
     val frameState = remember { mutableLongStateOf(0L) }
+    val frameStep = remember { FrameStep() }
 
     // 0 = hidden, 1 = fully visible. Read only in the layer and draw blocks, so fading never recomposes.
     val visibility = remember { Animatable(0f) }
@@ -133,7 +134,7 @@ fun ParticleEmbers(
         // Trigger update on frame
         if (visibility.value > 0f) {
             // Access frameState to trigger recomposition
-            frameState.longValue
+            val step = frameStep.next(frameState.longValue)
 
             // Bolt: Use index-based loop instead of forEach to prevent Iterator allocation in hot Canvas draw loop
             for (i in 0 until particles.size) {
@@ -145,7 +146,7 @@ fun ParticleEmbers(
                     }
                 }
 
-                p.update()
+                p.update(step)
 
                 drawCircle(
                     color = p.color.copy(alpha = p.alpha * GLOW_ALPHA_FACTOR),

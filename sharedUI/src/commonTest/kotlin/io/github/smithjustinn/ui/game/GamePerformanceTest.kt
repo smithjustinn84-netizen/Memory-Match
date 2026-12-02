@@ -19,6 +19,7 @@ import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import io.github.smithjustinn.theme.AppTheme
 import io.github.smithjustinn.ui.game.components.cards.ShimmerEffect
+import io.github.smithjustinn.ui.game.components.effects.HeatFlames
 import io.github.smithjustinn.ui.game.components.grid.GridBackground
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -44,6 +45,12 @@ class GamePerformanceTest {
     fun shimmerDoesNotRedrawItsSiblings() =
         runComposeUiTest {
             assertEquals(0, siblingDrawsWhileAnimating { ShimmerEffect() })
+        }
+
+    @Test
+    fun heatFlamesDoNotRedrawTheirSiblings() =
+        runComposeUiTest {
+            assertEquals(0, siblingDrawsWhileAnimating { HeatFlames(isVisible = true, height = 100.dp) })
         }
 
     @Test
