@@ -38,3 +38,18 @@ Full tables and the targets are in [candidates.md](candidates.md). **A was adopt
 - Capping combo time alone barely changes win rates. Cutting the base gain mostly costs WEAK.
 - The Nuts at a threshold of 5 becomes possible on Casual and stays rare for AVERAGE (1 to 4%). It stays impossible on Tourist.
 - New numbers would not be comparable with stored high scores, and a game resumed from a save keeps the scoring it was saved with.
+
+## Daily Challenge time bonus
+
+Full tables and targets are in [daily.md](daily.md). Nothing has shipped. Only Daily Challenge reads `timeBonusPerPair` and `timePenaltyPerSecond`, so Time Attack is unaffected.
+
+| Per pair, penalty | 1 Score | 2 Move share | 3 Time share | 4 Speed counts | 5 Bonus reached | 6 Chips |
+| --- | --- | --- | --- | --- | --- | --- |
+| Now: 50, 1/s | no | no | no | no | yes | yes |
+| 600, 1/s | yes | yes | yes | no | yes | yes |
+| 400, 20/s | no | yes | yes | no | yes | yes |
+| 500, 30/s | no | yes | yes | no | yes | yes |
+| 600, 40/s | no (10.04% below) | yes | yes | yes | yes | yes |
+| 700, 50/s | yes | yes | yes | yes | yes | yes |
+
+With 600 and a 1/s penalty the bonus is nearly flat: even RANDOM gets 5,809 points. With 700 and 50/s the bonus runs out after 112 seconds.
