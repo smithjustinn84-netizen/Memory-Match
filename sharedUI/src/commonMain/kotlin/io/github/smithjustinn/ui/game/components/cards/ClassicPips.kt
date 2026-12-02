@@ -6,6 +6,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
 import io.github.smithjustinn.domain.models.Rank
 import io.github.smithjustinn.domain.models.Suit
@@ -29,6 +30,13 @@ private const val ROW_LOWER_SIXTH = 0.7333f
 // Pip widths as fractions of the face width
 private const val PIP_WIDTH_FRACTION = 0.175f
 private const val SINGLE_PIP_WIDTH_FRACTION = 0.52f
+
+// The Ace of Spades: a smaller pip inside a double ring, all as fractions of the face width
+private const val RINGED_PIP_WIDTH_FRACTION = 0.4f
+private const val RING_RADIUS_FRACTION = 0.34f
+private const val RING_STROKE_FRACTION = 0.022f
+private const val INNER_RING_RADIUS_FRACTION = 0.305f
+private const val INNER_RING_STROKE_FRACTION = 0.008f
 
 /** Where one pip sits on the face. Pips below the middle are drawn upside down, as on a real card. */
 internal data class ClassicPip(
@@ -63,7 +71,10 @@ internal fun classicPips(rank: Rank): List<ClassicPip> =
         Rank.Jack, Rank.Queen, Rank.King -> emptyList()
     }
 
-/** Draws [rank]'s pips in one pass; the shared suit path is only transformed, never rebuilt. */
+/**
+ * Draws [rank]'s pips in one pass, with a ring around the Ace of Spades. The shared suit path is
+ * only transformed, never rebuilt.
+ */
 @Composable
 internal fun ClassicPipField(
     rank: Rank,
@@ -76,12 +87,24 @@ internal fun ClassicPipField(
             modifier.drawWithCache {
                 val path = pipPaths.getValue(suit)
                 val pips = classicPips(rank)
-                val widthFraction = if (pips.size == 1) SINGLE_PIP_WIDTH_FRACTION else PIP_WIDTH_FRACTION
+                val isRinged = rank == Rank.Ace && suit == Suit.Spades
+                val widthFraction =
+                    when {
+                        isRinged -> RINGED_PIP_WIDTH_FRACTION
+                        pips.size == 1 -> SINGLE_PIP_WIDTH_FRACTION
+                        else -> PIP_WIDTH_FRACTION
+                    }
+                val ring = Stroke(width = size.width * RING_STROKE_FRACTION)
+                val innerRing = Stroke(width = size.width * INNER_RING_STROKE_FRACTION)
                 val pipSize = size.width * widthFraction
                 val half = pipSize / 2
                 val scale = pipSize / PIP_VIEWPORT
 
                 onDrawBehind {
+                    if (isRinged) {
+                        drawCircle(suitColor, radius = size.width * RING_RADIUS_FRACTION, style = ring)
+                        drawCircle(suitColor, radius = size.width * INNER_RING_RADIUS_FRACTION, style = innerRing)
+                    }
                     pips.forEach { pip ->
                         withTransform({
                             translate(size.width * pip.x - half, size.height * pip.y - half)
