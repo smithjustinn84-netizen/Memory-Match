@@ -29,6 +29,7 @@ import io.github.smithjustinn.resources.comment_ship_it
 import io.github.smithjustinn.resources.comment_smooth_call
 import io.github.smithjustinn.resources.comment_stacking_chips
 import io.github.smithjustinn.resources.comment_you_got_it
+import kotlin.random.Random
 
 /**
  * Generates poker-themed comments based on game events.
@@ -76,16 +77,17 @@ object GameCommentGenerator {
         comboMultiplier: Int,
         config: ScoringConfig,
         isDoubleDownActive: Boolean = false,
+        random: Random = Random,
     ): MatchComment {
         val res =
             when {
                 matchesFound == totalPairs / config.commentPotOddsDivisor -> Res.string.comment_pot_odds
                 matchesFound == totalPairs - 1 ->
-                    listOf(Res.string.comment_one_more, Res.string.comment_river_magic).random()
-                isDoubleDownActive -> doubleDownComments.random()
+                    listOf(Res.string.comment_one_more, Res.string.comment_river_magic).random(random)
+                isDoubleDownActive -> doubleDownComments.random(random)
                 comboMultiplier >= config.heatModeThreshold -> Res.string.comment_heater_active
-                moves <= matchesFound * 2 && matchesFound > 1 -> efficientComments.random()
-                else -> randomComments.random()
+                moves <= matchesFound * 2 && matchesFound > 1 -> efficientComments.random(random)
+                else -> randomComments.random(random)
             }
 
         return MatchComment(res)

@@ -9,20 +9,23 @@ The game engine is built on a **unidirectional data flow** architecture, often r
 *   **State**: Single source of truth, immutable.
 *   **Actions**: Inputs/Intents that trigger state changes.
 *   **Effects**: One-off side effects (sounds, vibration, navigation) emitted to the UI.
-*   **Logic**: Pure functions that calculate the next state.
+*   **Logic**: One pure function, `GameReducer.reduce(snapshot, action, random)`, returns the next snapshot, the effects and any commands (timers and delayed actions) for the host to run.
 
 ### Key Components
 
 | Component              | Role                                                              | Location                                    |
 | :--------------------- | :---------------------------------------------------------------- | :------------------------------------------ |
-| **`GameStateMachine`** | Orchestrator. Manages `StateFlow` and emits `SharedFlow` effects. | `shared/core/.../GameStateMachine.kt`       |
+| **`GameReducer`**      | All game rules, as a pure function. No coroutines, clocks or I/O. | `shared/core/.../GameReducer.kt`            |
+| **`GameSnapshot`**     | What the reducer reads and writes: game state, time, current scan. | `shared/core/.../GameReducer.kt`            |
+| **`GameCommand`**      | Work the reducer asks the host to do later (timer, delays).       | `shared/core/.../GameReducer.kt`            |
+| **`GameStateMachine`** | Thin host. Feeds actions to the reducer one at a time, publishes state, delivers effects, runs commands, saves. | `shared/core/.../GameStateMachine.kt`       |
 | **`MemoryGameState`**  | Immutable data model representing the game state.                 | `shared/core/.../models/MemoryGameState.kt` |
 | **`GameFactory`**      | Creates initial game state.                                       | `shared/core/.../services/GameFactory.kt`   |
 | **`MatchEvaluator`**   | Evaluates card matches and flips.                                 | `shared/core/.../services/MatchEvaluator.kt`|
 | **`ScoreKeeper`**      | Calculates scores and bonuses.                                    | `shared/core/.../services/ScoreKeeper.kt`   |
 | **`MutatorEngine`**    | Applies game mutators (e.g., Daily Challenge).                    | `shared/core/.../services/MutatorEngine.kt` |
-| **`GameAction`**       | Sealed class representing inputs (e.g., `FlipCard`, `Tick`).      | `shared/core/.../GameStateMachine.kt`       |
-| **`GameEffect`**       | Sealed class representing outputs (e.g., `PlaySound`).            | `shared/core/.../GameStateMachine.kt`       |
+| **`GameAction`**       | Sealed class representing inputs (e.g., `FlipCard`, `Tick`).      | `shared/core/.../GameEvents.kt`             |
+| **`GameEffect`**       | Sealed class representing outputs (e.g., `PlaySound`).            | `shared/core/.../GameEvents.kt`             |
 
 ---
 
@@ -50,11 +53,11 @@ This is the core interaction loop.
 sequenceDiagram
     participant UI
     participant GSM as GameStateMachine
-    participant Logic as MemoryGameLogic
+    participant Logic as GameReducer
 
     UI->>GSM: dispatch(FlipCard(id))
-    GSM->>Logic: flipCard(currentState, id)
-    Logic-->>GSM: (newState, Event)
+    GSM->>Logic: reduce(snapshot, FlipCard(id))
+    Logic-->>GSM: (snapshot, effects, commands)
 
     alt 1st Card Flipped
         GSM->>GSM: Update State
@@ -79,10 +82,10 @@ sequenceDiagram
         else Mismatch
             GSM->>UI: Effect(PlayMismatch)
             GSM->>UI: Effect(VibrateMismatch)
-            GSM->>GSM: Launch Delay(1s)
-            
-            note right of GSM: Async Delay
-            
+            GSM->>GSM: Command ScheduleMismatchReset(1s)
+
+            note right of GSM: The host waits, then dispatches
+
             GSM->>GSM: dispatch(ProcessMismatch)
         end
     end
@@ -120,10 +123,9 @@ graph TD
     
     Check -- Yes --> Active[State: isDoubleDownActive = true]
     Active --> Effect[Effect: VibrateHeat]
-    Effect --> Scan[Action: ScanCards]
-    
-    Scan --> Reveal[Briefly Reveal All Cards]
-    Reveal --> Hide[Hide Cards]
+    Effect --> Reveal[Reveal All Cards, same transition]
+    Reveal --> Cmd[Command: ScheduleScanEnd]
+    Cmd --> Hide[Action: EndScan hides them]
     
     Check -- No --> Ignore[No Change]
 
@@ -135,19 +137,30 @@ graph TD
 
 ---
 
-## 4. State Machine Implementation Details
+## 4. Reducer and Host
 
-The `GameStateMachine` uses a `Mutex` to ensure interactions are thread-safe and processed sequentially where necessary.
+`GameReducer` decides everything; `GameStateMachine` only runs it.
 
-### Concurrency
-*   **`GameTimer`**: Runs on a separate coroutine, dispatching `Tick` actions.
-*   **`ScanCards`**: Spawns a coroutine to reveal cards, wait, and hide them.
-*   **`ProcessMismatch`**: Uses `delay()` ensuring the user sees the mismatch (red cards) before they flip back.
+### Purity
+*   The reducer takes a `GameSnapshot` and an action and returns a `GameTransition`. It never launches coroutines, waits or saves.
+*   Randomness (Mirage swaps, dealer comments) comes in through a `Random` parameter, so a seeded game replays exactly.
+*   Anything that has to happen later is returned as a `GameCommand`: `StartTimer`, `StopTimer`, `ScheduleMismatchReset` and `ScheduleScanEnd`.
+*   Once the game is over every action is ignored except `EndScan`, so revealed cards still turn back over.
+
+### Host
+*   **Ordering**: actions go through one channel and are reduced one at a time, in the order they were dispatched.
+*   **`GameTimer`**: runs on its own coroutine and dispatches `Tick`.
+*   **Scans**: each scan gets an id in the snapshot. `EndScan` for an older scan is ignored, so a new scan simply supersedes the old one.
+*   **Saving**: after each transition that changes the game or the time, the host saves through `GameStateSyncManager` (immediately for moves and game over, debounced otherwise).
 
 ### Effects System
-Effects are emitted via a `SharedFlow` (`_effects`). This ensures:
+Effects go through a buffered channel, so effects sent before the UI starts collecting are delivered rather than dropped. There is one collector, the game component.
 1.  **One-off**: Effects are not re-played on configuration changes.
-2.  **Decoupling**: The State Machine handles *logic*, the UI handles *presentation* (audio, haptics).
+2.  **Decoupling**: The reducer handles *logic*, the UI handles *presentation* (audio, haptics).
+
+### Tests
+*   `GameReducerTest` tests rules directly, with no coroutines.
+*   `GameStateMachineCharacterizationTest` records the full effect sequence of scripted games through the host.
 
 ## 5. Event Dictionary
 

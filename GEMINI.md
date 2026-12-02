@@ -11,18 +11,19 @@ For coding standards, see **[Rules Index (.agent/rules/INDEX.md)](.agent/rules/I
 Memory-Match follows a **Modular-Core** strategy:
 
 - **UI Layer (`sharedUI`)**: Compose Multiplatform + Decompose (lifecycle-aware).
-- **Core Layer (`shared:core`)**: The "Brain". Custom DSL for `GameStateMachine`.
+- **Core Layer (`shared:core`)**: The "Brain". A pure `GameReducer` run by `GameStateMachine`.
 - **Data Layer (`shared:data`)**: The "Memory". Room KMP (local persistence).
 - **DI**: Metro 1.5+ (compile-time graph; `@Inject`, `@Provides`, `AppGraph`).
 
 ---
 
-## 🧪 2. GameStateMachine DSL (`:shared:core`)
+## 🧪 2. Game Engine (`:shared:core`)
 
-The logic is expressed via a custom DSL:
-- **State Alignment**: Every UI event maps to a `GameIntent`.
-- **Immutable Reducers**: Atomic state updates for consistency.
-- **Heat Logic**: Managed within the state machine for visuals/haptics.
+- **Pure reducer**: `GameReducer.reduce(snapshot, action, random)` returns the next `GameSnapshot`, the `GameEffect`s and any `GameCommand`s. All rules live here; test them directly in `GameReducerTest`.
+- **Thin host**: `GameStateMachine` reduces actions one at a time, publishes state, delivers effects, runs commands (timer, delayed actions) and saves.
+- **Every UI event** maps to a `GameAction`.
+- **Heat logic**: managed in the reducer for visuals and haptics.
+- Details and flows: **[docs/GAME_ENGINE.md](docs/GAME_ENGINE.md)**.
 
 ---
 

@@ -322,7 +322,7 @@ class DefaultGameComponent(
             }
 
             else -> {
-                gameStateMachine?.dispatch(GameAction.StartGame())
+                gameStateMachine?.dispatch(GameAction.StartGame)
             }
         }
     }
@@ -341,7 +341,7 @@ class DefaultGameComponent(
 
             _state.update { it.copy(isPeeking = false, peekCountdown = 0) }
             _events.emit(GameUiEvent.PlayFlip)
-            gameStateMachine?.dispatch(GameAction.StartGame())
+            gameStateMachine?.dispatch(GameAction.StartGame)
         }
     }
 
@@ -602,7 +602,7 @@ class DefaultGameComponent(
                 if (appGraph.settingsRepository.isPeekEnabled.first()) {
                     startPeekSequence()
                 } else {
-                    gameStateMachine?.dispatch(GameAction.StartGame())
+                    gameStateMachine?.dispatch(GameAction.StartGame)
                 }
             }
         } else {

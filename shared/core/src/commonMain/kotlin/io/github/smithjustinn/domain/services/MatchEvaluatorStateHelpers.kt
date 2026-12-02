@@ -7,6 +7,7 @@ import io.github.smithjustinn.domain.models.MemoryGameState
 import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.mutate
 import kotlinx.collections.immutable.persistentListOf
+import kotlin.random.Random
 
 internal fun createMatchSuccessState(
     state: MemoryGameState,
@@ -17,6 +18,7 @@ internal fun createMatchSuccessState(
     matchesFound: Int,
     firstId: Int,
     secondId: Int,
+    random: Random,
 ): MemoryGameState {
     val comment =
         GameCommentGenerator.generateMatchComment(
@@ -26,6 +28,7 @@ internal fun createMatchSuccessState(
             comboMultiplier = state.comboMultiplier,
             config = state.config,
             isDoubleDownActive = state.isDoubleDownActive,
+            random = random,
         )
 
     return state.copy(

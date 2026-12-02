@@ -5,6 +5,7 @@ import io.github.smithjustinn.domain.models.GameDomainEvent
 import io.github.smithjustinn.domain.models.MemoryGameState
 import kotlinx.collections.immutable.mutate
 import kotlinx.collections.immutable.persistentListOf
+import kotlin.random.Random
 
 private object MatchConstants {
     const val PAIR_SIZE = 2
@@ -23,6 +24,7 @@ object MatchEvaluator {
     fun flipCard(
         state: MemoryGameState,
         cardId: Int,
+        random: Random = Random,
     ): Pair<MemoryGameState, GameDomainEvent?> {
         val cardAtIndex = state.cards.getOrNull(cardId)
         val index =
@@ -32,7 +34,7 @@ object MatchEvaluator {
         return if (canFlip(state, cardToFlip)) {
             val newState = applyFlip(state, index, cardToFlip!!)
             val activeCards = findActiveCards(newState.cards)
-            evaluateMatch(newState, activeCards)
+            evaluateMatch(newState, activeCards, random)
         } else {
             state to null
         }
@@ -100,12 +102,13 @@ private fun countActiveCardsAndCheckIfCanFlip(state: MemoryGameState): Boolean {
 private fun checkForMatch(
     state: MemoryGameState,
     activeCards: List<CardState>,
+    random: Random,
 ): Pair<MemoryGameState, GameDomainEvent?> {
     val (first, second) =
         activeCards.takeIf { it.size == MatchConstants.PAIR_SIZE } ?: return state to null
 
     return if (first.suit == second.suit && first.rank == second.rank) {
-        handleMatchSuccess(state, first, second)
+        handleMatchSuccess(state, first, second, random)
     } else {
         handleMatchFailure(state, first, second)
     }
@@ -115,6 +118,7 @@ private fun handleMatchSuccess(
     state: MemoryGameState,
     first: CardState,
     second: CardState,
+    random: Random,
 ): Pair<MemoryGameState, GameDomainEvent?> {
     val newCards =
         state.cards.updateByIds(first.id, second.id) {
@@ -141,6 +145,7 @@ private fun handleMatchSuccess(
             matchesFound = matchesFound,
             firstId = first.id,
             secondId = second.id,
+            random = random,
         )
 
     return newState to
@@ -185,10 +190,11 @@ private fun applyFlip(
 private fun evaluateMatch(
     state: MemoryGameState,
     activeCards: List<CardState>,
+    random: Random,
 ): Pair<MemoryGameState, GameDomainEvent?> =
     when (activeCards.size) {
         MatchConstants.SINGLE_CARD -> state to GameDomainEvent.CardFlipped
-        MatchConstants.PAIR_SIZE -> checkForMatch(state, activeCards)
+        MatchConstants.PAIR_SIZE -> checkForMatch(state, activeCards, random)
         else -> state to null
     }
 

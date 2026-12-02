@@ -7,7 +7,7 @@ Memory-Match follows **Progressive Disclosure** to keep context lean.
 
 ## 🧭 1. Context Map
 
-1.  **[Architecture & DSLs (GEMINI.md)](GEMINI.md)**: The "Brain". Deep dive into logic and structure.
+1.  **[Architecture (GEMINI.md)](GEMINI.md)**: The "Brain". Deep dive into logic and structure.
 2.  **[Rules Index (.agent/rules/INDEX.md)](.agent/rules/INDEX.md)**: Full directory of coding standards.
 3.  **[Agent Best Practices (.agent/BEST_PRACTICES.md)](.agent/BEST_PRACTICES.md)**: Behaving like a 2026 expert.
 

@@ -20,6 +20,10 @@ import kotlin.test.assertEquals
  * Records what the running machine does for whole scripted sequences: every effect in order,
  * the key state fields and the last saved time. These pin behaviour across the move to a pure reducer.
  * Mirage and match comments are random, so they are left out.
+ *
+ * Recorded on the machine before the pure-reducer refactor, with two deliberate changes since:
+ * saves record the time after the change instead of before it (`lastSave`), and a mismatch
+ * penalty that runs out the clock reports 0 seconds instead of a negative number.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class GameStateMachineCharacterizationTest : BaseLogicTest() {
@@ -107,7 +111,7 @@ class GameStateMachineCharacterizationTest : BaseLogicTest() {
             val h = harness(state, 0L)
             val out = mutableListOf(h.trace("init"))
 
-            h.machine.dispatch(GameAction.StartGame())
+            h.machine.dispatch(GameAction.StartGame)
             advanceTimeBy(2_010)
             runCurrent()
             out += h.trace("ticks")
@@ -144,7 +148,7 @@ class GameStateMachineCharacterizationTest : BaseLogicTest() {
     fun `running out of time`() =
         runTest {
             val h = harness(game(3), 2L)
-            h.machine.dispatch(GameAction.StartGame())
+            h.machine.dispatch(GameAction.StartGame)
             advanceTimeBy(3_010)
             runCurrent()
             val out = h.trace("timeout")
@@ -244,7 +248,7 @@ class GameStateMachineCharacterizationTest : BaseLogicTest() {
             h.machine.dispatch(GameAction.AddTime(-100))
             runCurrent()
             out += h.trace("addNegative")
-            h.machine.dispatch(GameAction.StartGame())
+            h.machine.dispatch(GameAction.StartGame)
             advanceTimeBy(1_010)
             runCurrent()
             out += h.trace("over")
@@ -261,20 +265,20 @@ class GameStateMachineCharacterizationTest : BaseLogicTest() {
         const val EXPECTED_MATCH_MISMATCH =
             "init: moves=0 score=0 pot=0 combo=0 over=false won=false busted=false dd=false shield=false up=0 err=0 matched=0 lastSave=30 effects=[]\n" +
                 "flip1: moves=0 score=0 pot=0 combo=0 over=false won=false busted=false dd=false shield=false up=1 err=0 matched=0 lastSave=30 effects=[PlayFlipSound]\n" +
-                "match: moves=1 score=0 pot=100 combo=1 over=false won=false busted=false dd=false shield=false up=0 err=0 matched=2 lastSave=30 effects=[PlayFlipSound, VibrateMatch, PlayMatchSound(combo=1), TimerUpdate(seconds=33), TimeGain(amount=3)]\n" +
+                "match: moves=1 score=0 pot=100 combo=1 over=false won=false busted=false dd=false shield=false up=0 err=0 matched=2 lastSave=33 effects=[PlayFlipSound, VibrateMatch, PlayMatchSound(combo=1), TimerUpdate(seconds=33), TimeGain(amount=3)]\n" +
                 "mismatch: moves=2 score=0 pot=75 combo=0 over=false won=false busted=false dd=false shield=false up=2 err=2 matched=2 lastSave=33 effects=[PlayFlipSound, PlayFlipSound, PlayMismatch, VibrateMismatch]\n" +
                 "reset: moves=2 score=0 pot=75 combo=0 over=false won=false busted=false dd=false shield=false up=0 err=0 matched=2 lastSave=33 effects=[TimerUpdate(seconds=31), TimeLoss(amount=2)]"
         const val EXPECTED_DAILY =
             "init: moves=0 score=0 pot=0 combo=0 over=false won=false busted=false dd=false shield=false up=0 err=0 matched=0 lastSave=0 effects=[]\n" +
-                "ticks: moves=0 score=0 pot=0 combo=0 over=false won=false busted=false dd=false shield=false up=0 err=0 matched=0 lastSave=0 effects=[TimerUpdate(seconds=1), TimerUpdate(seconds=2)]\n" +
+                "ticks: moves=0 score=0 pot=0 combo=0 over=false won=false busted=false dd=false shield=false up=0 err=0 matched=0 lastSave=1 effects=[TimerUpdate(seconds=1), TimerUpdate(seconds=2)]\n" +
                 "mismatch: moves=1 score=0 pot=0 combo=0 over=false won=false busted=false dd=false shield=false up=2 err=2 matched=0 lastSave=2 effects=[PlayFlipSound, PlayFlipSound, PlayMismatch, VibrateMismatch]\n" +
                 "reset: moves=1 score=0 pot=0 combo=0 over=false won=false busted=false dd=false shield=false up=0 err=0 matched=0 lastSave=2 effects=[TimerUpdate(seconds=3)]"
         const val EXPECTED_WIN =
             "init: moves=0 score=0 pot=0 combo=0 over=false won=false busted=false dd=false shield=false up=0 err=0 matched=0 lastSave=20 effects=[]\n" +
                 "won: moves=2 score=10480 pot=0 combo=2 over=true won=true busted=false dd=false shield=false up=0 err=0 matched=4 lastSave=23 effects=[PlayFlipSound, PlayFlipSound, VibrateMatch, PlayMatchSound(combo=1), TimerUpdate(seconds=23), TimeGain(amount=3), PlayFlipSound, PlayFlipSound, VibrateMatch, PlayMatchSound(combo=2), EarnCurrency(amount=104), PlayWinSound, VibrateMatch, GameWon(score=10480)]\n" +
                 "breakdown=ScoreBreakdown(basePoints=200, comboBonus=50, doubleDownBonus=0, timeBonus=230, moveBonus=10000, dailyChallengeBonus=0, totalScore=10480, earnedCurrency=104)"
-        const val EXPECTED_TIMEOUT = "timeout: moves=0 score=0 pot=0 combo=0 over=true won=false busted=false dd=false shield=false up=0 err=0 matched=0 lastSave=1 effects=[TimerUpdate(seconds=1), VibrateTick, TimerUpdate(seconds=0), VibrateWarning, PlayLoseSound, GameOver]"
-        const val EXPECTED_PENALTY_TIMEOUT = "penalty: moves=1 score=0 pot=0 combo=0 over=true won=false busted=false dd=false shield=false up=2 err=2 matched=0 lastSave=1 effects=[TimerUpdate(seconds=-1), TimeLoss(amount=2), VibrateWarning, PlayLoseSound, GameOver]"
+        const val EXPECTED_TIMEOUT = "timeout: moves=0 score=0 pot=0 combo=0 over=true won=false busted=false dd=false shield=false up=0 err=0 matched=0 lastSave=0 effects=[TimerUpdate(seconds=1), VibrateTick, TimerUpdate(seconds=0), VibrateWarning, PlayLoseSound, GameOver]"
+        const val EXPECTED_PENALTY_TIMEOUT = "penalty: moves=1 score=0 pot=0 combo=0 over=true won=false busted=false dd=false shield=false up=2 err=2 matched=0 lastSave=0 effects=[TimerUpdate(seconds=0), TimeLoss(amount=2), VibrateWarning, PlayLoseSound, GameOver]"
         const val EXPECTED_DOUBLE_DOWN =
             "init: moves=0 score=0 pot=0 combo=3 over=false won=false busted=false dd=false shield=false up=0 err=0 matched=0 lastSave=30 effects=[]\n" +
                 "scan: moves=0 score=0 pot=0 combo=3 over=false won=false busted=false dd=true shield=false up=8 err=0 matched=0 lastSave=30 effects=[VibrateHeat]\n" +

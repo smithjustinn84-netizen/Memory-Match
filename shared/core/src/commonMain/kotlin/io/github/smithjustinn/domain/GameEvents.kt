@@ -3,9 +3,8 @@ package io.github.smithjustinn.domain
 import io.github.smithjustinn.domain.models.MemoryGameState
 
 sealed class GameAction {
-    data class StartGame(
-        val gameState: MemoryGameState? = null,
-    ) : GameAction()
+    /** Starts the clock. */
+    data object StartGame : GameAction()
 
     data class FlipCard(
         val cardId: Int,
@@ -13,8 +12,14 @@ sealed class GameAction {
 
     data object DoubleDown : GameAction()
 
+    /** Shows every face-down card for [durationMs]. */
     data class ScanCards(
         val durationMs: Long,
+    ) : GameAction()
+
+    /** Turns the cards of scan [scanId] back over; sent by the host when the scan's time is up. */
+    data class EndScan(
+        val scanId: Int,
     ) : GameAction()
 
     data object ProcessMismatch : GameAction()
@@ -24,8 +29,6 @@ sealed class GameAction {
     ) : GameAction()
 
     data object Tick : GameAction()
-
-    data object Restart : GameAction()
 
     data object ClearComment : GameAction()
 }
