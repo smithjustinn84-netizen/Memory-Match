@@ -1,7 +1,6 @@
 package io.github.smithjustinn.ui.game.components.cards
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
@@ -41,7 +40,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import io.github.smithjustinn.domain.models.CardTheme
 import io.github.smithjustinn.domain.models.Rank
@@ -83,7 +81,6 @@ private const val GLOW_ANIMATION_DURATION_MS = 1000
 // Animation values
 private const val SHAKE_OFFSET_PX = 10f
 private const val CAMERA_DISTANCE_MULTIPLIER = 12f
-private const val MUCK_TARGET_Y_FALLBACK = 1500
 
 // Rotation angles (degrees)
 internal const val HALF_ROTATION = 90f
@@ -131,6 +128,7 @@ data class CardContainerVisuals(
     val visualState: CardVisualState,
     val rotation: State<Float>,
     val scale: State<Float>,
+    val vanish: State<Float>,
     val matchedGlowAlpha: State<Float>,
     val shadowElevation: State<Dp>,
     val shadowYOffset: State<Dp>,
@@ -147,10 +145,6 @@ data class CardAnimations(
     val scale: State<Float>,
     val shakeOffset: State<Float>,
     val matchedGlowAlpha: State<Float>,
-    val muckTranslationX: State<Float>,
-    val muckTranslationY: State<Float>,
-    val muckRotation: State<Float>,
-    val muckScale: State<Float>,
     val shadowElevation: State<Dp>,
     val shadowYOffset: State<Dp>,
 )
@@ -164,9 +158,8 @@ fun PlayingCard(
     areSuitsMultiColored: Boolean = false,
     wasSeen: Boolean = false,
     isThirdEyeEnabled: Boolean = false,
-    muckTargetOffset: IntOffset = IntOffset(0, MUCK_TARGET_Y_FALLBACK), // Default to flying off bottom
-    muckTargetRotation: Float = 15f,
-    isMuckingEnabled: Boolean = true,
+    // Off for a matched card that is still to be seen, such as the celebration's.
+    vanishesWhenMatched: Boolean = true,
     isHeatMode: Boolean = false,
     cardWidth: Dp = Dp.Unspecified,
     // For a card that moves every frame (the start screen's turning preview): draws its body once
@@ -178,14 +171,20 @@ fun PlayingCard(
     val interactionSource = remember { MutableInteractionSource() }
     val isHovered by interactionSource.collectIsHoveredAsState()
     val isPressed by interactionSource.collectIsPressedAsState()
+    val isVanishing = vanishesWhenMatched && content.visualState.isMatched
+    val vanish = rememberVanish(isVanishing)
+    val isGone by remember(vanish) { derivedStateOf { vanish.value >= 1f } }
+    // The next flip ends the match for the game, but the card keeps its gold until it has gone.
+    val visualState =
+        content.visualState.copy(
+            isRecentlyMatched = content.visualState.isRecentlyMatched || (isVanishing && !isGone),
+        )
     val animations =
         rememberCardAnimations(
-            content = content,
+            visualState = visualState,
             isHovered = isHovered,
             isPressed = isPressed,
-            muckTargetOffset = muckTargetOffset,
-            muckTargetRotation = muckTargetRotation,
-            isMuckingEnabled = isMuckingEnabled,
+            vanishesWhenMatched = vanishesWhenMatched,
         )
     val suitColor = calculateSuitColor(content.suit, areSuitsMultiColored, theme.skin)
     // Heat mode deals from a coal deck with ember accents, whichever back colour is equipped.
@@ -207,11 +206,12 @@ fun PlayingCard(
 
     // Bolt: Memoize visuals to prevent unnecessary CardContainer recompositions on parent layout changes
     val visuals =
-        remember(content.visualState, animations, isBodyLayerCached) {
+        remember(visualState, animations, vanish, isBodyLayerCached) {
             CardContainerVisuals(
-                visualState = content.visualState,
+                visualState = visualState,
                 rotation = animations.rotation,
-                scale = if (content.visualState.isMatched) animations.muckScale else animations.scale,
+                scale = animations.scale,
+                vanish = vanish,
                 matchedGlowAlpha = animations.matchedGlowAlpha,
                 shadowElevation = animations.shadowElevation,
                 shadowYOffset = animations.shadowYOffset,
@@ -223,16 +223,14 @@ fun PlayingCard(
         modifier = modifier,
         visuals = visuals,
         shakeOffset = animations.shakeOffset,
-        muckTranslationX = animations.muckTranslationX,
-        muckTranslationY = animations.muckTranslationY,
-        muckRotation = animations.muckRotation,
         backColor = effectiveBackColor,
         contentDescription = contentDescription,
         interactions = CardInteractions(interactionSource = interactionSource, onClick = onClick),
-        showEmptySlot = isMuckingEnabled && content.visualState.isMatched,
+        showEmptySlot = isVanishing,
+        isGone = isGone,
     ) {
         CardContentSelectors(
-            content = content,
+            content = content.copy(visualState = visualState),
             rotation = animations.rotation,
             suitColor = suitColor,
             theme = theme,
@@ -269,7 +267,7 @@ private fun CardContentSelectors(
                 theme = theme.skin,
                 cardWidth = cardWidth,
             )
-            if (content.visualState.isRecentlyMatched) ShimmerEffect()
+            if (content.visualState.isRecentlyMatched) MatchFoil()
         } else {
             CardBack(
                 theme = theme.back,
@@ -298,7 +296,9 @@ private const val MATCHED_SCALE = 0.4f
 private const val PULSE_SCALE = 1.15f
 private const val PRESSED_SCALE = 0.95f
 private const val DEFAULT_SCALE = 1f
-private const val MUCK_DURATION_MS = 600
+private const val MATCH_HOLD_MS = 900
+private const val VANISH_DURATION_MS = 300
+private const val VANISH_SHRINK = 0.2f
 private const val ELEVATION_RECENTLY_MATCHED = 12
 private const val ELEVATION_MATCHED = 0
 private const val ELEVATION_HOVERED = 16
@@ -308,7 +308,7 @@ private const val SHADOW_OFFSET_DIVISOR = 3
 // Helper class to encapsulate all states that drive animations
 private data class AnimationTargetState(
     val isFaceUp: Boolean,
-    val isMatched: Boolean,
+    val isShrunk: Boolean,
     val isRecentlyMatched: Boolean,
     val isPressed: Boolean,
     val isHovered: Boolean,
@@ -335,7 +335,7 @@ private fun rememberCardTransform(targetState: AnimationTargetState): Pair<State
         animateFloatAsState(
             targetValue =
                 when {
-                    targetState.isMatched -> MATCHED_SCALE
+                    targetState.isShrunk -> MATCHED_SCALE
                     targetState.isPressed && !targetState.isFaceUp -> PRESSED_SCALE
                     targetState.isRecentlyMatched || (targetState.isHovered && !targetState.isFaceUp) -> PULSE_SCALE
                     else -> DEFAULT_SCALE
@@ -358,63 +358,44 @@ private fun rememberCardEffects(visualState: CardVisualState): Pair<State<Float>
     return shakeOffset to matchedGlowAlpha
 }
 
+/**
+ * 0 while the card is on the table, 1 once it has gone. A match leaves the card up long enough to be
+ * seen, then fades it out. A card already matched when it first appears (a resumed game) starts gone.
+ */
 @Composable
-private fun rememberCardMuck(
-    isActive: Boolean,
-    muckTargetOffset: IntOffset,
-    muckTargetRotation: Float,
-): Triple<State<Float>, State<Float>, State<Float>> {
-    val muckTranslationX =
-        rememberMuckAnimation(
-            isActive,
-            muckTargetOffset.x.toFloat(),
-            "muckTranslationX",
-        )
-    val muckTranslationY =
-        rememberMuckAnimation(
-            isActive,
-            muckTargetOffset.y.toFloat(),
-            "muckTranslationY",
-        )
-    val muckRotation =
-        rememberMuckAnimation(
-            isActive,
-            muckTargetRotation,
-            "muckRotation",
-        )
-
-    return Triple(muckTranslationX, muckTranslationY, muckRotation)
+private fun rememberVanish(isVanishing: Boolean): State<Float> {
+    val vanish = remember { Animatable(if (isVanishing) 1f else 0f) }
+    LaunchedEffect(isVanishing) {
+        if (isVanishing) {
+            vanish.animateTo(1f, tween(VANISH_DURATION_MS, delayMillis = MATCH_HOLD_MS))
+        } else {
+            vanish.snapTo(0f)
+        }
+    }
+    return remember(vanish) { vanish.asState() }
 }
 
 @Composable
 private fun rememberCardAnimations(
-    content: CardContent,
+    visualState: CardVisualState,
     isHovered: Boolean,
     isPressed: Boolean,
-    muckTargetOffset: IntOffset,
-    muckTargetRotation: Float,
-    isMuckingEnabled: Boolean,
+    vanishesWhenMatched: Boolean,
 ): CardAnimations {
     val targetState =
-        remember(content.visualState, isHovered, isPressed) {
+        remember(visualState, isHovered, isPressed, vanishesWhenMatched) {
             AnimationTargetState(
-                isFaceUp = content.visualState.isFaceUp,
-                isMatched = content.visualState.isMatched,
-                isRecentlyMatched = content.visualState.isRecentlyMatched,
+                isFaceUp = visualState.isFaceUp,
+                isShrunk = visualState.isMatched && !vanishesWhenMatched,
+                isRecentlyMatched = visualState.isRecentlyMatched,
                 isPressed = isPressed,
                 isHovered = isHovered,
             )
         }
 
     val (rotation, scale) = rememberCardTransform(targetState)
-    val (shakeOffset, matchedGlowAlpha) = rememberCardEffects(content.visualState)
-    val (muckTranslationX, muckTranslationY, muckRotation) =
-        rememberCardMuck(
-            isActive = isMuckingEnabled && content.visualState.isMatched,
-            muckTargetOffset = muckTargetOffset,
-            muckTargetRotation = muckTargetRotation,
-        )
-    val (shadowElevation, shadowYOffset) = rememberShadowAnimation(content.visualState, isHovered, isPressed)
+    val (shakeOffset, matchedGlowAlpha) = rememberCardEffects(visualState)
+    val (shadowElevation, shadowYOffset) = rememberShadowAnimation(visualState, isHovered, isPressed)
 
     // Bolt: Return stable object to prevent downstream recompositions
     return remember(
@@ -422,9 +403,6 @@ private fun rememberCardAnimations(
         scale,
         shakeOffset,
         matchedGlowAlpha,
-        muckTranslationX,
-        muckTranslationY,
-        muckRotation,
         shadowElevation,
         shadowYOffset,
     ) {
@@ -433,10 +411,6 @@ private fun rememberCardAnimations(
             scale = scale,
             shakeOffset = shakeOffset,
             matchedGlowAlpha = matchedGlowAlpha,
-            muckTranslationX = muckTranslationX,
-            muckTranslationY = muckTranslationY,
-            muckRotation = muckRotation,
-            muckScale = scale,
             shadowElevation = shadowElevation,
             shadowYOffset = shadowYOffset,
         )
@@ -484,17 +458,6 @@ private fun rememberMatchedGlowAnimation(isRecentlyMatched: Boolean): State<Floa
 }
 
 @Composable
-private fun rememberMuckAnimation(
-    isActive: Boolean,
-    target: Float,
-    label: String,
-) = animateFloatAsState(
-    targetValue = if (isActive) target else 0f,
-    animationSpec = tween(durationMillis = MUCK_DURATION_MS, easing = FastOutSlowInEasing),
-    label = label,
-)
-
-@Composable
 private fun rememberShadowAnimation(
     visualState: CardVisualState,
     isHovered: Boolean,
@@ -532,30 +495,31 @@ private fun CardContainer(
     modifier: Modifier = Modifier,
     visuals: CardContainerVisuals,
     shakeOffset: State<Float>,
-    muckTranslationX: State<Float>,
-    muckTranslationY: State<Float>,
-    muckRotation: State<Float>,
     backColor: Color,
     contentDescription: String,
     interactions: CardInteractions,
     showEmptySlot: Boolean,
+    isGone: Boolean,
     content: @Composable () -> Unit,
 ) {
-    // The slot stays put on the felt while the card itself is transformed (flip, shake, muck).
+    // The slot stays put on the felt while the card itself is transformed (flip, shake, vanish).
     Box(
         modifier =
             modifier
                 .widthIn(min = 60.dp)
                 .aspectRatio(CARD_ASPECT_RATIO),
     ) {
-        if (showEmptySlot) EmptyCardSlot()
+        if (showEmptySlot) {
+            // Once the card has gone the slot speaks for it.
+            val description =
+                if (isGone) Modifier.semantics { this.contentDescription = contentDescription } else Modifier
+            EmptyCardSlot(description)
+        }
+        if (isGone) return@Box
 
         CardBody(
             visuals = visuals,
             shakeOffset = shakeOffset,
-            muckTranslationX = muckTranslationX,
-            muckTranslationY = muckTranslationY,
-            muckRotation = muckRotation,
             backColor = backColor,
             contentDescription = contentDescription,
             interactions = interactions,
@@ -569,9 +533,6 @@ private fun CardContainer(
 private fun CardBody(
     visuals: CardContainerVisuals,
     shakeOffset: State<Float>,
-    muckTranslationX: State<Float>,
-    muckTranslationY: State<Float>,
-    muckRotation: State<Float>,
     backColor: Color,
     contentDescription: String,
     interactions: CardInteractions,
@@ -585,20 +546,18 @@ private fun CardBody(
             Modifier
                 .fillMaxSize()
                 .graphicsLayer {
-                    translationX = muckTranslationX.value + shakeOffset.value
-                    translationY = muckTranslationY.value
+                    translationX = shakeOffset.value
                     val rotation = visuals.rotation.value
-                    rotationZ = muckRotation.value
                     // A card resting face down is turned exactly 180 degrees, which looks the same as
                     // a mirror. Mirror it instead: rotationY makes a perspective transform, and under
                     // one Skia rasterises every path on the back on the CPU, every frame, per card.
-                    // (Only without muck rotation, which a mirror would turn the other way.)
-                    val restingFaceDown = rotation == FULL_ROTATION && rotationZ == 0f
+                    val restingFaceDown = rotation == FULL_ROTATION
                     rotationY = if (restingFaceDown) 0f else rotation
-                    scaleX = if (restingFaceDown) -visuals.scale.value else visuals.scale.value
-                    scaleY = visuals.scale.value
+                    val scale = visuals.scale.value * (1f - VANISH_SHRINK * visuals.vanish.value)
+                    scaleX = if (restingFaceDown) -scale else scale
+                    scaleY = scale
                     cameraDistance = CAMERA_DISTANCE_MULTIPLIER * density
-                    alpha = 1f
+                    alpha = 1f - visuals.vanish.value
                 }.drawWithCache {
                     // Solid behind the card, fading to nothing around it.
                     val radius = size.maxDimension * GLOW_SIZE_MULTIPLIER

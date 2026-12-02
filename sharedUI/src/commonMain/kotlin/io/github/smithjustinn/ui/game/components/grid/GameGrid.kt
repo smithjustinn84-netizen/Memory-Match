@@ -13,7 +13,7 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
@@ -30,12 +30,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import io.github.smithjustinn.domain.models.CardState
@@ -49,6 +46,7 @@ import io.github.smithjustinn.ui.game.LocalTableOrigin
 import io.github.smithjustinn.ui.game.components.cards.CardContent
 import io.github.smithjustinn.ui.game.components.cards.CardVisualState
 import io.github.smithjustinn.ui.game.components.cards.PlayingCard
+import io.github.smithjustinn.ui.game.components.cards.WarmMatchFoil
 import io.github.smithjustinn.ui.game.components.effects.ExplosionEffect
 import io.github.smithjustinn.ui.game.components.effects.ScoreFlyingEffect
 import io.github.smithjustinn.ui.game.positionInTable
@@ -89,6 +87,7 @@ internal fun GameGrid(
                     }
             }
         GridBackground(modifier = gridBackgroundModifier)
+        WarmMatchFoil()
 
         if (gridCardState.cards.isNotEmpty()) {
             // The table area is what remains above the bottom HUD panel (bottomInset).
@@ -104,9 +103,7 @@ internal fun GameGrid(
                 gridCardState = gridCardState,
                 layoutConfig = layoutConfig,
                 availableWidth = maxWidth,
-                screenHeight = tableHeight,
                 bottomInset = bottomInset,
-                gridPosition = gridPosition,
                 settings = settings,
                 onCardClick = onCardClick,
                 cardLayouts = cardLayouts,
@@ -183,13 +180,6 @@ private fun GridEffects(
 private const val COMPACT_HEIGHT_THRESHOLD_DP = 500
 private const val WIDE_WIDTH_THRESHOLD_DP = 800
 
-private const val FAN_ANGLE_MAX = 30f // Total fan spread angle
-private const val FAN_SPREAD_MAX = 120f // Horizontal spread distance
-private const val MUCK_BOTTOM_OFFSET_DP = 20
-private const val MUCK_TARGET_FALLBACK_Y = 1000
-
-private const val CENTER_OFFSET_FRACTION = 0.5f
-
 @Composable
 private fun ScoreFlyingGridEffect(
     lastMatchedIds: ImmutableList<Int>,
@@ -226,9 +216,7 @@ private fun GridContent(
     gridCardState: GridCardState,
     layoutConfig: GridLayoutConfig,
     availableWidth: Dp,
-    screenHeight: Dp,
     bottomInset: Dp,
-    gridPosition: Offset,
     settings: GridSettings,
     onCardClick: (Int) -> Unit,
     cardLayouts: SnapshotStateMap<Int, CardLayoutInfo>,
@@ -236,11 +224,6 @@ private fun GridContent(
     val lastMatchedIdsSet =
         remember(gridCardState.lastMatchedIds) {
             gridCardState.lastMatchedIds.toSet()
-        }
-
-    val gridContext =
-        remember(layoutConfig.metrics.maxWidth, screenHeight, gridPosition) {
-            GridContext(layoutConfig.metrics.maxWidth, screenHeight, gridPosition)
         }
 
     // Each cell's width, worked out the way the fixed-column grid splits it, so card faces can size
@@ -272,11 +255,9 @@ private fun GridContent(
                 .fillMaxHeight()
                 .widthIn(max = layoutConfig.metrics.maxWidth),
     ) {
-        itemsIndexed(gridCardState.cards, key = { _, card -> card.id }) { index, card ->
+        items(gridCardState.cards, key = { it.id }) { card ->
             // Bolt: Pass boolean to prevent unnecessary recompositions of GridItem when matched list changes
             GridItem(
-                index = index,
-                totalCards = gridCardState.cards.size,
                 card = card,
                 isPeeking = gridCardState.isPeeking,
                 isRecentlyMatched = lastMatchedIdsSet.contains(card.id),
@@ -284,7 +265,6 @@ private fun GridContent(
                 areSuitsMultiColored = settings.areSuitsMultiColored,
                 isThirdEyeEnabled = settings.isThirdEyeEnabled,
                 isHeatMode = settings.isHeatMode,
-                gridContext = gridContext,
                 cardLayouts = cardLayouts,
                 cardWidth = cardWidth,
                 onCardClick = onCardClick,
@@ -295,8 +275,6 @@ private fun GridContent(
 
 @Composable
 private fun GridItem(
-    index: Int,
-    totalCards: Int,
     card: CardState,
     isPeeking: Boolean,
     isRecentlyMatched: Boolean,
@@ -304,26 +282,10 @@ private fun GridItem(
     areSuitsMultiColored: Boolean,
     isThirdEyeEnabled: Boolean,
     isHeatMode: Boolean,
-    gridContext: GridContext,
     cardLayouts: SnapshotStateMap<Int, CardLayoutInfo>,
     cardWidth: Dp,
     onCardClick: (Int) -> Unit,
 ) {
-    val density = LocalDensity.current
-    // Bolt: Defer reading layout info until needed (when matched) to avoid
-    // double-composition during initial layout (position write -> invalidation -> read).
-    val layoutInfo = if (card.isMatched) cardLayouts[card.id] else null
-
-    // Bolt: Memoize expensive layout calculations to prevent redundant work on every timer update
-    val cardMuckTarget =
-        rememberCardMuckTarget(
-            index = index,
-            totalCards = totalCards,
-            density = density,
-            gridContext = gridContext,
-            layoutInfo = layoutInfo,
-        )
-
     val onClick = remember(card.id, onCardClick) { { onCardClick(card.id) } }
     val tableOrigin = LocalTableOrigin.current
     val modifier =
@@ -358,61 +320,11 @@ private fun GridItem(
         areSuitsMultiColored = areSuitsMultiColored,
         wasSeen = card.wasSeen,
         isThirdEyeEnabled = isThirdEyeEnabled,
-        muckTargetOffset = cardMuckTarget.offset,
-        muckTargetRotation = cardMuckTarget.rotation,
         isHeatMode = isHeatMode,
         cardWidth = cardWidth,
         onClick = onClick,
         modifier = modifier,
     )
-}
-
-private data class CardMuckTarget(
-    val offset: IntOffset,
-    val rotation: Float,
-)
-
-@Composable
-private fun rememberCardMuckTarget(
-    index: Int,
-    totalCards: Int,
-    density: Density,
-    gridContext: GridContext,
-    layoutInfo: CardLayoutInfo?,
-): CardMuckTarget {
-    val (fanRotation, fanSpreadX) =
-        remember(index, totalCards) {
-            val relativeIndex = index.toFloat() / (totalCards - 1).coerceAtLeast(1) - CENTER_OFFSET_FRACTION
-            val rotation = relativeIndex * FAN_ANGLE_MAX
-            val spreadX = relativeIndex * FAN_SPREAD_MAX
-            rotation to spreadX
-        }
-
-    val offset =
-        remember(
-            density,
-            gridContext,
-            layoutInfo,
-            fanSpreadX,
-        ) {
-            with(density) {
-                val muckTarget =
-                    Offset(
-                        gridContext.maxWidth.toPx() / 2 + fanSpreadX.dp.toPx(),
-                        gridContext.screenHeight.toPx() - MUCK_BOTTOM_OFFSET_DP.dp.toPx(),
-                    )
-                layoutInfo?.let { info ->
-                    IntOffset(
-                        (muckTarget.x - (info.position.x - gridContext.gridPosition.x) - info.size.width / 2).toInt(),
-                        (muckTarget.y - (info.position.y - gridContext.gridPosition.y) - info.size.height / 2).toInt(),
-                    )
-                } ?: IntOffset(0, MUCK_TARGET_FALLBACK_Y)
-            }
-        }
-
-    return remember(offset, fanRotation) {
-        CardMuckTarget(offset, fanRotation)
-    }
 }
 
 @Composable

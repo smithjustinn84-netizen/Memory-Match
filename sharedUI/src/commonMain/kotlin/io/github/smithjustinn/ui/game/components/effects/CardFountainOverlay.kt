@@ -222,7 +222,7 @@ private fun CelebrationCardsLayer(
                     ),
                 theme = theme,
                 areSuitsMultiColored = areSuitsMultiColored,
-                isMuckingEnabled = false,
+                vanishesWhenMatched = false,
                 modifier =
                     Modifier
                         .size(BOUNCING_CARD_WIDTH, BASE_CARD_HEIGHT)

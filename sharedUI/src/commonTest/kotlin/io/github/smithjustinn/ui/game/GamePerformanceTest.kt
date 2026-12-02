@@ -23,6 +23,7 @@ import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import io.github.smithjustinn.theme.AppTheme
 import io.github.smithjustinn.theme.PokerTheme
+import io.github.smithjustinn.ui.game.components.cards.MatchFoil
 import io.github.smithjustinn.ui.game.components.cards.ShimmerEffect
 import io.github.smithjustinn.ui.game.components.effects.HeatFlames
 import io.github.smithjustinn.ui.game.components.effects.SteamEffect
@@ -51,6 +52,12 @@ class GamePerformanceTest {
     fun shimmerDoesNotRedrawItsSiblings() =
         runComposeUiTest {
             assertEquals(0, siblingDrawsWhileAnimating { ShimmerEffect() })
+        }
+
+    @Test
+    fun matchFoilDoesNotRedrawItsSiblings() =
+        runComposeUiTest {
+            assertEquals(0, siblingDrawsWhileAnimating { MatchFoil() })
         }
 
     @Test
