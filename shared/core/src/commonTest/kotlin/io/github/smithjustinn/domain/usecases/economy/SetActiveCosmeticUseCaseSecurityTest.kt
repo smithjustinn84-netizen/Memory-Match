@@ -4,7 +4,7 @@ import dev.mokkery.answering.returns
 import dev.mokkery.everySuspend
 import dev.mokkery.mock
 import dev.mokkery.verifySuspend
-import io.github.smithjustinn.domain.models.GameMusic
+import io.github.smithjustinn.domain.models.CardSymbolTheme
 import io.github.smithjustinn.domain.models.ShopItemType
 import io.github.smithjustinn.domain.repositories.PlayerEconomyRepository
 import kotlinx.coroutines.test.runTest
@@ -45,14 +45,13 @@ class SetActiveCosmeticUseCaseSecurityTest {
     @Test
     fun `should allow equipping default items even if not explicitly unlocked`() =
         runTest {
-            val defaultMusicId = GameMusic.DEFAULT.id
-            // Setup: mocking selectMusic is required
-            everySuspend { repository.selectMusic(defaultMusicId) } returns Unit
+            val defaultSkinId = CardSymbolTheme.CLASSIC.id
+            everySuspend { repository.selectSkin(defaultSkinId) } returns Unit
 
             // Note: isItemUnlocked should NOT be called for defaults due to short-circuiting
 
-            useCase(defaultMusicId, ShopItemType.MUSIC)
+            useCase(defaultSkinId, ShopItemType.CARD_SKIN)
 
-            verifySuspend { repository.selectMusic(defaultMusicId) }
+            verifySuspend { repository.selectSkin(defaultSkinId) }
         }
 }

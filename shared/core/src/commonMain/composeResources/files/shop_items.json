@@ -5,7 +5,6 @@
     "description": "The default geometric pattern.",
     "price": 0,
     "type": "THEME",
-    "isConsumable": false,
     "hexColor": "#1A237E"
   },
   {
@@ -14,7 +13,6 @@
     "description": "Deep forest green geometric pattern.",
     "price": 400,
     "type": "THEME",
-    "isConsumable": false,
     "hexColor": "#1B5E20"
   },
   {
@@ -23,7 +21,6 @@
     "description": "Sleek charcoal geometric pattern.",
     "price": 400,
     "type": "THEME",
-    "isConsumable": false,
     "hexColor": "#263238"
   },
   {
@@ -32,7 +29,6 @@
     "description": "Vibrant orange geometric pattern.",
     "price": 400,
     "type": "THEME",
-    "isConsumable": false,
     "hexColor": "#E65100"
   },
   {
@@ -41,7 +37,6 @@
     "description": "Elegant pink geometric pattern.",
     "price": 400,
     "type": "THEME",
-    "isConsumable": false,
     "hexColor": "#880E4F"
   },
   {
@@ -50,7 +45,6 @@
     "description": "Traditional card design.",
     "price": 0,
     "type": "THEME",
-    "isConsumable": false,
     "hexColor": "#B71C1C"
   },
   {
@@ -59,7 +53,6 @@
     "description": "Traditional design in deep blue.",
     "price": 400,
     "type": "THEME",
-    "isConsumable": false,
     "hexColor": "#1A237E"
   },
   {
@@ -68,7 +61,6 @@
     "description": "Traditional design in vibrant green.",
     "price": 400,
     "type": "THEME",
-    "isConsumable": false,
     "hexColor": "#1B5E20"
   },
   {
@@ -77,7 +69,6 @@
     "description": "Traditional design in royal purple.",
     "price": 400,
     "type": "THEME",
-    "isConsumable": false,
     "hexColor": "#4527A0"
   },
   {
@@ -86,7 +77,6 @@
     "description": "Traditional design in deep teal.",
     "price": 400,
     "type": "THEME",
-    "isConsumable": false,
     "hexColor": "#004D40"
   },
   {
@@ -95,7 +85,6 @@
     "description": "Intricate pattern design.",
     "price": 800,
     "type": "THEME",
-    "isConsumable": false,
     "hexColor": "#4527A0"
   },
   {
@@ -104,7 +93,6 @@
     "description": "Intricate pattern in deep red.",
     "price": 800,
     "type": "THEME",
-    "isConsumable": false,
     "hexColor": "#B71C1C"
   },
   {
@@ -113,7 +101,6 @@
     "description": "Intricate pattern in cobalt blue.",
     "price": 800,
     "type": "THEME",
-    "isConsumable": false,
     "hexColor": "#1A237E"
   },
   {
@@ -122,7 +109,6 @@
     "description": "Intricate pattern in jade green.",
     "price": 800,
     "type": "THEME",
-    "isConsumable": false,
     "hexColor": "#1B5E20"
   },
   {
@@ -131,7 +117,6 @@
     "description": "Intricate pattern in regal gold.",
     "price": 2000,
     "type": "THEME",
-    "isConsumable": false,
     "hexColor": "#FFD700"
   },
   {
@@ -140,7 +125,6 @@
     "description": "Classic poker table aesthetic.",
     "price": 800,
     "type": "THEME",
-    "isConsumable": false,
     "hexColor": "#004D40"
   },
   {
@@ -149,7 +133,6 @@
     "description": "Poker aesthetic in cardinal red.",
     "price": 800,
     "type": "THEME",
-    "isConsumable": false,
     "hexColor": "#B71C1C"
   },
   {
@@ -158,7 +141,6 @@
     "description": "Poker aesthetic in navy blue.",
     "price": 800,
     "type": "THEME",
-    "isConsumable": false,
     "hexColor": "#1A237E"
   },
   {
@@ -167,7 +149,6 @@
     "description": "Poker aesthetic in midnight black.",
     "price": 2000,
     "type": "THEME",
-    "isConsumable": false,
     "hexColor": "#121212"
   },
   {
@@ -176,7 +157,6 @@
     "description": "Poker aesthetic in executive gold.",
     "price": 2000,
     "type": "THEME",
-    "isConsumable": false,
     "hexColor": "#FFD700"
   },
   {
@@ -185,7 +165,6 @@
     "description": "Brass scrollwork on oxblood.",
     "price": 1200,
     "type": "THEME",
-    "isConsumable": false,
     "hexColor": "#7A1F2B"
   },
   {
@@ -194,7 +173,6 @@
     "description": "Amber flames on coal.",
     "price": 1200,
     "type": "THEME",
-    "isConsumable": false,
     "hexColor": "#17161A"
   },
   {
@@ -202,120 +180,90 @@
     "name": "Standard Face",
     "description": "Classic card face design.",
     "price": 0,
-    "type": "CARD_SKIN",
-    "isConsumable": false
+    "type": "CARD_SKIN"
   },
   {
     "id": "skin_minimal",
     "name": "Minimal Face",
     "description": "Clean, minimalist card design.",
     "price": 800,
-    "type": "CARD_SKIN",
-    "isConsumable": false
+    "type": "CARD_SKIN"
   },
   {
     "id": "skin_text",
     "name": "Text-Only Face",
     "description": "Simple text-based card face.",
     "price": 400,
-    "type": "CARD_SKIN",
-    "isConsumable": false
+    "type": "CARD_SKIN"
   },
   {
     "id": "skin_poker",
     "name": "Poker Face",
     "description": "Traditional poker card style.",
     "price": 800,
-    "type": "CARD_SKIN",
-    "isConsumable": false
+    "type": "CARD_SKIN"
   },
   {
     "id": "skin_neon",
     "name": "Neon Face",
     "description": "Glowing neon card design.",
     "price": 1000,
-    "type": "CARD_SKIN",
-    "isConsumable": false
+    "type": "CARD_SKIN"
   },
   {
     "id": "skin_retro",
     "name": "Retro Face",
     "description": "Classic 80s computer aesthetic.",
     "price": 800,
-    "type": "CARD_SKIN",
-    "isConsumable": false
+    "type": "CARD_SKIN"
   },
   {
     "id": "skin_elegant",
     "name": "Elegant Face",
     "description": "Sophisticated and minimal serif design.",
     "price": 1200,
-    "type": "CARD_SKIN",
-    "isConsumable": false
+    "type": "CARD_SKIN"
   },
   {
     "id": "skin_cyberpunk",
     "name": "Cyberpunk Face",
     "description": "High-tech, glitchy card design.",
     "price": 1500,
-    "type": "CARD_SKIN",
-    "isConsumable": false
+    "type": "CARD_SKIN"
   },
   {
     "id": "skin_pixel",
     "name": "Pixel Face",
     "description": "Retro 8-bit pixelated card face.",
     "price": 1200,
-    "type": "CARD_SKIN",
-    "isConsumable": false
+    "type": "CARD_SKIN"
   },
   {
     "id": "skin_futuristic",
     "name": "Futuristic Face",
     "description": "Sleek, data-driven card interface.",
     "price": 1500,
-    "type": "CARD_SKIN",
-    "isConsumable": false
-  },
-  {
-    "id": "powerup_timebank",
-    "name": "Time Bank",
-    "description": "Add 10 seconds to the clock.",
-    "price": 400,
-    "type": "POWER_UP",
-    "isConsumable": true,
-    "isVisible": false
-  },
-  {
-    "id": "powerup_peek",
-    "name": "Pocket Aces",
-    "description": "Briefly reveal all cards.",
-    "price": 1000,
-    "type": "POWER_UP",
-    "isConsumable": true
+    "type": "CARD_SKIN"
   },
   {
     "id": "feature_four_color_suits",
     "name": "Four Color Deck",
     "description": "Unlock unique colors for all four card suits (Red, Blue, Green, Black).",
     "price": 800,
-    "type": "FEATURE",
-    "isConsumable": false
+    "type": "FEATURE"
   },
   {
     "id": "feature_third_eye",
     "name": "Third Eye",
     "description": "Unlocks a memory aid that marks cards you've already seen.",
     "price": 2000,
-    "type": "FEATURE",
-    "isConsumable": false
+    "type": "FEATURE"
   },
   {
     "id": "feature_heat_shield",
     "name": "Heat Shield",
     "description": "Prevents your combo from breaking on the first mistake of the game.",
     "price": 1500,
-    "type": "FEATURE",
-    "isConsumable": false
+    "type": "FEATURE"
   }
 ]

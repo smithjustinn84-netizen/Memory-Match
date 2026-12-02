@@ -236,7 +236,6 @@ private fun ShopItemsGrid(
                     ShopItemType.THEME -> item.id == state.activeThemeId
                     ShopItemType.CARD_SKIN -> item.id == state.activeSkinId
                     ShopItemType.FEATURE -> false // Features are not equippable
-                    else -> false
                 }
 
             val isUnlocked = state.unlockedItemIds.contains(item.id)

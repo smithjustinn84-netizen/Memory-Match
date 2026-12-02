@@ -10,8 +10,6 @@ import io.github.smithjustinn.data.local.PlayerEconomyEntity
 import io.github.smithjustinn.di.AppScope
 import io.github.smithjustinn.domain.models.CardBackTheme
 import io.github.smithjustinn.domain.models.CardSymbolTheme
-import io.github.smithjustinn.domain.models.GameMusic
-import io.github.smithjustinn.domain.models.GamePowerUp
 import io.github.smithjustinn.domain.repositories.PlayerEconomyRepository
 import io.github.smithjustinn.utils.CoroutineDispatchers
 import kotlinx.coroutines.CoroutineScope
@@ -115,40 +113,6 @@ class PlayerEconomyRepositoryImpl(
             entity?.selectedSkinId ?: PlayerEconomyEntity().selectedSkinId
         }
 
-    override val selectedMusic: StateFlow<GameMusic> =
-        economyFlow.mapToStateFlow(
-            scope = scope,
-            initialValue = GameMusic.DEFAULT,
-        ) { entity ->
-            val musicId = entity?.selectedMusicId ?: PlayerEconomyEntity().selectedMusicId
-            GameMusic.fromIdOrName(musicId)
-        }
-
-    override val selectedMusicId: StateFlow<String> =
-        economyFlow.mapToStateFlow(
-            scope = scope,
-            initialValue = PlayerEconomyEntity().selectedMusicId,
-        ) { entity ->
-            entity?.selectedMusicId ?: PlayerEconomyEntity().selectedMusicId
-        }
-
-    override val selectedPowerUp: StateFlow<GamePowerUp> =
-        economyFlow.mapToStateFlow(
-            scope = scope,
-            initialValue = GamePowerUp.NONE,
-        ) { entity ->
-            val powerUpId = entity?.selectedPowerUpId ?: PlayerEconomyEntity().selectedPowerUpId
-            GamePowerUp.fromIdOrName(powerUpId)
-        }
-
-    override val selectedPowerUpId: StateFlow<String> =
-        economyFlow.mapToStateFlow(
-            scope = scope,
-            initialValue = PlayerEconomyEntity().selectedPowerUpId,
-        ) { entity ->
-            entity?.selectedPowerUpId ?: PlayerEconomyEntity().selectedPowerUpId
-        }
-
     override suspend fun addCurrency(amount: Long) =
         writeMutex.withLock {
             require(amount >= 0) { "Amount must be non-negative" }
@@ -209,20 +173,6 @@ class PlayerEconomyRepositoryImpl(
             val current = getOrCreateEntity()
             dao.savePlayerEconomy(current.copy(selectedSkinId = skinId))
             logger.d { "Selected skin: $skinId" }
-        }
-
-    override suspend fun selectMusic(musicId: String) =
-        writeMutex.withLock {
-            val current = getOrCreateEntity()
-            dao.savePlayerEconomy(current.copy(selectedMusicId = musicId))
-            logger.d { "Selected music: $musicId" }
-        }
-
-    override suspend fun selectPowerUp(powerUpId: String) =
-        writeMutex.withLock {
-            val current = getOrCreateEntity()
-            dao.savePlayerEconomy(current.copy(selectedPowerUpId = powerUpId))
-            logger.d { "Selected power up: $powerUpId" }
         }
 
     // Read straight from the DAO, not the shared cache: callers hold [writeMutex] and the cache can lag
