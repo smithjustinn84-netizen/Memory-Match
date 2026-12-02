@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,6 +28,7 @@ import io.github.smithjustinn.resources.settings_enable_heat_shield
 import io.github.smithjustinn.resources.settings_enable_third_eye
 import io.github.smithjustinn.theme.PokerTheme
 import io.github.smithjustinn.ui.components.AppIcons
+import io.github.smithjustinn.ui.game.components.cards.CARD_CORNER_RADIUS_DP
 import io.github.smithjustinn.ui.game.components.cards.CardBack
 import io.github.smithjustinn.ui.game.components.cards.CardFace
 import io.github.smithjustinn.ui.game.components.cards.ShimmerEffect
@@ -69,7 +71,8 @@ object AssetProvider {
                 modifier
                     .aspectRatio(CARD_ASPECT_RATIO)
                     .padding(PokerTheme.spacing.small)
-                    .clip(PokerTheme.shapes.medium)
+                    // The card's own corners: a rounder clip would shave the border at each corner.
+                    .clip(RoundedCornerShape(CARD_CORNER_RADIUS_DP.dp))
                     .background(Color.White),
         ) {
             when {
