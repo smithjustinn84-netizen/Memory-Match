@@ -1,9 +1,11 @@
 package io.github.smithjustinn.ui.game.components.cards
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -38,6 +40,9 @@ import io.github.smithjustinn.theme.PokerTheme
 
 // Corner rank of the classic face, relative to BASE_CARD_WIDTH
 private const val CLASSIC_INDEX_FONT_SIZE = 18f
+
+// Width of one character, and so of a space, in the mono font
+private const val MONO_ADVANCE_EM = 0.6f
 
 // Helper to adjust font size for wider ranks (like "10") to prevent overlap
 private val Rank.fontScale: Float
@@ -275,8 +280,8 @@ internal fun PixelCardFace(
                         fontWeight = FontWeight.Bold,
                     ),
             )
-            Text(
-                text = suit.symbol,
+            SuitPip(
+                suit = suit,
                 color = suitColor,
                 style =
                     MaterialTheme.typography.labelSmall.copy(
@@ -303,8 +308,8 @@ internal fun PixelCardFace(
                         fontWeight = FontWeight.Bold,
                     ),
             )
-            Text(
-                text = suit.symbol,
+            SuitPip(
+                suit = suit,
                 color = suitColor,
                 style =
                     MaterialTheme.typography.labelSmall.copy(
@@ -364,8 +369,8 @@ internal fun FuturisticCardFace(
                         fontFamily = PokerTheme.fonts.mono,
                     ),
             )
-            Text(
-                text = suit.symbol,
+            SuitPip(
+                suit = suit,
                 color = techColor,
                 style =
                     MaterialTheme.typography.titleMedium.copy(
@@ -390,8 +395,8 @@ internal fun FuturisticCardFace(
                         fontFamily = PokerTheme.fonts.mono,
                     ),
             )
-            Text(
-                text = suit.symbol,
+            SuitPip(
+                suit = suit,
                 color = techColor,
                 style =
                     MaterialTheme.typography.titleMedium.copy(
@@ -471,8 +476,8 @@ private fun NeonCardCorner(
                     shadow = shadow,
                 ),
         )
-        Text(
-            text = suit.symbol,
+        SuitPip(
+            suit = suit,
             color = neonColor,
             style =
                 MaterialTheme.typography.labelSmall.copy(
@@ -495,26 +500,29 @@ internal fun RetroCardFace(
             fontFamily = PokerTheme.fonts.mono,
             fontWeight = FontWeight.Bold,
         )
+    val cornerStyle = monoStyle.copy(fontSize = getFontSize(FONT_SIZE_MEDIUM * rank.fontScale))
 
     Box(modifier = Modifier.fillMaxSize().padding(PokerTheme.spacing.extraSmall)) {
         // Corners like a command prompt
-        Text(
-            text = "${rank.symbol} ${suit.symbol}",
-            color = suitColor,
-            style = monoStyle.copy(fontSize = getFontSize(FONT_SIZE_MEDIUM * rank.fontScale)),
+        RetroCornerIndex(
+            rank = rank,
+            suit = suit,
+            suitColor = suitColor,
+            style = cornerStyle,
             modifier = Modifier.align(Alignment.TopStart),
         )
 
-        Text(
-            text = "${rank.symbol} ${suit.symbol}",
-            color = suitColor,
-            style = monoStyle.copy(fontSize = getFontSize(FONT_SIZE_MEDIUM * rank.fontScale)),
+        RetroCornerIndex(
+            rank = rank,
+            suit = suit,
+            suitColor = suitColor,
+            style = cornerStyle,
             modifier = Modifier.align(Alignment.BottomEnd).graphicsLayer { rotationZ = FULL_ROTATION },
         )
 
         // Center pixel art ish
-        Text(
-            text = suit.symbol,
+        SuitPip(
+            suit = suit,
             color = suitColor.copy(alpha = 0.2f),
             style = monoStyle.copy(fontSize = getFontSize(FONT_SIZE_HUGE)),
             modifier = Modifier.align(Alignment.Center),
@@ -525,6 +533,26 @@ internal fun RetroCardFace(
             style = monoStyle.copy(fontSize = getFontSize(FONT_SIZE_DISPLAY * rank.fontScale)),
             modifier = Modifier.align(Alignment.Center),
         )
+    }
+}
+
+@Composable
+private fun RetroCornerIndex(
+    rank: Rank,
+    suit: Suit,
+    suitColor: Color,
+    style: TextStyle,
+    modifier: Modifier = Modifier,
+) {
+    val gap = with(LocalDensity.current) { (style.fontSize * MONO_ADVANCE_EM).toDp() }
+
+    Row(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(gap),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(text = rank.symbol, color = suitColor, style = style)
+        SuitPip(suit = suit, color = suitColor, style = style)
     }
 }
 
@@ -566,14 +594,14 @@ internal fun ElegantCardFace(
         )
 
         // Suit at top center and bottom center
-        Text(
-            text = suit.symbol,
+        SuitPip(
+            suit = suit,
             color = suitColor,
             style = elegantStyle.copy(fontSize = getFontSize(FONT_SIZE_LARGE)),
             modifier = Modifier.align(Alignment.TopCenter),
         )
-        Text(
-            text = suit.symbol,
+        SuitPip(
+            suit = suit,
             color = suitColor,
             style = elegantStyle.copy(fontSize = getFontSize(FONT_SIZE_LARGE)),
             modifier =
@@ -633,8 +661,8 @@ internal fun CyberpunkCardFace(
         }
 
         Column(modifier = Modifier.align(Alignment.BottomEnd)) {
-            Text(
-                text = suit.symbol,
+            SuitPip(
+                suit = suit,
                 color = suitColor,
                 style =
                     MaterialTheme.typography.labelLarge.copy(
@@ -663,8 +691,8 @@ internal fun ClassicCardFace(
         )
 
         // One large pip in the centre
-        Text(
-            text = suit.symbol,
+        SuitPip(
+            suit = suit,
             color = suitColor,
             style = MaterialTheme.typography.displayLarge.copy(fontSize = getFontSize(FONT_SIZE_DISPLAY)),
             modifier = Modifier.align(Alignment.Center),
@@ -704,8 +732,8 @@ private fun ClassicCornerIndex(
                     letterSpacing = 0.sp,
                 ),
         )
-        Text(
-            text = suit.symbol,
+        SuitPip(
+            suit = suit,
             color = suitColor,
             style = MaterialTheme.typography.labelSmall.copy(fontSize = suitSize, lineHeight = suitSize),
         )
@@ -734,15 +762,15 @@ internal fun MinimalCardFace(
         )
 
         // Small Suit in Corners
-        Text(
-            text = suit.symbol,
+        SuitPip(
+            suit = suit,
             color = suitColor.copy(alpha = MODERATE_ALPHA),
             style = MaterialTheme.typography.titleMedium.copy(fontSize = getFontSize(FONT_SIZE_LARGE)),
             modifier = Modifier.align(Alignment.TopStart).padding(PokerTheme.spacing.extraSmall),
         )
 
-        Text(
-            text = suit.symbol,
+        SuitPip(
+            suit = suit,
             color = suitColor.copy(alpha = MODERATE_ALPHA),
             style = MaterialTheme.typography.titleMedium.copy(fontSize = getFontSize(FONT_SIZE_LARGE)),
             modifier =
@@ -884,8 +912,8 @@ private fun PokerCardCornerIndex(
             style = serifStyle.copy(fontSize = getFontSize(FONT_SIZE_TITLE * rank.fontScale)),
             lineHeight = getFontSize(FONT_SIZE_TITLE * rank.fontScale),
         )
-        Text(
-            text = suit.symbol,
+        SuitPip(
+            suit = suit,
             color = suitColor,
             style = labelStyle.copy(fontSize = getFontSize(FONT_SIZE_MEDIUM)),
             modifier = Modifier.align(Alignment.CenterHorizontally).offset(y = (-4).dp),
@@ -903,8 +931,8 @@ private fun PokerCardCenterContent(
     modifier: Modifier = Modifier,
 ) {
     Box(modifier = modifier) {
-        Text(
-            text = suit.symbol,
+        SuitPip(
+            suit = suit,
             color = suitColor.copy(alpha = 0.15f),
             style = serifStyle.copy(fontSize = getFontSize(FONT_SIZE_HUGE)),
         )

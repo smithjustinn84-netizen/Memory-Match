@@ -10,14 +10,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.github.smithjustinn.domain.models.CardBackTheme
 import io.github.smithjustinn.domain.models.CardSymbolTheme
@@ -32,6 +30,8 @@ import io.github.smithjustinn.ui.game.components.cards.CARD_CORNER_RADIUS_DP
 import io.github.smithjustinn.ui.game.components.cards.CardBack
 import io.github.smithjustinn.ui.game.components.cards.CardFace
 import io.github.smithjustinn.ui.game.components.cards.ShimmerEffect
+import io.github.smithjustinn.ui.game.components.cards.SuitPip
+import io.github.smithjustinn.ui.game.components.cards.calculateSuitColor
 import io.github.smithjustinn.ui.game.components.grid.CARD_ASPECT_RATIO
 import io.github.smithjustinn.utils.Constants
 import org.jetbrains.compose.resources.stringResource
@@ -161,12 +161,12 @@ object AssetProvider {
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Row(modifier = Modifier.weight(1f)) {
-                SuitBox(Suit.Hearts, Color(0xFFD32F2F), Modifier.weight(1f))
-                SuitBox(Suit.Diamonds, Color(0xFF1976D2), Modifier.weight(1f))
+                SuitBox(Suit.Hearts, Modifier.weight(1f))
+                SuitBox(Suit.Diamonds, Modifier.weight(1f))
             }
             Row(modifier = Modifier.weight(1f)) {
-                SuitBox(Suit.Clubs, Color(0xFF388E3C), Modifier.weight(1f))
-                SuitBox(Suit.Spades, Color(0xFF212121), Modifier.weight(1f))
+                SuitBox(Suit.Clubs, Modifier.weight(1f))
+                SuitBox(Suit.Spades, Modifier.weight(1f))
             }
         }
     }
@@ -200,23 +200,16 @@ object AssetProvider {
     @Composable
     private fun SuitBox(
         suit: Suit,
-        color: Color,
         modifier: Modifier = Modifier,
     ) {
         Box(
             modifier = modifier.fillMaxSize(),
             contentAlignment = Alignment.Center,
         ) {
-            Text(
-                text =
-                    when (suit) {
-                        Suit.Hearts -> suit.symbol
-                        Suit.Diamonds -> suit.symbol
-                        Suit.Clubs -> suit.symbol
-                        Suit.Spades -> suit.symbol
-                    },
-                color = color,
-                style = PokerTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
+            SuitPip(
+                suit = suit,
+                color = calculateSuitColor(suit, areSuitsMultiColored = true, theme = CardSymbolTheme.CLASSIC),
+                style = PokerTheme.typography.headlineSmall,
             )
         }
     }
