@@ -691,13 +691,12 @@ internal fun ClassicCardFace(
             modifier = Modifier.align(Alignment.TopStart),
         )
 
-        // One large pip in the centre
-        SuitPip(
-            suit = suit,
-            color = suitColor,
-            style = MaterialTheme.typography.displayLarge.copy(fontSize = getFontSize(FONT_SIZE_DISPLAY)),
-            modifier = Modifier.align(Alignment.Center),
-        )
+        val court = classicCourtArt(rank)
+        if (court == null) {
+            ClassicPipField(rank, suit, suitColor, Modifier.fillMaxSize())
+        } else {
+            ClassicCourtField(court, suit, suitColor, Modifier.fillMaxSize())
+        }
 
         ClassicCornerIndex(
             rank = rank,

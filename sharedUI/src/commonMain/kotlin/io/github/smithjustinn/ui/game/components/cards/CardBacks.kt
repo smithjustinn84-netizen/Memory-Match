@@ -23,12 +23,14 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
@@ -54,8 +56,12 @@ private const val SHIMMER_TRANSLATE_TARGET = 2000f
 private const val SHIMMER_OFFSET = 500f
 
 // Shared anatomy of every back: card-stock border, fine pattern, gold diamond emblem
-private const val HATCH_STEP_DP = 8
-private const val HATCH_ALPHA = 0.16f
+private const val LATTICE_STEP_DP = 10
+private const val LATTICE_ALPHA = 0.4f
+private const val LATTICE_DOT_RADIUS_DP = 0.9f
+private const val PANEL_INSET_DP = 6
+private const val MEDALLION_WIDTH_FRACTION = 0.56f
+private const val MEDALLION_HEIGHT_FRACTION = 0.74f
 private const val HEAT_HATCH_ALPHA = 0.22f
 private const val CHECK_STEP_DP = 8
 private const val CHECK_ALPHA = 0.14f
@@ -337,26 +343,73 @@ private fun DrawScope.drawBackBorder(palette: CardBackPalette) {
     )
 }
 
-/** Classic: fine cross-hatch. The default back, and the one the heat deck uses. */
+/** A centred diamond lattice with a dot on every crossing, built once per card size. */
+private class Lattice(
+    val lines: Path,
+    val dots: Path,
+)
+
+/** Lines run at 45 degrees, [step] apart along each axis, and one crossing lands on the card's centre. */
+private fun createLattice(
+    size: Size,
+    step: Float,
+    dotRadius: Float,
+): Lattice {
+    val lines = Path()
+    val dots = Path()
+    val center = Offset(size.width / 2, size.height / 2)
+    val reach = center.x + center.y
+    val count = (reach / step).toInt() + 1
+    for (i in -count..count) {
+        val offset = i * step
+        lines.moveTo(center.x + (offset - reach) / 2, center.y + (offset + reach) / 2)
+        lines.lineTo(center.x + (offset + reach) / 2, center.y + (offset - reach) / 2)
+        lines.moveTo(center.x + (offset - reach) / 2, center.y - (offset + reach) / 2)
+        lines.lineTo(center.x + (offset + reach) / 2, center.y - (offset - reach) / 2)
+        for (j in -count..count) {
+            val dot = Offset(center.x + (offset + j * step) / 2, center.y + (offset - j * step) / 2)
+            if (dot.x in 0f..size.width && dot.y in 0f..size.height) dots.addOval(Rect(dot, dotRadius))
+        }
+    }
+    return Lattice(lines, dots)
+}
+
+/** Classic: a framed diamond lattice around an oval medallion. The default back, and the one the heat deck uses. */
 @Composable
 internal fun ClassicCardBack(
     baseColor: Color,
     isHeatMode: Boolean = false,
 ) {
-    val palette = rememberCardBackPalette(HATCH_ALPHA, isHeatMode)
+    val palette = rememberCardBackPalette(LATTICE_ALPHA, isHeatMode)
     Spacer(
         modifier =
             Modifier
                 .fillMaxSize()
                 .clip(CardBackShape)
                 .drawWithCache {
-                    val hatch = createDiagonalPath(size, HATCH_STEP_DP.dp.toPx(), crossed = true)
-                    val hatchStroke = Stroke(width = 1.dp.toPx())
+                    val lattice = createLattice(size, LATTICE_STEP_DP.dp.toPx(), LATTICE_DOT_RADIUS_DP.dp.toPx())
+                    val hairline = Stroke(width = 1.dp.toPx())
+                    val inset = PANEL_INSET_DP.dp.toPx()
+                    val panelRadius = CornerRadius((CARD_CORNER_RADIUS_DP - PANEL_INSET_DP).dp.toPx())
+                    val panel =
+                        Path().apply {
+                            addRoundRect(RoundRect(Rect(Offset.Zero, size).deflate(inset), panelRadius))
+                        }
+                    val medallionSize =
+                        Size(size.width * MEDALLION_WIDTH_FRACTION, size.width * MEDALLION_HEIGHT_FRACTION)
+                    val medallionTopLeft =
+                        Offset((size.width - medallionSize.width) / 2, (size.height - medallionSize.height) / 2)
                     val emblem = createEmblem(size)
 
                     onDrawBehind {
                         drawRect(baseColor)
-                        drawPath(hatch, color = palette.pattern, style = hatchStroke)
+                        clipPath(panel) {
+                            drawPath(lattice.lines, color = palette.pattern, style = hairline)
+                            drawPath(lattice.dots, color = palette.emblem)
+                        }
+                        drawPath(panel, color = palette.border, style = hairline)
+                        drawOval(baseColor, medallionTopLeft, medallionSize)
+                        drawOval(palette.border, medallionTopLeft, medallionSize, style = hairline)
                         drawBackFrame(palette, emblem, coreColor = baseColor)
                     }
                 },
