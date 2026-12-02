@@ -13,9 +13,6 @@ import io.github.smithjustinn.domain.models.ScoringConfig
  */
 @Suppress("TooManyFunctions")
 object ScoringCalculator {
-    private const val TIME_ATTACK_BONUS_MULTIPLIER = 10
-    private const val DAILY_CHALLENGE_CURRENCY_BONUS = 500
-    private const val CURRENCY_DIVISOR = 100
     private const val DOUBLE_DOWN_MULTIPLIER = 2L
     private val MAX_SCORE = Int.MAX_VALUE.toLong()
 
@@ -64,7 +61,7 @@ object ScoringCalculator {
             val moveBonus = calculateMoveBonus(state, config)
             val totalScore = (state.score.toLong() + timeBonus + moveBonus).coerceIn(0, MAX_SCORE).toInt()
             val earnedCurrency = calculateEarnedCurrency(state, totalScore)
-            val dailyChallengeBonus = if (state.mode == GameMode.DAILY_CHALLENGE) DAILY_CHALLENGE_CURRENCY_BONUS else 0
+            val dailyChallengeBonus = if (state.mode == GameMode.DAILY_CHALLENGE) config.dailyChallengeChips else 0
 
             state.copy(
                 score = totalScore,
@@ -162,7 +159,7 @@ object ScoringCalculator {
         config: ScoringConfig,
     ): Int =
         if (state.mode == GameMode.TIME_ATTACK) {
-            (elapsedTimeSeconds * TIME_ATTACK_BONUS_MULTIPLIER).toInt()
+            (elapsedTimeSeconds * config.timeAttackPointsPerSecond).toInt()
         } else {
             (
                 state.pairCount * config.timeBonusPerPair -
@@ -174,12 +171,16 @@ object ScoringCalculator {
     private fun calculateEarnedCurrency(
         state: MemoryGameState,
         totalScore: Int,
-    ): Int =
-        if (state.mode == GameMode.DAILY_CHALLENGE) {
-            totalScore / CURRENCY_DIVISOR + DAILY_CHALLENGE_CURRENCY_BONUS
+    ): Int {
+        val config = state.config
+        val chips = totalScore / config.pointsPerChip
+        return if (state.mode == GameMode.DAILY_CHALLENGE) {
+            chips + config.dailyChallengeChips
         } else {
-            (totalScore / CURRENCY_DIVISOR * state.difficulty.payoutMultiplier).toInt()
+            val multiplier = config.payoutMultipliers[state.difficulty] ?: state.difficulty.payoutMultiplier
+            (chips * multiplier).toInt()
         }
+    }
 
     private data class MatchPoints(
         val base: Long,

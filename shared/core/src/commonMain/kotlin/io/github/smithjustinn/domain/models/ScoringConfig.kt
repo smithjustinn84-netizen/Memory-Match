@@ -49,6 +49,16 @@ data class ScoringConfig(
     val matchMilestoneInterval: Int = DEFAULT_MATCH_MILESTONE_INTERVAL,
     /** Percentage of the current pot lost on a mismatch (0.0 to 1.0). */
     val potMismatchPenalty: Double = DEFAULT_POT_MISMATCH_PENALTY,
+    /** Points per second left on the clock when Time Attack is won. */
+    val timeAttackPointsPerSecond: Int = DEFAULT_TIME_ATTACK_POINTS_PER_SECOND,
+    /** Most seconds one match can add in Time Attack. */
+    val timeAttackMaxGain: Int = Int.MAX_VALUE,
+    /** Points that earn one chip. */
+    val pointsPerChip: Int = DEFAULT_POINTS_PER_CHIP,
+    /** Chip multiplier for each difficulty in Time Attack. */
+    val payoutMultipliers: Map<DifficultyType, Double> = DifficultyType.entries.associateWith { it.payoutMultiplier },
+    /** Flat chips for winning a Daily Challenge. */
+    val dailyChallengeChips: Int = DEFAULT_DAILY_CHALLENGE_CHIPS,
 ) {
     init {
         require(baseMatchPoints > 0) { "Base match points must be positive" }
@@ -67,6 +77,11 @@ data class ScoringConfig(
         require(timeBonusPerPair >= 0) { "Time bonus per pair cannot be negative" }
         require(timeAttackBaseGain >= 0) { "Time attack base gain cannot be negative" }
         require(timeAttackComboBonusMultiplier >= 0) { "Time attack combo bonus multiplier cannot be negative" }
+        require(timeAttackPointsPerSecond >= 0) { "Time attack points per second cannot be negative" }
+        require(timeAttackMaxGain >= 0) { "Time attack max gain cannot be negative" }
+        require(pointsPerChip > 0) { "Points per chip must be positive" }
+        require(payoutMultipliers.values.all { it >= 0 }) { "Payout multipliers cannot be negative" }
+        require(dailyChallengeChips >= 0) { "Daily challenge chips cannot be negative" }
         require(highRollerThreshold > 0) { "High roller threshold must be positive" }
     }
 
@@ -99,5 +114,9 @@ data class ScoringConfig(
 
         const val DEFAULT_MATCH_MILESTONE_INTERVAL = 4
         const val DEFAULT_POT_MISMATCH_PENALTY = 0.25
+
+        const val DEFAULT_TIME_ATTACK_POINTS_PER_SECOND = 10
+        const val DEFAULT_POINTS_PER_CHIP = 100
+        const val DEFAULT_DAILY_CHALLENGE_CHIPS = 500
     }
 }

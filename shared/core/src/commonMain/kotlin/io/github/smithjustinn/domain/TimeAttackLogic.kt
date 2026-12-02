@@ -23,7 +23,7 @@ object TimeAttackLogic {
     ): Int {
         val baseGain = config.timeAttackBaseGain
         val comboBonus = (comboMultiplier - 1).coerceAtLeast(0) * config.timeAttackComboBonusMultiplier
-        return baseGain + comboBonus
+        return (baseGain + comboBonus).coerceAtMost(config.timeAttackMaxGain)
     }
 
     /**
