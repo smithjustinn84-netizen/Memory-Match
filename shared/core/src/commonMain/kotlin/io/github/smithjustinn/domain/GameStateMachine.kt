@@ -28,7 +28,8 @@ class GameStateMachine(
     isResumed: Boolean = false,
     private val random: Random = Random,
 ) {
-    private var snapshot = GameSnapshot(initialState, initialTimeSeconds)
+    // Written only by the action loop, but flush() reads it from other threads; a StateFlow publishes it safely.
+    private val snapshot = MutableStateFlow(GameSnapshot(initialState, initialTimeSeconds))
 
     private val _state = MutableStateFlow(initialState)
     val state: StateFlow<MemoryGameState> = _state.asStateFlow()
@@ -46,9 +47,9 @@ class GameStateMachine(
     init {
         // Resumed games are already saved; new ones are saved before anything else happens.
         if (!isResumed) syncManager.sync(initialState, initialTimeSeconds, GameStateSyncManager.Priority.HIGH)
-        apply(GameReducer.initialize(snapshot))
+        apply(GameReducer.initialize(snapshot.value))
         scope.launch {
-            for (action in actions) apply(GameReducer.reduce(snapshot, action, random))
+            for (action in actions) apply(GameReducer.reduce(snapshot.value, action, random))
         }
     }
 
@@ -64,14 +65,14 @@ class GameStateMachine(
      * Ensures all pending state changes are saved. Call this when the game session ends.
      */
     suspend fun flush() {
-        val current = snapshot
+        val current = snapshot.value
         syncManager.flush(current.game, current.timeSeconds)
     }
 
     private fun apply(transition: GameTransition) {
-        val previous = snapshot
+        val previous = snapshot.value
         val next = transition.snapshot
-        snapshot = next
+        snapshot.value = next
 
         if (next.game != previous.game) _state.value = next.game
         if (next.game != previous.game || next.timeSeconds != previous.timeSeconds) {
