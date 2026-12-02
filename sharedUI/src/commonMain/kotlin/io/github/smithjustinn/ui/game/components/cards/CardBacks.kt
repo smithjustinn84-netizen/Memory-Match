@@ -30,17 +30,23 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.dp
 import io.github.smithjustinn.domain.models.CardBackTheme
 import io.github.smithjustinn.domain.models.CardTheme
+import io.github.smithjustinn.theme.CoalBack
+import io.github.smithjustinn.theme.HeatAmber
+import io.github.smithjustinn.theme.HeatCoral
+import io.github.smithjustinn.theme.HeatGold
 import io.github.smithjustinn.theme.ModernGold
 import io.github.smithjustinn.theme.OxbloodBack
 import io.github.smithjustinn.theme.PokerTheme
 import io.github.smithjustinn.ui.assets.getPreferredColor
 import io.github.smithjustinn.ui.assets.toColor
 import kotlin.math.abs
+import kotlin.math.min
 
 // Animation durations (milliseconds)
 private const val SHIMMER_ANIMATION_DURATION_MS = 1500
@@ -63,6 +69,7 @@ private const val EMBLEM_WIDTH_FRACTION = 0.29f
 private const val EMBLEM_CORE_FRACTION = 0.25f
 private const val EMBLEM_STROKE_FRACTION = 0.085f
 private const val SQRT_2 = 1.4142135f
+private const val ART_INSET_FRACTION = 0.09f
 
 private val CardBackShape = RoundedCornerShape(CARD_CORNER_RADIUS_DP.dp)
 
@@ -89,6 +96,12 @@ object CardBacks {
     @Composable
     fun Poker(modifier: Modifier = Modifier) =
         PreviewContainer(modifier) { PokerCardBack(Color(0xFF004D40)) } // Deep Teal
+
+    @Composable
+    fun Ember(modifier: Modifier = Modifier) = PreviewContainer(modifier) { EmberCardBack(CoalBack) }
+
+    @Composable
+    fun Filigree(modifier: Modifier = Modifier) = PreviewContainer(modifier) { FiligreeCardBack(OxbloodBack) }
 
     @Composable
     fun Render(
@@ -171,6 +184,8 @@ internal fun CardBack(
             CardBackTheme.CLASSIC -> ClassicCardBack(backColor, isHeatMode)
             CardBackTheme.PATTERN -> PatternCardBack(backColor)
             CardBackTheme.POKER -> PokerCardBack(backColor)
+            CardBackTheme.EMBER -> EmberCardBack(backColor)
+            CardBackTheme.FILIGREE -> FiligreeCardBack(backColor, isHeatMode)
         }
     }
 }
@@ -310,7 +325,11 @@ private fun DrawScope.drawBackFrame(
     drawPath(emblem.outer, color = coreColor)
     drawPath(emblem.outer, color = palette.emblem, style = emblem.stroke)
     drawPath(emblem.core, color = palette.emblem)
+    drawBackBorder(palette)
+}
 
+/** The card-stock border. The clip trims its outer half. */
+private fun DrawScope.drawBackBorder(palette: CardBackPalette) {
     drawRoundRect(
         color = palette.border,
         cornerRadius = CornerRadius(CARD_CORNER_RADIUS_DP.dp.toPx()),
@@ -446,6 +465,70 @@ internal fun PokerCardBack(baseColor: Color) {
                         drawRect(baseColor)
                         drawPath(stripes, color = shade, style = stripeStroke)
                         drawBackFrame(palette, emblem, coreColor = shade)
+                    }
+                },
+    )
+}
+
+/** Filigree: brass scrollwork, mirrored top to bottom. The gold follows the theme, so heat mode re-tints it. */
+@Composable
+internal fun FiligreeCardBack(
+    baseColor: Color,
+    isHeatMode: Boolean = false,
+) {
+    val palette = rememberCardBackPalette(patternAlpha = 0f, isHeatMode)
+    ArtCardBack(FiligreeArt, baseColor, palette) { ink ->
+        if (ink == ArtInk.BASE) baseColor else palette.emblem
+    }
+}
+
+/** Ember: amber and gold flames on coal. Already the heat palette, so heat mode leaves it as it is. */
+@Composable
+internal fun EmberCardBack(baseColor: Color) {
+    val palette = rememberCardBackPalette(patternAlpha = 0f)
+    ArtCardBack(EmberArt, baseColor, palette) { ink ->
+        when (ink) {
+            ArtInk.BASE -> baseColor
+            ArtInk.GOLD -> HeatGold
+            ArtInk.AMBER -> HeatAmber
+            ArtInk.CORAL -> HeatCoral
+            ArtInk.CREAM -> palette.border
+        }
+    }
+}
+
+/**
+ * A back whose middle is vector [art], scaled to fit inside the border and centred. It takes the
+ * place of the emblem, so only the border is drawn over it.
+ */
+@Composable
+private fun ArtCardBack(
+    art: CardBackArt,
+    baseColor: Color,
+    palette: CardBackPalette,
+    inkColor: (ArtInk) -> Color,
+) {
+    Spacer(
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .clip(CardBackShape)
+                .drawWithCache {
+                    val inset = CARD_BORDER_WIDTH_DP.dp.toPx() + size.width * ART_INSET_FRACTION
+                    val scale = min((size.width - inset * 2) / art.width, (size.height - inset * 2) / art.height)
+                    val left = (size.width - art.width * scale) / 2
+                    val top = (size.height - art.height * scale) / 2
+                    val layers = art.paths.map { (ink, path) -> path to inkColor(ink) }
+
+                    onDrawBehind {
+                        drawRect(baseColor)
+                        withTransform({
+                            translate(left, top)
+                            scale(scale, scale, pivot = Offset.Zero)
+                        }) {
+                            layers.forEach { (path, color) -> drawPath(path, color) }
+                        }
+                        drawBackBorder(palette)
                     }
                 },
     )

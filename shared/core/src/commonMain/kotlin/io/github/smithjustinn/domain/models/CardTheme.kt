@@ -10,6 +10,8 @@ enum class CardBackTheme(
     CLASSIC("theme_classic"),
     PATTERN("theme_pattern"),
     POKER("theme_poker"),
+    EMBER("theme_ember"),
+    FILIGREE("theme_filigree"),
     ;
 
     companion object {

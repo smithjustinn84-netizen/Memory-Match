@@ -2,6 +2,7 @@ package io.github.smithjustinn.ui.assets
 
 import androidx.compose.ui.graphics.Color
 import io.github.smithjustinn.domain.models.CardBackTheme
+import io.github.smithjustinn.theme.CoalBack
 import io.github.smithjustinn.theme.Ink
 import io.github.smithjustinn.theme.OxbloodBack
 import io.github.smithjustinn.ui.game.components.cards.CardBacks
@@ -16,6 +17,8 @@ fun CardBackTheme.getPreferredColor(): Color =
         CardBackTheme.CLASSIC -> OxbloodBack
         CardBackTheme.PATTERN -> Ink
         CardBackTheme.POKER -> OxbloodBack
+        CardBackTheme.EMBER -> CoalBack
+        CardBackTheme.FILIGREE -> OxbloodBack
     }
 
 /**
