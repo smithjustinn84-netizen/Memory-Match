@@ -156,7 +156,9 @@ subprojects {
     configure<com.diffplug.gradle.spotless.SpotlessExtension> {
         kotlin {
             target("**/*.kt")
-            targetExclude("${layout.buildDirectory}/**/*.kt")
+            // A nested project formats its own files; two tasks on one file can delete it.
+            val nestedProjects = childProjects.values.map { "${it.projectDir.relativeTo(projectDir)}/**" }
+            targetExclude(listOf("${layout.buildDirectory}/**/*.kt") + nestedProjects)
             
             // Enable ktlint with specific version
             ktlint(libs.versions.ktlint.get())
