@@ -180,6 +180,24 @@
     "hexColor": "#FFD700"
   },
   {
+    "id": "theme_filigree",
+    "name": "Filigree",
+    "description": "Brass scrollwork on oxblood.",
+    "price": 1200,
+    "type": "THEME",
+    "isConsumable": false,
+    "hexColor": "#7A1F2B"
+  },
+  {
+    "id": "theme_ember",
+    "name": "Ember",
+    "description": "Amber flames on coal.",
+    "price": 1200,
+    "type": "THEME",
+    "isConsumable": false,
+    "hexColor": "#17161A"
+  },
+  {
     "id": "skin_classic",
     "name": "Standard Face",
     "description": "Classic card face design.",
