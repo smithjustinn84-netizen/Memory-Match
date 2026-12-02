@@ -179,7 +179,7 @@ class GameReducerTest {
     @Test
     fun `initialize clears stale match highlights`() {
         val state = game().copy(lastMatchedIds = persistentListOf(1, 2))
-        val t = GameReducer.initialize(GameSnapshot(state, 30), isResumed = true)
+        val t = GameReducer.initialize(GameSnapshot(state, 30))
         assertTrue(
             t.snapshot.game.lastMatchedIds
                 .isEmpty(),

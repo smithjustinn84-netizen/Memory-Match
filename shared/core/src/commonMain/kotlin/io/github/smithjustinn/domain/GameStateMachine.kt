@@ -46,7 +46,7 @@ class GameStateMachine(
     init {
         // Resumed games are already saved; new ones are saved before anything else happens.
         if (!isResumed) syncManager.sync(initialState, initialTimeSeconds, GameStateSyncManager.Priority.HIGH)
-        apply(GameReducer.initialize(snapshot, isResumed))
+        apply(GameReducer.initialize(snapshot))
         scope.launch {
             for (action in actions) apply(GameReducer.reduce(snapshot, action, random))
         }

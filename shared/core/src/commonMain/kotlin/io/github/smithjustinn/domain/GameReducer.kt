@@ -68,18 +68,21 @@ object GameReducer {
     private const val PAIR_SIZE = 2
 
     /**
-     * Brings a freshly loaded game in line: stale match highlights are cleared and,
-     * for a new game holding a pending mismatch, the reset is scheduled.
+     * Brings a freshly loaded game in line. A game saved mid-turn can hold cards that would otherwise
+     * stay face up for good, since no card can be flipped while two are showing:
+     * - cards marked as a mismatch get their reset (and any Time Attack penalty) scheduled as usual;
+     * - other face-up pairs were left by an interrupted scan, so they turn back over at once, free.
+     * Stale match highlights are cleared too.
      */
-    fun initialize(
-        snapshot: GameSnapshot,
-        isResumed: Boolean,
-    ): GameTransition =
+    fun initialize(snapshot: GameSnapshot): GameTransition =
         step(snapshot, Random) {
             if (game.lastMatchedIds.isNotEmpty()) game = game.copy(lastMatchedIds = persistentListOf())
             val cards = game.cards
-            val pendingMismatch = cards.any { it.isError } || cards.count { it.isFaceUp && !it.isMatched } >= PAIR_SIZE
-            if (!isResumed && pendingMismatch) command(GameCommand.ScheduleMismatchReset(mismatchDelay(game)))
+            val faceUp = cards.count { it.isFaceUp && !it.isMatched }
+            when {
+                cards.any { it.isError } -> command(GameCommand.ScheduleMismatchReset(mismatchDelay(game)))
+                faceUp >= PAIR_SIZE -> game = MatchEvaluator.resetUnmatchedCards(game)
+            }
         }
 
     fun reduce(

@@ -146,6 +146,7 @@ graph TD
 *   Randomness (Mirage swaps, dealer comments) comes in through a `Random` parameter, so a seeded game replays exactly.
 *   Anything that has to happen later is returned as a `GameCommand`: `StartTimer`, `StopTimer`, `ScheduleMismatchReset` and `ScheduleScanEnd`.
 *   Once the game is over every action is ignored except `EndScan`, so revealed cards still turn back over.
+*   On load, `GameReducer.initialize` repairs a game saved mid-turn: a pending mismatch gets its reset (and Time Attack penalty) scheduled, and cards left up by an interrupted scan turn back over at once.
 
 ### Host
 *   **Ordering**: actions go through one channel and are reduced one at a time, in the order they were dispatched.

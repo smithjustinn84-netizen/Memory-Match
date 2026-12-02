@@ -4,10 +4,14 @@ import io.github.smithjustinn.domain.models.CardState
 import io.github.smithjustinn.domain.models.DailyChallengeMutator
 import io.github.smithjustinn.domain.models.MemoryGameState
 import io.github.smithjustinn.domain.models.Rank
+import io.github.smithjustinn.domain.models.ScoringConfig
 import io.github.smithjustinn.domain.models.Suit
 import io.github.smithjustinn.test.BaseLogicTest
+import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlin.test.Test
@@ -111,80 +115,81 @@ class GameStateMachineTest : BaseLogicTest() {
         }
 
     @Test
-    fun `new game with mismatches schedules reset`() =
+    fun `new game with a pending mismatch schedules its reset`() =
         runTest {
-            val cards =
-                persistentListOf(
-                    CardState(id = 1, suit = Suit.Hearts, rank = Rank.Ace, isFaceUp = true, isMatched = false),
-                    CardState(id = 2, suit = Suit.Spades, rank = Rank.King, isFaceUp = true, isMatched = false),
-                )
-            val initialState = MemoryGameState(cards = cards)
-
-            val stateMachine =
-                GameStateMachine(
-                    scope = backgroundScope,
-                    dispatchers = testDispatchers,
-                    initialState = initialState,
-                    initialTimeSeconds = 100L,
-                    onSaveState = { _, _ -> },
-                    isResumed = false,
-                )
+            val stateMachine = machine(pendingMismatchCards(), isResumed = false)
 
             runCurrent()
+            assertEquals(2, stateMachine.faceUp(), "The mismatch should stay visible until its delay")
 
             advanceTimeBy(GameStateMachine.MISMATCH_DELAY_MS + 10)
             runCurrent()
-
-            val countAfterReset =
-                stateMachine.state.value.cards
-                    .count { it.isFaceUp }
-
             stateMachine.stopTimer()
 
-            assertEquals(0, countAfterReset)
+            assertEquals(0, stateMachine.faceUp())
         }
 
     @Test
-    fun `resumed game with mismatches does NOT schedule reset`() =
+    fun `resumed game with a pending mismatch resets it and charges the penalty`() =
         runTest {
-            val cards =
-                persistentListOf(
-                    CardState(id = 1, suit = Suit.Hearts, rank = Rank.Ace, isFaceUp = true, isMatched = false),
-                    CardState(id = 2, suit = Suit.Spades, rank = Rank.King, isFaceUp = true, isMatched = false),
-                )
-            val initialState = MemoryGameState(cards = cards)
-
-            val stateMachine =
-                GameStateMachine(
-                    scope = backgroundScope,
-                    dispatchers = testDispatchers,
-                    initialState = initialState,
-                    initialTimeSeconds = 100L,
-                    onSaveState = { _, _ -> },
-                    isResumed = true,
-                )
-
-            runCurrent()
+            var savedTime: Long? = null
+            val stateMachine = machine(pendingMismatchCards(), isResumed = true) { savedTime = it }
 
             advanceTimeBy(GameStateMachine.MISMATCH_DELAY_MS + 10)
             runCurrent()
-
-            val countAfterNoReset =
-                stateMachine.state.value.cards
-                    .count { it.isFaceUp }
-
+            stateMachine.flush()
             stateMachine.stopTimer()
 
-            assertEquals(2, countAfterNoReset)
+            assertEquals(0, stateMachine.faceUp())
+            assertEquals(100L - ScoringConfig().timeAttackMismatchPenalty, savedTime)
         }
+
+    @Test
+    fun `resumed game with an interrupted scan turns the cards over at once without a penalty`() =
+        runTest {
+            var savedTime: Long? = null
+            val cards = pendingMismatchCards().map { it.copy(isError = false) }.toPersistentList()
+            val stateMachine = machine(cards, isResumed = true) { savedTime = it }
+
+            assertEquals(0, stateMachine.faceUp(), "Cards should be hidden as soon as the game loads")
+
+            advanceTimeBy(GameStateMachine.MISMATCH_DELAY_MS + 10)
+            runCurrent()
+            stateMachine.flush()
+            stateMachine.stopTimer()
+
+            assertEquals(100L, savedTime)
+        }
+
+    private fun TestScope.machine(
+        cards: PersistentList<CardState>,
+        isResumed: Boolean,
+        onSaveTime: (Long) -> Unit = {},
+    ) = GameStateMachine(
+        scope = backgroundScope,
+        dispatchers = testDispatchers,
+        initialState = MemoryGameState(cards = cards),
+        initialTimeSeconds = 100L,
+        onSaveState = { _, time -> onSaveTime(time) },
+        isResumed = isResumed,
+    )
+
+    private fun GameStateMachine.faceUp() = state.value.cards.count { it.isFaceUp }
+
+    /** Two different cards face up and marked as a mismatch, as a game saved mid-turn holds them. */
+    private fun pendingMismatchCards() =
+        persistentListOf(
+            CardState(id = 1, suit = Suit.Hearts, rank = Rank.Ace, isFaceUp = true, isError = true),
+            CardState(id = 2, suit = Suit.Spades, rank = Rank.King, isFaceUp = true, isError = true),
+        )
 
     @Test
     fun `new game with blackout mutator uses half mismatch delay`() =
         runTest {
             val cards =
                 persistentListOf(
-                    CardState(id = 1, suit = Suit.Hearts, rank = Rank.Ace, isFaceUp = true, isMatched = false),
-                    CardState(id = 2, suit = Suit.Spades, rank = Rank.King, isFaceUp = true, isMatched = false),
+                    CardState(id = 1, suit = Suit.Hearts, rank = Rank.Ace, isFaceUp = true, isError = true),
+                    CardState(id = 2, suit = Suit.Spades, rank = Rank.King, isFaceUp = true, isError = true),
                 )
             val initialState =
                 MemoryGameState(
