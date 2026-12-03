@@ -4,8 +4,8 @@
 
 # 🧩 Memory-Match: Blackjack Edition
 
-[![Kotlin 2.4.21](https://img.shields.io/badge/Kotlin-2.4.21-purple?logo=kotlin)](https://kotlinlang.org/)
-[![Compose Multiplatform 1.12.2](https://img.shields.io/badge/Compose_Multiplatform-1.12.2-blue?logo=jetpackcompose)](https://www.jetbrains.com/lp/compose-multiplatform/)
+[![Kotlin 2.5.0](https://img.shields.io/badge/Kotlin-2.5.0-purple?logo=kotlin)](https://kotlinlang.org/)
+[![Compose Multiplatform 1.13.0](https://img.shields.io/badge/Compose_Multiplatform-1.13.0-blue?logo=jetpackcompose)](https://www.jetbrains.com/lp/compose-multiplatform/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://opensource.org/licenses/MIT)
 
 **A high-performance, cross-platform memory game built with Kotlin Multiplatform, showcasing modern 2026 development standards.**
@@ -16,12 +16,11 @@ Memory-Match is not just a game; it's a reference implementation for **Clean Arc
 
 ## 🚀 Platform Matrix
 
-| Platform       | Tier   | Implementation                          | Stability |
-| :------------- | :----- | :-------------------------------------- | :-------- |
-| **Android**    | Tier 1 | Native via Jetpack Compose & Material 3 | Stable    |
-| **iOS**        | Tier 1 | Compose Multiplatform (UIKit Interop)   | Beta      |
-| **Desktop**    | Dev Only | Compose for Desktop (JVM)               | Internal (Dev Harness) |
-| **Web (Wasm)** | Tier 3 | Compose for Web (Experimental)          | Planned   |
+| Platform    | Tier     | Implementation                          | Stability              |
+| :---------- | :------- | :-------------------------------------- | :--------------------- |
+| **Android** | Tier 1   | Native via Jetpack Compose & Material 3 | Stable                 |
+| **iOS**     | Tier 1   | Compose Multiplatform (UIKit Interop)   | Beta                   |
+| **Desktop** | Dev Only | Compose for Desktop (JVM)               | Internal (Dev Harness) |
 
 ---
 
@@ -30,15 +29,15 @@ Memory-Match is not just a game; it's a reference implementation for **Clean Arc
 The "Card Room" look: deep felt, brass gold and ivory card stock, set in Fraunces, Inter and JetBrains Mono.
 
 <p align="center">
-  <img src="screenshots/start.png" width="180" alt="Start screen with difficulty chips and game mode selector">
-  <img src="screenshots/game.png" width="180" alt="Game table with face-down cards and the time, pot and score bar">
-  <img src="screenshots/match.png" width="180" alt="Game table mid-round with a card face up and matched pairs cleared">
-  <img src="screenshots/results.png" width="180" alt="Results shown as a paper receipt with the total payout">
+  <img src="screenshots/start.png" width="180" alt="Start lobby screen with textured green felt, difficulty poker chips, Time Attack and Daily Challenge selector, and Start new game button">
+  <img src="screenshots/game.png" width="180" alt="4x4 game board with Filigree card backs, top HUD showing time, pot, and score, and bottom pairs progress bar">
+  <img src="screenshots/match.png" width="180" alt="Active gameplay showing matched pairs with gold shimmer, flipped Jack of Diamonds, dealer commentary bubble, and 2x combo pill">
+  <img src="screenshots/results.png" width="180" alt="Game Complete casino receipt overlay in Heat mode showing score breakdown, chip payout, and new high score stamp">
 </p>
 <p align="center">
-  <img src="screenshots/settings.png" width="180" alt="Settings with card back and symbol style pickers">
-  <img src="screenshots/high-scores.png" width="180" alt="High scores with difficulty tabs">
-  <img src="screenshots/shop.png" width="180" alt="The Shop with card backs and skins">
+  <img src="screenshots/settings.png" width="180" alt="Settings screen with card back style and symbol style pickers, audio sliders, and memory peek toggle">
+  <img src="screenshots/high-scores.png" width="180" alt="High Scores screen filtered by Time Attack and difficulty showing top score, time, and moves">
+  <img src="screenshots/shop.png" width="180" alt="The Shop screen showing chip balance, rewarded ad card, and unlockable card faces">
 </p>
 
 ---
@@ -49,7 +48,7 @@ Memory-Match goes beyond a simple card game by introducing high-stakes mechanics
 
 ### 🕹️ Game Modes
 *   **Time Attack**: Race against the clock! Every match rewards you with extra seconds, while mismatches penalize your remaining time. How long can you survive?
-*   **Daily Challenge**: A unique, fixed puzzle generated every 24 hours. Everyone gets the same board each day; your best scores are kept on the device.
+*   **Daily Challenge**: A unique, fixed puzzle generated every 24 hours. Everyone gets the same board each day; your best scores are kept on the device. Includes **Daily Mutators** such as **Blackout** (halves mismatch face-up time) and **Mirage** (swaps 2 unmatched cards every 5 moves).
 
 ### 🔥 Combo-Driven "Heat" System
 Success breeds intensity. By matching multiple pairs in quick succession, you build a **Combo Multiplier**.
@@ -59,17 +58,17 @@ Success breeds intensity. By matching multiple pairs in quick succession, you bu
 *   **Rewards**: High combos in Time Attack grant massive "Mega Bonus" time gains, essential for high-score runs.
 
 ### ✨ Key Features
-*   **The Shop**: Spend your hard-earned chips on exclusive Card Backs and Skins to customize your deck, then switch between the ones you own in Settings.
-*   **Onboarding**: Interactive walkthrough to guide new players through the mechanics.
+*   **The Shop**: Spend your hard-earned chips on exclusive **Card Backs** (11 themes), **Card Faces** (6 skins), and **Power-up Features** (**Four Color Deck**, **Heat Shield**, **Third Eye**) to customize your deck and gameplay, then switch between unlocked cosmetics in Settings.
 *   **Peek Mode**: Get a quick glimpse of the cards before the game starts (if enabled).
 *   **Poker-Style Commentary**: A dynamic Dealer personality providing context-aware commentary ("River Magic!", "Pot Odds!", "All In!") based on your gameplay.
-*   **High-Fidelity Audio**: Custom **Polyphonic Sound Engine** supporting simultaneous SFX traversal (iOS/Android) and rich environmental audio.
+*   **High-Fidelity Audio**: Custom **Polyphonic Sound Engine** supporting simultaneous SFX playback (iOS/Android) and rich environmental audio.
 *   **Aurora Ambient Effects**: Beautiful, procedural "Northern Lights" background effects that react to game state and "Heat" levels.
 *   **Tactile Haptics**: Professional grade, platform-optimized haptic feedback (CoreHaptics on iOS, VibratorManager on Android) for every interaction.
 *   **State Persistence**: Your progress is automatically saved locally using **Room KMP**, allowing you to resume any game exactly where you left off.
 *   **Deep-Linked Replays**: Share specific game configurations via deep links (`memorymatch://game?seed=...`). Every game generates a unique seed for sharing exact card layouts.
 *   **Rewarded Ads**: Integrated "Panic Button" in Time Attack mode to gain bonus time by watching a rewarded ad (Android/iOS). See **[REWARDED_ADS_GUIDE.md](docs/REWARDED_ADS_GUIDE.md)**.
 *   **Comprehensive Stats**: Track your best scores, fastest times, and total moves across all difficulty levels and game modes.
+*   **Debug Menu**: Built-in debug screen (`DebugContent`) available in debug builds (`desktopApp` / Android debug) for testing rewarded ads and player economy.
 
 ---
 
@@ -87,7 +86,8 @@ graph TD
 
     subgraph Core_Layer [shared:core]
         GSM[GameStateMachine]
-        Domain[Domain Models & Logic]
+        GR[GameReducer]
+        Domain[Domain Models & UseCases]
     end
 
     subgraph Data_Layer [shared:data]
@@ -103,10 +103,10 @@ graph TD
 
     UI --> C
     C --> GSM
-    GSM --> Domain
+    GSM --> GR
+    GR --> Domain
     C --> Repo
     Repo --> DB
-    Repo --> API
 
     Android --> UI_Layer
     iOS --> UI_Layer
@@ -114,7 +114,7 @@ graph TD
 ```
 
 ### 🧠 Modern 2026 Idioms
-- **Context Parameters**: Leveraging `-Xcontext-parameters` for clean, boilerplate-free dependency injection.
+- **Metro DI**: Compile-time dependency injection (`@Inject`, `@Provides`, `@SingleIn(AppScope::class)`, `AppGraph`) with zero runtime reflection.
 - **Strong Skipping**: Optimized for Compose Multiplatform performance using `kotlinx.collections.immutable`.
 - **K2 Compiler Flow**: Fully optimized for the K2 compiler, ensuring sub-second incremental build times.
 - **Local-First Data**: Powered by **Room KMP**, providing a seamless offline-first experience.
@@ -126,32 +126,33 @@ graph TD
 
 We use a **Component-Based MVI** pattern powered by **Decompose**, ensuring strict state management and lifecycle awareness.
 
-| Layer          | Responsibility             | Implementation                               |
-| :------------- | :------------------------- | :------------------------------------------- |
-| **Presentation**| UI & Platform Interop      | Compose Multiplatform (`@Composable`)        |
-| **Navigation**  | Lifecycle & Backstack      | Decompose Components (e.g., `GameComponent`) |
-| **Logic**       | State Machine & Rules      | `GameStateMachine` + Domain Services (`MatchEvaluator`, etc.) |
-| **Data**        | Persistence                | Room KMP, Repositories                       |
+| Layer          | Responsibility             | Implementation                                               |
+| :------------- | :------------------------- | :----------------------------------------------------------- |
+| **Presentation**| UI & Platform Interop      | Compose Multiplatform (`@Composable`)                        |
+| **Navigation**  | Lifecycle & Backstack      | Decompose Components (e.g., `GameComponent`)                 |
+| **Logic**       | State Machine & Pure Rules | `GameStateMachine`, pure `GameReducer`, Domain Services (`MutatorEngine`, etc.) |
+| **Data**        | Persistence                | Room KMP, Repositories                                       |
 
 ### 🔄 Unidirectional Data Flow (UDF)
 
 1.  **State Exposure**: Components expose a single, immutable `StateFlow<UIState>` that the UI observes.
 2.  **User Intent**: The UI communicates user actions (e.g., `onFlipCard`) by calling methods on the Component, which are dispatched to the `GameStateMachine`.
-3.  **Side Effects**: One-time ephemeral events (sounds, haptics) are broadcast via a `SharedFlow` to be collected by the UI.
-4.  **Game Engine**: Deep dive into the mechanics in **[GAME_ENGINE.md](docs/GAME_ENGINE.md)**.
+3.  **Pure Reduction**: `GameStateMachine` delegates state transitions to `GameReducer.reduce(snapshot, action, random)`, producing the next `GameSnapshot`, `GameEffect`s, and `GameCommand`s.
+4.  **Side Effects**: One-time ephemeral events (sounds, haptics) are broadcast via a `SharedFlow` to be collected by the UI.
+5.  **Game Engine**: Deep dive into the mechanics in **[GAME_ENGINE.md](docs/GAME_ENGINE.md)**.
 
 ---
 
 ## 📦 Module Responsibilities
 
-| Module           | Responsibility                                                                 |
-| :--------------- | :----------------------------------------------------------------------------- |
-| `:shared:core`   | The "Brain". Contains domain models, `GameStateMachine`, and common utilities. |
-| `:shared:data`   | The "Memory". Manages the `Room` database and repositories.|
-| `:sharedUI`      | The "Body". All `Compose` UI, `Decompose` components, and platform abstractions.|
-| `:androidApp`    | Android entry point, `AndroidManifest`, and specific platform initialization. |
-| `:iosApp`        | iOS Swift entry point (UIKit wrapper) and Xcode project configuration.         |
-| `:desktopApp`    | Development-only JVM harness (Compose Hot Reload & UI inspection; no-op audio/haptics/ads). |
+| Module           | Responsibility                                                                             |
+| :--------------- | :----------------------------------------------------------------------------------------- |
+| `:shared:core`   | The "Brain". Contains domain models, pure `GameReducer`, `GameStateMachine`, and use cases.|
+| `:shared:data`   | The "Memory". Manages the `Room` database and repositories.                                |
+| `:sharedUI`      | The "Body". All `Compose` UI, `Decompose` components, and platform abstractions.           |
+| `:androidApp`    | Android entry point, `AndroidManifest`, and specific platform initialization.              |
+| `:iosApp`        | iOS Swift entry point (UIKit wrapper) and Xcode project configuration.                     |
+| `:desktopApp`    | Development-only JVM harness (UI inspection & JVM testing; no-op audio/haptics/ads).       |
 
 ---
 
@@ -159,13 +160,13 @@ We use a **Component-Based MVI** pattern powered by **Decompose**, ensuring stri
 
 | Layer           | Technology                | Version     | Key Benefit                                         |
 | :-------------- | :------------------------ | :---------- | :-------------------------------------------------- |
-| **Language**    | **Kotlin**                | 2.4.21      | K2 Mode, Context Parameters, Multi-dollar strings   |
-| **UI**          | **Compose Multiplatform** | 1.12.2      | Adaptive layouts, Shared Resources, Skiko Rendering |
+| **Language**    | **Kotlin**                | 2.5.0       | K2 Mode, Multi-dollar strings, KMP-first            |
+| **UI**          | **Compose Multiplatform** | 1.13.0      | Adaptive layouts, Shared Resources, Skiko Rendering |
 | **Collections** | **Immutable Collections** | 0.5.2       | Optimized Strong Skipping support for Compose       |
-| **DI**          | **Metro**                 | 1.5.2       | Compile-time dependency graph, KMP-native           |
+| **DI**          | **Metro**                 | 1.6.1       | Compile-time dependency graph, KMP-native           |
 | **Navigation**  | **Decompose**             | 3.6.2       | Lifecycle-aware, platform-agnostic navigation       |
 | **Persistence** | **Room (KMP)**            | 2.8.5       | Type-safe SQLite, Bundled Drivers                   |
-| **Testing**     | **Turbine + Mokkery**     | 1.2.1 / 3.x | Flow-first testing, KSP-based mocking               |
+| **Testing**     | **Turbine + Mokkery**     | 1.2.1 / 3.7.0 | Flow-first testing, KSP-based mocking             |
 
 ---
 
@@ -203,18 +204,19 @@ Alternatively, run specific module tests:
 
 ---
 
-## 🔍 Static Analysis (Detekt)
+## 🔍 Static Analysis & Formatting (Spotless + Detekt)
 
-We use **Detekt** to maintain high code quality and enforce Kotlin-specific best practices across all KMP modules. Detekt helps identify code smells, potential bugs, and complexity issues early in the development cycle.
+We use **Spotless** (with `ktlint` and Compose rules) for consistent formatting and **Detekt** for static analysis across all KMP modules.
 
 ### 🚀 Usage Commands
 
 | Command                           | Description                                                       |
 | :-------------------------------- | :---------------------------------------------------------------- |
-| `./gradlew detekt`                | Runs analysis on all source sets and generates reports.           |
-| `./gradlew detekt --auto-correct` | Automatically fixes minor linting and formatting issues.          |
+| `./mm.py lint`                    | Runs Spotless check and Detekt analysis across the codebase.      |
+| `./mm.py lint --fix`              | Auto-formats with Spotless and runs Detekt.                       |
+| `./gradlew spotlessApply`         | Automatically formats Kotlin and Gradle files via ktlint.         |
+| `./gradlew detekt`                | Runs Detekt analysis on all source sets and generates reports.    |
 | `./gradlew detektBaseline`        | Generates or updates the baseline file to ignore existing issues. |
-| `./gradlew detektMain`            | Runs analysis specifically on the main source sets.               |
 
 ### 📊 Configuration & Reports
 - **Config File**: Located at `config/detekt/detekt.yml`. This file defines the rules and severity levels.
@@ -225,24 +227,21 @@ We use **Detekt** to maintain high code quality and enforce Kotlin-specific best
 
 ## 📊 Code Coverage (Kover)
 
-We use **Kotlinx Kover** to measure and enforce test coverage across our KMP modules. Our current goal is to maintain a minimum of **80% line coverage** for all business logic in the domain and data layers.
-
-### 📈 Current Status
-- **Overall Line Coverage**: **90.9%** (Exceeding the 80% target) ✅
-- **Domain Layer Coverage**: **100%** 🎯
+We use **Kotlinx Kover** to measure and enforce test coverage across our KMP modules (`minBound(60)` currently configured in `build.gradle.kts`, with a long-term goal of 80%+ for business logic).
 
 ### 🚀 Usage Commands
 
 | Command                     | Description                                                  |
 | :-------------------------- | :----------------------------------------------------------- |
+| `./mm.py coverage`          | Generates and opens the Kover coverage report.               |
 | `./gradlew koverHtmlReport` | Generates a comprehensive HTML coverage report.              |
 | `./gradlew koverVerify`     | Verifies that the code coverage meets the defined threshold. |
 | `./gradlew koverXmlReport`  | Generates an XML report (useful for CI/CD integration).      |
 
 ### 📚 Detailed Documentation
 For more information on our coverage strategy, metrics, and best practices, please refer to:
-- **[KOVER_COVERAGE_SUMMARY.md](docs/KOVER_COVERAGE_SUMMARY.md)**: A high-level overview of our recent coverage improvements.
-- **[KOVER_COVERAGE_RESEARCH.md](docs/KOVER_COVERAGE_RESEARCH.md)**: In-depth research on KMP coverage, Kover limitations, and our 80%+ strategy.
+- **[KOVER_COVERAGE_SUMMARY.md](docs/KOVER_COVERAGE_SUMMARY.md)**: A high-level overview of our coverage improvements.
+- **[KOVER_COVERAGE_RESEARCH.md](docs/KOVER_COVERAGE_RESEARCH.md)**: In-depth research on KMP coverage, Kover limitations, and our coverage strategy.
 
 ---
 
@@ -250,8 +249,8 @@ For more information on our coverage strategy, metrics, and best practices, plea
 
 This repository is **Agent-Ready**, designed to be seamlessly navigated and extended by AI coding assistants.
 
-- **[AGENTS.md](AGENTS.md)**: Serves as the **Immutable Source of Truth** for the project. It outlines the architectural foundation, 2026 coding idioms (like Context Parameters), and platform-specific constraints that agents must follow.
-- **[.Agent/rules](.Agent/rules)**: Contains granular, context-specific instructions and linting rules. These rules ensure that AI-generated code adheres to the project's strict standards for Compose Multiplatform, Decompose, and Clean Architecture.
+- **[AGENTS.md](AGENTS.md)**: Serves as the **Immutable Source of Truth** for the project. It outlines the architectural foundation, Metro DI & GameReducer patterns, and platform-specific constraints that agents must follow.
+- **[.agent/rules](.agent/rules)**: Contains granular, context-specific instructions and linting rules (see **[INDEX.md](.agent/rules/INDEX.md)**). These rules ensure that AI-generated code adheres to the project's strict standards for Compose Multiplatform, Decompose, and Clean Architecture.
 
 If you are using an AI coding assistant (like Cursor, Windsurf, or Antigravity), ensure it indexes these files to maintain high-quality, idiomatic contributions.
 
@@ -260,17 +259,21 @@ If you are using an AI coding assistant (like Cursor, Windsurf, or Antigravity),
 ## ⚙️ Setup & Developer Experience (DX)
 
 ### Prerequisites
-- **Android Studio Ladybug** or **IntelliJ IDEA 2024.3+**
+- **Android Studio** or **IntelliJ IDEA** (with AGP 9.5+ and KMP support)
 - **JDK 21** (Azul Zulu recommended)
-- **Xcode 15.0+** (for iOS builds)
+- **Xcode** (latest stable, for iOS builds)
 
-### Quick Start
+### Quick Start & `mm.py` CLI
 ```bash
 # Clone the repository
 git clone https://github.com/smithjustinn/Memory-Match.git
 
-# Validate environment
+# Check development environment health
+./mm.py doctor
+
+# Validate environment & run tests
 ./gradlew check
+./mm.py test
 
 # Run the Android app
 ./gradlew :androidApp:installDebug
@@ -278,12 +281,13 @@ git clone https://github.com/smithjustinn/Memory-Match.git
 # Run the Desktop dev harness (no-op sound/haptics/ads)
 ./gradlew :desktopApp:run
 
-# Run the Desktop dev harness with Compose Hot Reload (UI edits apply live)
-./mm.py build desktop --hot
-
-# Build for Android or the iOS simulator
+# Build for Android, iOS simulator, or Desktop
 ./mm.py build android
 ./mm.py build ios
+./mm.py build desktop
+
+# Format, lint, and prepare commit
+./mm.py done
 ```
 
 ### Fonts
@@ -293,7 +297,7 @@ The app bundles [Fraunces](https://fonts.google.com/specimen/Fraunces), [Inter](
 
 ## 🤝 Contribution Guidelines
 
-We adhere to the **Kotlin 2.4+ Clean Architecture** guidelines.
+We adhere to the **Kotlin 2.5+ Clean Architecture** guidelines.
 1. **Consistency**: Check `AGENTS.md` for the latest coding standards.
 2. **UI First**: All UI components must reside in `sharedUI/commonMain` unless platform-specific interop (e.g., Apple HealthKit) is required.
 3. **State Management**: Maintain Unidirectional Data Flow using Decompose Components.
