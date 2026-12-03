@@ -19,7 +19,6 @@ class AppIconsTest {
                 "VolumeUp" to AppIcons.VolumeUp,
                 "VolumeDown" to AppIcons.VolumeDown,
                 "VolumeOff" to AppIcons.VolumeOff,
-                "DateRange" to AppIcons.DateRange,
                 "Share" to AppIcons.Share,
                 "VisibilityOff" to AppIcons.VisibilityOff,
                 "Visibility" to AppIcons.Visibility,

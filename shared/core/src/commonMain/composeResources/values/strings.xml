@@ -1,30 +1,15 @@
 <resources>
     <string name="app_name">Memory Match</string>
     <string name="select_difficulty">Select Difficulty</string>
-    <string name="how_many_pairs">How many pairs?</string>
     <string name="pairs_format">%1$d pairs</string>
     <string name="game_complete">Game Complete!</string>
-    <string name="quit_game_title">Quit Game?</string>
-    <string name="quit_game_message">Are you sure you want to quit the current game? Your progress will be lost.</string>
-    <string name="quit_confirm">Quit</string>
-    <string name="cancel">Cancel</string>
     <string name="score_label">Score: %1$d</string>
-    <string name="combo_format">Combo x%1$d</string>
     <string name="back_content_description">Back</string>
     <string name="restart_content_description">Restart game</string>
     <string name="mute_content_description">Mute music</string>
     <string name="unmute_content_description">Unmute music</string>
-    <string name="cyclone">Cyclone</string>
-    <string name="open_github">Open github</string>
     <string name="start">Start new game</string>
-    <string name="stop">Stop</string>
-    <string name="theme">Theme</string>
-    <string name="success_emoji">🎉</string>
-    <string name="success_title">Congratulations!</string>
-    <string name="success_message">You've matched all the cards!</string>
     <string name="play_again">Play again</string>
-    <string name="final_score">Final Score: %1$d</string>
-    <string name="final_score_label">Final Score</string>
     <string name="time_label">Time: %1$s</string>
     <string name="moves_label">Moves: %1$d</string>
     <string name="game_over">Game Over</string>
@@ -36,14 +21,7 @@
     <string name="difficulty_shark">Card Shark</string>
 
     <string name="best_score_label">Best: %1$s</string>
-    <string name="best_time_label">Best: %1$s</string>
-    <string name="match_comment_prefix"> • %1$s</string>
 
-    <string name="comment_perfect">Perfect Finish! 🎉</string>
-    <string name="comment_incredible">Incredible! x%1$d Combo! 🔥</string>
-    <string name="comment_nice">Nice! x%1$d Combo! ✨</string>
-    <string name="comment_first_match">First match! Off to a great start! 🚀</string>
-    <string name="comment_halfway">Halfway there! You're doing great! 💪</string>
     <string name="comment_photographic">Photographic memory? Amazing! 🧠</string>
     <string name="comment_one_more">Just one more! You got this! 🎯</string>
     <string name="comment_great_find">Great find! 🌟</string>
@@ -52,9 +30,7 @@
     <string name="comment_eagle_eyes">Eagle eyes! 🦅</string>
     <string name="comment_sharp">Sharp as a tack! 📍</string>
     <string name="comment_on_a_roll">On a roll! 🌊</string>
-    <string name="comment_keep_it_up">Keep it up! ✨</string>
     <string name="comment_full_house">Full House! 🏠</string>
-    <string name="comment_the_nuts">The Nuts! 🥜</string>
     <string name="comment_bad_beat">Bad Beat? No way! 🚀</string>
     <string name="comment_pot_odds">Good Pot Odds! 📈</string>
     <string name="comment_heater_active">Heater active! 🔥</string>
@@ -67,33 +43,18 @@
     <string name="comment_check_mate">Check-mate? No, Check-raise! ♟️</string>
     <string name="comment_no_bluff">No bluffing here! 🃏</string>
 
-    <string name="score_breakdown_title">Score Breakdown</string>
-    <string name="score_match_points">Match Points</string>
     <string name="score_time_bonus">Time bonus</string>
-    <string name="score_move_bonus">Efficiency Bonus</string>
 
     <string name="high_scores">High Scores</string>
-    <string name="best_score">Best Score</string>
-    <string name="best_time">Best Time</string>
     <string name="no_stats_yet">No games played yet</string>
     <string name="receipt_new_high_score">New high score</string>
-    <string name="new_high_score">New High Score! 🎉</string>
     <string name="resume_game">Resume saved game</string>
-    <string name="peek_cards">Peek Cards</string>
     <string name="settings">Settings</string>
     <string name="stats">Stats</string>
-    <string name="leaderboard">Leaderboard</string>
     <string name="stats_time_header">TIME</string>
     <string name="stats_moves_header">MOVES</string>
 
-
-    <string name="mode_time_attack">Time Attack</string>
     <string name="game_mode">Game Mode</string>
-    <string name="pairs_label">Pairs</string>
-
-    <string name="daily_challenge">Daily Challenge</string>
-    <string name="daily_challenge_completed">Daily Challenge (Completed)</string>
-    <string name="daily_challenge_won">You beat the Daily Challenge! See you tomorrow! 🎉</string>
 
     <!-- Walkthrough -->
     <string name="walkthrough_skip">Skip</string>
@@ -139,11 +100,9 @@
     <string name="audio_plink">plink</string>
     <string name="audio_music">music</string>
     <string name="audio_nuts">nuts</string>
-    <string name="splash_title">MEMORY MATCH</string>
     <string name="splash_dealing_cards">Dealing Cards...</string>
     <string name="splash_skip">Skip intro</string>
     <string name="casino_header_title">MEMORY MATCH CASINO</string>
-    <string name="circuit_completed">CIRCUIT COMPLETED</string>
     <string name="high_roller_suite">HIGH ROLLER SUITE</string>
     <string name="score_move_efficiency">Move efficiency</string>
     <string name="share_receipt">Share receipt</string>
@@ -152,22 +111,11 @@
     <string name="hud_heat_label">HEAT</string>
     <string name="hud_combo_label">COMBO</string>
     <string name="hud_pairs_found_format">%1$d of %2$d pairs found</string>
-    <string name="score_caps">SCORE</string>
-    <string name="high_roller_circuit">HIGH ROLLER CIRCUIT</string>
-    <string name="mode_high_roller">High Roller</string>
     <string name="total_payout_chips">Payout in chips</string>
     <string name="score_match_points_label">Match points</string>
     <string name="score_combo_bonus_label">Combo bonus</string>
     <string name="mode_time_attack_caps">Time Attack</string>
     <string name="mode_daily_challenge_caps">Daily Challenge</string>
-    <string name="mode_high_roller_caps">HIGH ROLLER</string>
-    <string name="buy_in_banked_label">BANKED</string>
-    <string name="buy_in_circuit_title">THE HIGH ROLLER CIRCUIT</string>
-    <string name="buy_in_stage_label">STAGE %1$d: %2$s</string>
-    <string name="buy_in_selection_title">SELECT YOUR BUY-IN</string>
-    <string name="buy_in_payout_label">PAYOUT</string>
-    <string name="buy_in_bust_penalty_label">BUST PENALTY</string>
-    <string name="buy_in_start_round">START ROUND</string>
     <string name="buy_in_back_to_lobby">Back to lobby</string>
     <string name="mutator_blackout">BLACKOUT</string>
     <string name="mutator_mirage">MIRAGE</string>
@@ -184,9 +132,6 @@
     <string name="shop_section_card_faces">Card Faces</string>
     <string name="shop_section_card_backs">Card Backs</string>
     <string name="shop_section_upgrades">Upgrades</string>
-
-    <!-- Score Breakdown -->
-    <string name="score_combo_bonus_label_caps">COMBO BONUS</string>
 
     <!-- Settings -->
     <string name="settings_percentage_format">%1$d%</string>

@@ -225,8 +225,6 @@ private class FakeStartComponent(
 
     override fun onResumeGame() = Unit
 
-    override fun onDailyChallengeClick() = Unit
-
     override fun onSettingsClick() = Unit
 
     override fun onStatsClick() = Unit

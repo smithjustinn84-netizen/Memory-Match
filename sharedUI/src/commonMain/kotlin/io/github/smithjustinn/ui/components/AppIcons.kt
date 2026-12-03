@@ -262,37 +262,6 @@ object AppIcons {
                 }
             }.also { _volumeOff = it }
 
-    private var _dateRange: ImageVector? = null
-    val DateRange: ImageVector
-        get() =
-            _dateRange ?: buildIcon("DateRange") {
-                strokePath {
-                    // Rounded calendar frame
-                    moveTo(5.8f, 4.5f)
-                    horizontalLineTo(18.2f)
-                    curveTo(19.47f, 4.5f, 20.5f, 5.53f, 20.5f, 6.8f)
-                    verticalLineTo(18.2f)
-                    curveTo(20.5f, 19.47f, 19.47f, 20.5f, 18.2f, 20.5f)
-                    horizontalLineTo(5.8f)
-                    curveTo(4.53f, 20.5f, 3.5f, 19.47f, 3.5f, 18.2f)
-                    verticalLineTo(6.8f)
-                    curveTo(3.5f, 5.53f, 4.53f, 4.5f, 5.8f, 4.5f)
-                    close()
-                    // Binding rings & header rule
-                    moveTo(8.0f, 2.5f)
-                    verticalLineTo(6.0f)
-                    moveTo(16.0f, 2.5f)
-                    verticalLineTo(6.0f)
-                    moveTo(3.5f, 9.5f)
-                    horizontalLineTo(20.5f)
-                }
-                fillPath {
-                    circle(cx = 8.2f, cy = 14.2f, r = 1.15f)
-                    circle(cx = 12.0f, cy = 14.2f, r = 1.15f)
-                    circle(cx = 15.8f, cy = 14.2f, r = 1.15f)
-                }
-            }.also { _dateRange = it }
-
     private var _share: ImageVector? = null
     val Share: ImageVector
         get() =

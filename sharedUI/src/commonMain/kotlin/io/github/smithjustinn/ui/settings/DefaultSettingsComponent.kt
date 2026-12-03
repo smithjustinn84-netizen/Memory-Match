@@ -43,9 +43,6 @@ class DefaultSettingsComponent(
 
     private val shopItems = MutableStateFlow<List<ShopItem>>(emptyList())
 
-    private val _events = Channel<SettingsUiEvent>(Channel.BUFFERED)
-    override val events: Flow<SettingsUiEvent> = _events.receiveAsFlow()
-
     private val audioSettingsFlow =
         combine(
             settingsRepository.isSoundEnabled,
@@ -56,7 +53,7 @@ class DefaultSettingsComponent(
             AudioSettings(sound, music, soundVol, musicVol)
         }
 
-    override val state: StateFlow<SettingsState> =
+    override val state: StateFlow<SettingsUIState> =
         combine(
             settingsRepository.isPeekEnabled,
             settingsRepository.isWalkthroughCompleted,
@@ -74,7 +71,7 @@ class DefaultSettingsComponent(
 
             @Suppress("UNCHECKED_CAST")
             val items = values[SHOP_ITEMS_INDEX] as List<ShopItem>
-            SettingsState(
+            SettingsUIState(
                 cardBacks =
                     items.ownedOptions(
                         type = ShopItemType.THEME,
@@ -105,7 +102,7 @@ class DefaultSettingsComponent(
         }.stateIn(
             scope = scope,
             started = SharingStarted.WhileSubscribed(SUBSCRIPTION_TIMEOUT_MS),
-            initialValue = SettingsState(),
+            initialValue = SettingsUIState(),
         )
 
     private data class AudioSettings(
@@ -204,6 +201,3 @@ private fun List<ShopItem>.ownedOptions(
     val activeId = owned.firstOrNull { it.id == selectedId }?.id ?: defaultId
     return owned.map { CosmeticOption(it.id, it.name, it.hexColor, isSelected = it.id == activeId) }
 }
-
-// Rename the UI state class if it doesn't match the interface
-typealias SettingsState = SettingsUIState

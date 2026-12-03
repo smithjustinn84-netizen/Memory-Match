@@ -231,7 +231,6 @@ class DefaultGameComponent(
                 _state.update {
                     it.copy(
                         bestScore = stats?.bestScore ?: 0,
-                        bestTimeSeconds = stats?.bestTimeSeconds ?: 0,
                     )
                 }
             }
@@ -457,25 +456,6 @@ class DefaultGameComponent(
         val currentState = _state.value
         if (currentState.isPeeking || currentState.game.isGameOver || currentState.showWalkthrough) return
         gameStateMachine?.dispatch(GameAction.FlipCard(cardId))
-    }
-
-    override fun onShowRewardedAd() {
-        val currentState = _state.value
-        if (!currentState.canShowRewardedAd || currentState.game.mode != GameMode.TIME_ATTACK) return
-
-        dependencies.adService.showRewardedAd { bonusSeconds ->
-            scope.launch {
-                gameStateMachine?.dispatch(GameAction.AddTime(bonusSeconds))
-
-                // Update cooldown
-                lastAdShownTimestamp = Clock.System.now().toEpochMilliseconds()
-                updateAdAvailability()
-
-                // Reload ad for next time
-                val adUnitId = getString(Res.string.ad_unit_id)
-                dependencies.adService.loadRewardedAd(adUnitId)
-            }
-        }
     }
 
     override fun onDoubleRewardsAd() {

@@ -13,7 +13,6 @@ import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlin.time.Clock
 
 class DefaultStartComponent(
     componentContext: ComponentContext,
@@ -39,7 +38,6 @@ class DefaultStartComponent(
 
     private val gameStateRepository = dependencies.gameStateRepository
     private val settingsRepository = dependencies.settingsRepository
-    private val dailyChallengeRepository = dependencies.dailyChallengeRepository
     private val logger = dependencies.logger
     private val playerEconomyRepository = dependencies.playerEconomyRepository
 
@@ -49,19 +47,20 @@ class DefaultStartComponent(
                 playerEconomyRepository.balance,
                 playerEconomyRepository.selectedTheme,
                 playerEconomyRepository.selectedSkin,
-            ) { balance, theme, skin ->
+                settingsRepository.areSuitsMultiColored,
+            ) { balance, theme, skin, multiColor ->
                 _state.update {
                     it.copy(
                         totalBalance = balance,
                         cardBackTheme = theme,
                         cardSymbolTheme = skin,
+                        areSuitsMultiColored = multiColor,
                     )
                 }
             }.collect()
         }
 
         lifecycle.doOnResume { checkSavedGame() }
-        observeDailyChallengeStatus()
     }
 
     @Suppress("TooGenericExceptionCaught")
@@ -79,21 +78,6 @@ class DefaultStartComponent(
                 }
             } catch (e: Exception) {
                 logger.e(e) { "Error checking for saved game" }
-            }
-        }
-    }
-
-    @Suppress("TooGenericExceptionCaught")
-    private fun observeDailyChallengeStatus() {
-        scope.launch {
-            try {
-                val today = Clock.System.now().toEpochMilliseconds() / MILLIS_PER_DAY
-
-                dailyChallengeRepository.isChallengeCompleted(today).collect { isCompleted ->
-                    _state.update { it.copy(isDailyChallengeCompleted = isCompleted) }
-                }
-            } catch (e: Exception) {
-                logger.e(e) { "Error checking daily challenge status" }
             }
         }
     }
@@ -124,18 +108,6 @@ class DefaultStartComponent(
         }
     }
 
-    override fun onDailyChallengeClick() {
-        if (!state.value.isDailyChallengeCompleted) {
-            // Use 8 pairs for Daily Challenge (standard difficulty)
-            onNavigateToGame(
-                DAILY_CHALLENGE_PAIRS,
-                GameMode.DAILY_CHALLENGE,
-                DifficultyType.CASUAL,
-                true,
-            )
-        }
-    }
-
     override fun onSettingsClick() {
         onNavigateToSettings()
     }
@@ -154,10 +126,5 @@ class DefaultStartComponent(
 
     override fun onEntranceAnimationCompleted() {
         _state.update { it.copy(shouldAnimateEntrance = false) }
-    }
-
-    companion object {
-        private const val MILLIS_PER_DAY = 86_400_000L
-        private const val DAILY_CHALLENGE_PAIRS = 8
     }
 }

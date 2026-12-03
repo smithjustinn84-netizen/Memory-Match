@@ -1,11 +1,9 @@
 package io.github.smithjustinn.ui.settings
 
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 
 interface SettingsComponent {
-    val state: StateFlow<SettingsState>
-    val events: Flow<SettingsUiEvent>
+    val state: StateFlow<SettingsUIState>
 
     fun toggleSoundEnabled(enabled: Boolean)
 

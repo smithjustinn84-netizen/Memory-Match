@@ -10,8 +10,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.compositionLocalOf
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
@@ -37,7 +35,6 @@ private val DarkColorScheme =
         onSurface = ModernGold,
     )
 
-internal val LocalThemeIsDark = compositionLocalOf { mutableStateOf(true) }
 internal val LocalAppColors = staticCompositionLocalOf { LightAppColors }
 
 // Dynamic, not static: only the readers recompose when a cosmetic is equipped, not the whole app.
@@ -85,9 +82,8 @@ fun AppTheme(
     onThemeChanged: @Composable (isDark: Boolean) -> Unit = {},
     content: @Composable () -> Unit,
 ) {
-    val systemIsDark = isSystemInDarkTheme()
-    val isDarkState = remember(systemIsDark) { mutableStateOf(systemIsDark) }
-    val colors = if (isDarkState.value) DarkAppColors else LightAppColors
+    val isDark = isSystemInDarkTheme()
+    val colors = if (isDark) DarkAppColors else LightAppColors
     val spacing = AppSpacing()
     val shapes = AppShapes()
     val fonts = rememberAppFonts()
@@ -95,7 +91,6 @@ fun AppTheme(
     val typography = remember(fonts) { appTypography(fonts) }
 
     CompositionLocalProvider(
-        LocalThemeIsDark provides isDarkState,
         LocalAppColors provides colors,
         LocalAppSpacing provides spacing,
         LocalAppShapes provides shapes,
@@ -103,7 +98,6 @@ fun AppTheme(
         LocalAppTextures provides textures,
         LocalAppTypography provides typography,
     ) {
-        val isDark by isDarkState
         onThemeChanged(isDark)
         MaterialTheme(
             colorScheme = if (isDark) DarkColorScheme else LightColorScheme,

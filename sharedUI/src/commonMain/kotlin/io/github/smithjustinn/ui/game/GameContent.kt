@@ -439,7 +439,6 @@ private fun BoxScope.GameHUD(
             state =
                 ComboBadgeState(
                     combo = state.comboMultiplier,
-                    isMegaBonus = state.isMegaBonus,
                     isHeatMode = state.isHeatMode,
                 ),
             infiniteTransition = rememberInfiniteTransition(label = "comboBadge"),
@@ -519,7 +518,6 @@ private fun GameBottomPanel(
                     state =
                         ComboBadgeState(
                             combo = state.comboMultiplier,
-                            isMegaBonus = state.isMegaBonus,
                             isHeatMode = state.isHeatMode,
                         ),
                     infiniteTransition = rememberInfiniteTransition(label = "comboBadge"),

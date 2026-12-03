@@ -1,14 +1,8 @@
 package io.github.smithjustinn.ui.components
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -24,7 +18,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -34,12 +27,9 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -47,9 +37,7 @@ import io.github.smithjustinn.services.HapticFeedbackType
 import io.github.smithjustinn.theme.PokerTheme
 import io.github.smithjustinn.ui.extensions.pokerClickable
 
-private const val PULSE_SCALE_TARGET = 1.05f
 private const val PRESS_SCALE_TARGET = 0.95f
-private const val PULSE_ANIMATION_DURATION_MS = 1000
 private const val ICON_SIZE_DP = 20
 private const val ICON_SPACING_DP = 8
 private const val BUTTON_HEIGHT_DP = 56
@@ -64,17 +52,10 @@ fun PokerButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     leadingIcon: ImageVector? = null,
-    trailingIcon: ImageVector? = null,
     containerColor: Color = PokerTheme.colors.raisedSurface,
     contentColor: Color = PokerTheme.colors.goldenYellow,
     isPrimary: Boolean = false,
-    isPulsing: Boolean = false,
-    applyGlimmer: Boolean = false,
-    contentDescription: String? = null,
 ) {
-    // Only a pulsing button runs the infinite animation; the rest schedule no frames at all.
-    val pulseScaleState = if (isPulsing && enabled) rememberPulseScale() else null
-
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val pressScaleState =
@@ -94,7 +75,7 @@ fun PokerButton(
             modifier
                 .height(BUTTON_HEIGHT_DP.dp)
                 .graphicsLayer {
-                    val scale = (pulseScaleState?.value ?: 1f) * pressScaleState.value
+                    val scale = pressScaleState.value
                     scaleX = scale
                     scaleY = scale
                 }.then(
@@ -123,18 +104,13 @@ fun PokerButton(
                     onClick = onClick,
                     role = Role.Button,
                     hapticType = if (isPrimary) HapticFeedbackType.HEAVY else HapticFeedbackType.LIGHT,
-                ).semantics {
-                    contentDescription?.let { this.contentDescription = it }
-                }.padding(horizontal = PokerTheme.spacing.medium),
+                ).padding(horizontal = PokerTheme.spacing.medium),
         contentAlignment = Alignment.Center,
     ) {
         ButtonContent(
             text = text,
             leadingIcon = leadingIcon,
-            trailingIcon = trailingIcon,
             contentColor = buttonColors.content,
-            // Bronze shimmer has no contrast on the gold primary fill, so primary text stays solid.
-            applyGlimmer = applyGlimmer && enabled && !isPrimary,
         )
     }
 }
@@ -176,12 +152,8 @@ private fun rememberPokerButtonBorder(
 private fun ButtonContent(
     text: String,
     leadingIcon: ImageVector?,
-    trailingIcon: ImageVector?,
     contentColor: Color,
-    applyGlimmer: Boolean,
 ) {
-    val glimmerBrush = if (applyGlimmer) rememberGlimmerBrush() else null
-
     Row(
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -200,45 +172,11 @@ private fun ButtonContent(
             style =
                 PokerTheme.typography.titleMedium.copy(
                     fontWeight = FontWeight.Bold,
-                    brush = glimmerBrush,
-                    shadow =
-                        if (applyGlimmer) {
-                            Shadow(
-                                color = Color.Black.copy(alpha = 0.3f),
-                                offset = Offset(2f, 2f),
-                                blurRadius = 4f,
-                            )
-                        } else {
-                            null
-                        },
                 ),
-            color = if (applyGlimmer) Color.White else contentColor, // Brush overrides color, but fallback is needed
+            color = contentColor,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f, fill = false),
         )
-
-        if (trailingIcon != null) {
-            Spacer(modifier = Modifier.width(ICON_SPACING_DP.dp))
-            Icon(
-                imageVector = trailingIcon,
-                contentDescription = null,
-                tint = contentColor,
-                modifier = Modifier.size(ICON_SIZE_DP.dp),
-            )
-        }
     }
 }
-
-@Composable
-private fun rememberPulseScale(): State<Float> =
-    rememberInfiniteTransition(label = "pokerButtonPulse").animateFloat(
-        initialValue = 1f,
-        targetValue = PULSE_SCALE_TARGET,
-        animationSpec =
-            infiniteRepeatable(
-                animation = tween(PULSE_ANIMATION_DURATION_MS, easing = LinearEasing),
-                repeatMode = RepeatMode.Reverse,
-            ),
-        label = "pulseScale",
-    )

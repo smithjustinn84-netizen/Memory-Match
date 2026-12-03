@@ -98,14 +98,6 @@ fun SettingsContent(
     val state by component.state.collectAsState()
     val audioService = graph.audioService
 
-    LaunchedEffect(Unit) {
-        component.events.collect { event: SettingsUiEvent ->
-            when (event) {
-                SettingsUiEvent.PlayClick -> audioService.playEffect(AudioService.SoundEffect.CLICK)
-            }
-        }
-    }
-
     Box(
         modifier =
             modifier
@@ -198,7 +190,7 @@ private fun SettingsTopBar(
 
 @Composable
 private fun SettingsAppearanceSection(
-    state: SettingsState,
+    state: SettingsUIState,
     audioService: AudioService,
     component: SettingsComponent,
 ) {
@@ -271,7 +263,7 @@ private fun SettingsAppearanceSection(
 
 @Composable
 private fun SettingsGameplaySection(
-    state: SettingsState,
+    state: SettingsUIState,
     audioService: AudioService,
     component: SettingsComponent,
 ) {

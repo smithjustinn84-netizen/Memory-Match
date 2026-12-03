@@ -21,8 +21,6 @@ class IosAdService : AdService {
     }
 
     override fun showRewardedAd(onRewardEarned: (Int) -> Unit) {
-        logger.i { "Rewarded ad show requested (Stub)" }
-        // For development/stub purposes, we can either do nothing or provide a mock reward
-        // onRewardEarned(10)
+        logger.i { "Rewarded ad show requested (Stub): no reward on iOS until the ads SDK is linked" }
     }
 }

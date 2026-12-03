@@ -164,34 +164,6 @@ class StartComponentTest : BaseComponentTest() {
         }
 
     @Test
-    fun `onDailyChallengeClick navigates to game when challenge is not completed`() =
-        runTest { lifecycle ->
-            every { context.dailyChallengeRepository.isChallengeCompleted(any()) } returns
-                MutableStateFlow(false)
-
-            component = createDefaultComponent(lifecycle)
-            testDispatcher.scheduler.runCurrent()
-
-            component.onDailyChallengeClick()
-
-            assertEquals(GameNavArgs(8, GameMode.DAILY_CHALLENGE, DifficultyType.CASUAL, true), navigatedToGame)
-        }
-
-    @Test
-    fun `onDailyChallengeClick does not navigate when challenge is completed`() =
-        runTest { lifecycle ->
-            every { context.dailyChallengeRepository.isChallengeCompleted(any()) } returns
-                MutableStateFlow(true)
-
-            component = createDefaultComponent(lifecycle)
-            testDispatcher.scheduler.runCurrent()
-
-            component.onDailyChallengeClick()
-
-            assertEquals(null, navigatedToGame)
-        }
-
-    @Test
     fun `onResumeGame triggers navigation callback if saved game exists`() =
         runTest { lifecycle ->
             val savedGame =

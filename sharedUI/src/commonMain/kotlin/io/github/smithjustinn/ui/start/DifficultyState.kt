@@ -17,10 +17,7 @@ data class DifficultyState(
     val savedGamePairCount: Int = 0,
     val savedGameMode: GameMode = GameMode.TIME_ATTACK,
     val savedGameDifficulty: DifficultyType = DifficultyType.CASUAL,
-    val isDailyChallengeCompleted: Boolean = false,
     val shouldAnimateEntrance: Boolean = true,
-    val activeCircuitRunId: String? = null,
-    val activeCircuitBankedScore: Int = 0,
     val totalBalance: Long = 0,
     val isDebugMenuAvailable: Boolean = false,
 )

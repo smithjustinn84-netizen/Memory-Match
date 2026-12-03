@@ -15,7 +15,6 @@ data class GameTopBarState(
     val isAudioEnabled: Boolean = true,
     val isLowTime: Boolean = false,
     val isCriticalTime: Boolean = false,
-    val score: Int = 0,
     val bankedScore: Int = 0,
     val currentPot: Int = 0,
     val isHeatMode: Boolean = false,

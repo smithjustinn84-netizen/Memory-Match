@@ -17,7 +17,5 @@ interface GameComponent {
 
     fun onWalkthroughAction(isComplete: Boolean)
 
-    fun onShowRewardedAd()
-
     fun onDoubleRewardsAd()
 }

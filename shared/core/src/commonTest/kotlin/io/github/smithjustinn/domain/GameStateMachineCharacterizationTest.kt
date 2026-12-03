@@ -192,23 +192,17 @@ class GameStateMachineCharacterizationTest : BaseLogicTest() {
         }
 
     @Test
-    fun `add time and actions after game over`() =
+    fun `actions after game over`() =
         runTest {
             val state = game(3)
             val (a, _) = state.pairIds()
-            val h = harness(state, 10L)
-            h.machine.dispatch(GameAction.AddTime(15))
-            runCurrent()
-            val out = mutableListOf(h.trace("addTime"))
-            h.machine.dispatch(GameAction.AddTime(-100))
-            runCurrent()
-            out += h.trace("addNegative")
+            val h = harness(state, 0L)
+            val out = mutableListOf<String>()
             h.machine.dispatch(GameAction.StartGame)
             advanceTimeBy(1_010)
             runCurrent()
             out += h.trace("over")
             h.machine.dispatch(GameAction.FlipCard(a.first))
-            h.machine.dispatch(GameAction.AddTime(5))
             runCurrent()
             out += h.trace("ignored")
 
@@ -238,9 +232,7 @@ class GameStateMachineCharacterizationTest : BaseLogicTest() {
             "shield: moves=1 score=0 pot=0 combo=2 over=false won=false shield=false up=2 err=2 matched=0 lastSave=30 effects=[PlayFlipSound, PlayFlipSound, HeatShieldUsed]\n" +
                 "reset: moves=1 score=0 pot=0 combo=2 over=false won=false shield=false up=0 err=0 matched=0 lastSave=30 effects=[TimerUpdate(seconds=28), TimeLoss(amount=2)]"
         const val EXPECTED_AFTER_OVER =
-            "addTime: moves=0 score=0 pot=0 combo=0 over=false won=false shield=false up=0 err=0 matched=0 lastSave=10 effects=[TimerUpdate(seconds=25)]\n" +
-                "addNegative: moves=0 score=0 pot=0 combo=0 over=false won=false shield=false up=0 err=0 matched=0 lastSave=10 effects=[TimerUpdate(seconds=0)]\n" +
-                "over: moves=0 score=0 pot=0 combo=0 over=true won=false shield=false up=0 err=0 matched=0 lastSave=0 effects=[TimerUpdate(seconds=0), VibrateWarning, PlayLoseSound, GameOver]\n" +
+            "over: moves=0 score=0 pot=0 combo=0 over=true won=false shield=false up=0 err=0 matched=0 lastSave=0 effects=[TimerUpdate(seconds=0), VibrateWarning, PlayLoseSound, GameOver]\n" +
                 "ignored: moves=0 score=0 pot=0 combo=0 over=true won=false shield=false up=0 err=0 matched=0 lastSave=0 effects=[]"
     }
 }

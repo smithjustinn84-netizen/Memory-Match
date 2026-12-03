@@ -15,8 +15,6 @@ interface StartComponent {
 
     fun onResumeGame()
 
-    fun onDailyChallengeClick()
-
     fun onSettingsClick()
 
     fun onStatsClick()

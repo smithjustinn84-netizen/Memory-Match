@@ -38,9 +38,6 @@ class DefaultStatsComponent(
     private val _state = MutableStateFlow(StatsState())
     override val state: StateFlow<StatsState> = _state.asStateFlow()
 
-    private val _events = Channel<StatsUiEvent>(Channel.BUFFERED)
-    override val events: Flow<StatsUiEvent> = _events.receiveAsFlow()
-
     private val selectedGameMode = MutableStateFlow(GameMode.TIME_ATTACK)
 
     init {

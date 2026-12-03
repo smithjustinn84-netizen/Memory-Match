@@ -82,7 +82,6 @@ object GameReducer {
                 GameAction.StartGame -> command(GameCommand.StartTimer)
                 is GameAction.FlipCard -> flipCard(action.cardId)
                 GameAction.ProcessMismatch -> processMismatch()
-                is GameAction.AddTime -> addTime(action.seconds)
                 GameAction.Tick -> tick()
                 GameAction.ClearComment -> game = game.copy(matchComment = null)
             }
@@ -167,11 +166,6 @@ object GameReducer {
             }
         }
         game = MatchEvaluator.resetUnmatchedCards(game)
-    }
-
-    private fun Step.addTime(seconds: Int) {
-        time = (time + seconds).coerceAtLeast(0)
-        +GameEffect.TimerUpdate(time)
     }
 
     private fun Step.tick() {

@@ -31,8 +31,6 @@ internal val EmeraldGreen = Color(0xFF0B3B2B) // Main felt
 internal val EmeraldGreenDark = Color(0xFF06231A) // Table edge (not black)
 
 // Heat Mode Colors
-internal val HeatBackgroundTop = Color(0xFF3A0D12)
-internal val HeatBackgroundBottom = Color(0xFF1F0709)
 
 // Ember accents for Heat Mode
 internal val HeatAmber = Color(0xFFFFA94D)
@@ -57,7 +55,6 @@ internal val RaisedSurfaceDark = Color(0xFF0A1F18)
 internal val ModernGold = Color(0xFFE3B95B) // Brass gold
 internal val DeepFeltGreen = Color(0xFF082E22)
 internal val DeepFeltGreenDark = Color(0xFF041510)
-internal val GlassWhite = Color(0x26FFFFFF) // 15% White for better glass visibility
 internal val GlassBlack = Color(0xB3071410) // 70% Rail for glass backgrounds
 
 // Splash curtain: must match splash_background_green in androidApp/src/main/res/values/colors.xml

@@ -161,7 +161,6 @@ class AppIconsRenderTest {
             "VolumeUp" to AppIcons.VolumeUp,
             "VolumeDown" to AppIcons.VolumeDown,
             "VolumeOff" to AppIcons.VolumeOff,
-            "DateRange" to AppIcons.DateRange,
             "Share" to AppIcons.Share,
             "Visibility" to AppIcons.Visibility,
             "VisibilityOff" to AppIcons.VisibilityOff,

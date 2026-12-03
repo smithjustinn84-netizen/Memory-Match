@@ -26,16 +26,5 @@ object TimeAttackLogic {
         return (baseGain + comboBonus).coerceAtMost(config.timeAttackMaxGain)
     }
 
-    /**
-     * Adds bonus time from a rewarded ad.
-     * @param currentTime The current remaining time in seconds
-     * @param bonusSeconds The number of bonus seconds to add (typically from ad reward)
-     * @return The new time after applying the bonus
-     */
-    fun addBonusTime(
-        currentTime: Long,
-        bonusSeconds: Int,
-    ): Long = (currentTime + bonusSeconds).coerceAtLeast(0)
-
     private const val TIME_PER_PAIR_FALLBACK = 4L
 }

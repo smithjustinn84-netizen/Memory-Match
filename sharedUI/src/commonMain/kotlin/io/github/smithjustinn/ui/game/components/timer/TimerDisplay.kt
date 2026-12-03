@@ -83,21 +83,12 @@ fun TimerDisplay(
             layout = layout,
         )
 
-    if (layout == TimerLayout.MINIMAL) {
-        MinimalTimerDisplay(
-            state = state,
-            feedback = feedback,
-            visuals = visuals,
-            modifier = modifier,
-        )
-    } else {
-        StandardTimerDisplay(
-            state = state,
-            feedback = feedback,
-            visuals = visuals,
-            modifier = modifier,
-        )
-    }
+    StandardTimerDisplay(
+        state = state,
+        feedback = feedback,
+        visuals = visuals,
+        modifier = modifier,
+    )
 }
 
 @Composable
@@ -157,45 +148,6 @@ private fun calculateTimerScale(
                 isCriticalTime -> infinitePulseScaleState.value
                 else -> 1f
             }
-        }
-    }
-}
-
-@Composable
-private fun MinimalTimerDisplay(
-    state: TimerState,
-    feedback: TimerFeedback,
-    visuals: TimerVisuals,
-    modifier: Modifier = Modifier,
-) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier,
-        horizontalArrangement = Arrangement.Center,
-    ) {
-        TimerDigits(
-            time = state.time,
-            visuals = visuals,
-            style = hudNumeralStyle().copy(fontSize = 14.sp, lineHeight = 18.sp),
-        )
-
-        AnimatedVisibility(
-            visible = feedback.showTimeGain,
-            enter = fadeIn() + slideInVertically { it / 2 },
-            exit = fadeOut() + slideOutVertically { -it / 2 },
-        ) {
-            Text(
-                text = stringResource(Res.string.timer_plus_seconds_format, feedback.timeGainAmount),
-                style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
-                color =
-                    if (feedback.isMegaBonus) {
-                        PokerTheme.colors.goldenYellow
-                    } else {
-                        PokerTheme.colors.bonusGreen
-                    },
-                fontWeight = FontWeight.Black,
-                modifier = Modifier.padding(start = 4.dp),
-            )
         }
     }
 }

@@ -5,11 +5,9 @@ import io.github.smithjustinn.domain.models.CardBackTheme
 import io.github.smithjustinn.theme.CoalBack
 import io.github.smithjustinn.theme.Ink
 import io.github.smithjustinn.theme.OxbloodBack
-import io.github.smithjustinn.ui.game.components.cards.CardBacks
 
 /**
  * Returns the primary color associated with this [CardBackTheme].
- * These colors match the ones used in [CardBacks].
  */
 fun CardBackTheme.getPreferredColor(): Color =
     when (this) {

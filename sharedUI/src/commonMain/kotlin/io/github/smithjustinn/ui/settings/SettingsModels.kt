@@ -24,7 +24,3 @@ data class CosmeticOption(
     val hexColor: String?,
     val isSelected: Boolean,
 )
-
-sealed class SettingsUiEvent {
-    data object PlayClick : SettingsUiEvent()
-}

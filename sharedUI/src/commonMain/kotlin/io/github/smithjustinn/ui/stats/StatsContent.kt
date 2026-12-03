@@ -78,14 +78,6 @@ fun StatsContent(
     val state by component.state.collectAsState()
     val audioService = graph.audioService
 
-    LaunchedEffect(Unit) {
-        component.events.collect { event ->
-            when (event) {
-                StatsUiEvent.PlayClick -> audioService.playEffect(AudioService.SoundEffect.CLICK)
-            }
-        }
-    }
-
     Box(
         modifier =
             modifier

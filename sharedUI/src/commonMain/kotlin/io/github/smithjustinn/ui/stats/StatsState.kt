@@ -11,7 +11,3 @@ data class StatsState(
         persistentListOf(),
     val selectedGameMode: GameMode = GameMode.TIME_ATTACK,
 )
-
-sealed class StatsUiEvent {
-    data object PlayClick : StatsUiEvent()
-}

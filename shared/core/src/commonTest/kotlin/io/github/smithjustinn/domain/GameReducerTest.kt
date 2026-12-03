@@ -83,7 +83,7 @@ class GameReducerTest {
     @Test
     fun `actions after game over are ignored`() {
         val over = GameSnapshot(game().copy(isGameOver = true), 5)
-        val actions = listOf(GameAction.Tick, GameAction.AddTime(10), GameAction.FlipCard(0))
+        val actions = listOf(GameAction.Tick, GameAction.FlipCard(0))
         for (action in actions) {
             val t = over.reduce(action)
             assertSame(over, t.snapshot, "$action changed a finished game")

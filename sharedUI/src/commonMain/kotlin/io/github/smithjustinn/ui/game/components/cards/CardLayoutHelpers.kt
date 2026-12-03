@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.remember
@@ -100,7 +99,7 @@ fun Modifier.cardBorder(
     visualState: CardVisualState,
 ): Modifier {
     val primaryColor = PokerTheme.colors.goldenYellow
-    val errorColor = MaterialTheme.colorScheme.error
+    val errorColor = PokerTheme.colors.tacticalRed
     val faceEdgeColor = PokerTheme.colors.ink.copy(alpha = FACE_EDGE_ALPHA)
 
     return this.drawWithContent {

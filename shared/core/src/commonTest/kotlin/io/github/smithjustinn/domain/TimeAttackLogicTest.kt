@@ -56,19 +56,4 @@ class TimeAttackLogicTest {
         // Case 4: Combo 0 (Should not apply negative bonus, effectively base gain)
         assertEquals(5, TimeAttackLogic.calculateTimeGain(0, config))
     }
-
-    @Test
-    fun `addBonusTime adds seconds correctly`() {
-        assertEquals(15L, TimeAttackLogic.addBonusTime(10L, 5))
-    }
-
-    @Test
-    fun `addBonusTime handles negative results by clamping to zero`() {
-        assertEquals(0L, TimeAttackLogic.addBonusTime(10L, -15))
-    }
-
-    @Test
-    fun `addBonusTime handles zero bonus`() {
-        assertEquals(10L, TimeAttackLogic.addBonusTime(10L, 0))
-    }
 }

@@ -35,7 +35,6 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -89,21 +88,14 @@ internal const val HALF_ROTATION = 90f
 internal const val FULL_ROTATION = 180f
 
 // Alpha values for transparency
-
-internal const val SUBTLE_ALPHA = 0.6f
 internal const val MEDIUM_ALPHA = 0.4f
-internal const val HALF_ALPHA = 0.5f
 internal const val MODERATE_ALPHA = 0.6f
 internal const val HIGH_ALPHA = 0.8f
 
 // Font size scaling factors
 internal const val FONT_SIZE_SMALL = 10f
-internal const val FONT_SIZE_MEDIUM = 14f
 internal const val FONT_SIZE_LARGE = 16f
-internal const val FONT_SIZE_TITLE = 24f
 internal const val FONT_SIZE_DISPLAY = 48f
-internal const val FONT_SIZE_HERO = 56f
-internal const val FONT_SIZE_HUGE = 60f
 internal const val BASE_CARD_WIDTH = 80f
 
 // Size ratios and scaling
@@ -134,7 +126,6 @@ data class CardContainerVisuals(
     val matchedGlowAlpha: State<Float>,
     val shadowElevation: State<Dp>,
     val shadowYOffset: State<Dp>,
-    val isBodyLayerCached: Boolean = false,
 )
 
 data class CardInteractions(
@@ -164,10 +155,6 @@ fun PlayingCard(
     vanishesWhenMatched: Boolean = true,
     isHeatMode: Boolean = false,
     cardWidth: Dp = Dp.Unspecified,
-    // For a card that moves every frame (the start screen's turning preview): draws its body once
-    // into an offscreen layer, so large glyphs such as the centre pip are not re-rasterised on the
-    // CPU at every new angle. Costs a card-sized texture, so the game grid leaves it off.
-    isBodyLayerCached: Boolean = false,
     onClick: () -> Unit = {},
 ) {
     val interactionSource = remember { MutableInteractionSource() }
@@ -208,7 +195,7 @@ fun PlayingCard(
 
     // Bolt: Memoize visuals to prevent unnecessary CardContainer recompositions on parent layout changes
     val visuals =
-        remember(visualState, animations, vanish, isBodyLayerCached) {
+        remember(visualState, animations, vanish) {
             CardContainerVisuals(
                 visualState = visualState,
                 rotation = animations.rotation,
@@ -217,7 +204,6 @@ fun PlayingCard(
                 matchedGlowAlpha = animations.matchedGlowAlpha,
                 shadowElevation = animations.shadowElevation,
                 shadowYOffset = animations.shadowYOffset,
-                isBodyLayerCached = isBodyLayerCached,
             )
         }
 
@@ -455,7 +441,7 @@ private fun rememberMatchedGlowAnimation(isRecentlyMatched: Boolean): State<Floa
     LaunchedEffect(isRecentlyMatched) {
         if (isRecentlyMatched) {
             glow.animateTo(
-                targetValue = SUBTLE_ALPHA,
+                targetValue = MODERATE_ALPHA,
                 animationSpec =
                     infiniteRepeatable(
                         animation = tween(GLOW_ANIMATION_DURATION_MS),
@@ -600,13 +586,7 @@ private fun CardBody(
                         interactionSource = interactions.interactionSource,
                         role = Role.Button,
                     ).fillMaxSize()
-                    .then(
-                        if (visuals.isBodyLayerCached) {
-                            Modifier.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-                        } else {
-                            Modifier
-                        },
-                    ).cardBorder(visuals.rotation, visuals.visualState)
+                    .cardBorder(visuals.rotation, visuals.visualState)
                     .semantics {
                         this.contentDescription = contentDescription
                     },

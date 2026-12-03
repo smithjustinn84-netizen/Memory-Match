@@ -74,7 +74,6 @@ class MokkeryTestContext(
             logger = logger,
             gameStateRepository = gameStateRepository,
             settingsRepository = settingsRepository,
-            dailyChallengeRepository = dailyChallengeRepository,
             playerEconomyRepository = playerEconomyRepository,
         )
     }
