@@ -35,9 +35,11 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import io.github.smithjustinn.domain.models.CardBackTheme
 import io.github.smithjustinn.domain.models.CardTheme
+import io.github.smithjustinn.domain.models.Suit
 import io.github.smithjustinn.theme.CoalBack
 import io.github.smithjustinn.theme.HeatAmber
 import io.github.smithjustinn.theme.HeatCoral
@@ -47,15 +49,18 @@ import io.github.smithjustinn.theme.OxbloodBack
 import io.github.smithjustinn.theme.PokerTheme
 import io.github.smithjustinn.ui.assets.getPreferredColor
 import io.github.smithjustinn.ui.assets.toColor
+import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.cos
 import kotlin.math.min
+import kotlin.math.sin
 
 // Animation durations (milliseconds)
 private const val SHIMMER_ANIMATION_DURATION_MS = 1500
 private const val SHIMMER_TRANSLATE_TARGET = 2000f
 private const val SHIMMER_OFFSET = 500f
 
-// Shared anatomy of every back: card-stock border, fine pattern, gold diamond emblem
+// Pattern backs: card-stock border, a framed pattern and a gold emblem of their own
 private const val LATTICE_STEP_DP = 10
 private const val LATTICE_ALPHA = 0.4f
 private const val LATTICE_DOT_RADIUS_DP = 0.9f
@@ -63,12 +68,31 @@ private const val PANEL_INSET_DP = 6
 private const val MEDALLION_WIDTH_FRACTION = 0.56f
 private const val MEDALLION_HEIGHT_FRACTION = 0.74f
 private const val HEAT_HATCH_ALPHA = 0.22f
-private const val CHECK_STEP_DP = 8
-private const val CHECK_ALPHA = 0.14f
+private const val HARLEQUIN_ALPHA = 0.1f
+private const val HARLEQUIN_WIDTH_FRACTION = 0.15f
+private const val HARLEQUIN_ASPECT = 1.6f
+private const val MEDALLION_RADIUS_FRACTION = 0.21f
+private const val STAR_RADIUS_FRACTION = 0.15f
+private const val STAR_INNER_RATIO = 0.45f
+private const val STAR_POINTS = 8
+private const val STAR_EYE_RATIO = 0.22f
+private const val STAR_PUPIL_RATIO = 0.1f
 private const val DOT_STEP_DP = 12
-private const val DOT_RADIUS_DP = 1.5f
+private const val DOT_RADIUS_DP = 1.6f
+private const val DOT_SMALL_RADIUS_DP = 0.8f
 private const val DOT_ALPHA = 0.7f
-private const val CELL_CENTER = 0.5f
+private const val ROSETTE_RING_RATIO = 0.82f
+private const val ROSETTE_RADIUS_FRACTION = 0.1f
+private const val ROSETTE_DOT_FRACTION = 0.026f
+private const val ROSETTE_DOTS = 8
+private const val ROSETTE_CORE_RATIO = 1.8f
+private const val CHIP_RADIUS_FRACTION = 0.22f
+private const val CHIP_SPOTS = 8
+private const val CHIP_SPOT_WIDTH_RATIO = 0.26f
+private const val CHIP_SPOT_DEPTH_RATIO = 0.2f
+private const val CHIP_FACE_RATIO = 0.74f
+private const val CHIP_RING_RATIO = 0.64f
+private const val CHIP_SPADE_RATIO = 0.62f
 private const val STRIPE_WIDTH_DP = 8
 private const val STRIPE_SHADE = 0.25f
 private const val EMBLEM_WIDTH_FRACTION = 0.29f
@@ -205,7 +229,7 @@ private fun rememberCardBackPalette(
     }
 }
 
-/** The small diamond-in-a-diamond mark at the centre of every back. */
+/** The small diamond-in-a-diamond mark at the centre of the Classic back. */
 private class CardBackEmblem(
     val outer: Path,
     val core: Path,
@@ -355,49 +379,92 @@ internal fun ClassicCardBack(
     )
 }
 
-/** Geometric: a soft checkerboard. */
+/** Geometric: two-tone harlequin diamonds in a framed panel, round a gold eight-point star. */
 @Composable
 internal fun GeometricCardBack(
     baseColor: Color,
     isHeatMode: Boolean = false,
 ) {
-    val palette = rememberCardBackPalette(CHECK_ALPHA, isHeatMode)
+    val palette = rememberCardBackPalette(HARLEQUIN_ALPHA, isHeatMode)
     Spacer(
         modifier =
             Modifier
                 .fillMaxSize()
                 .clip(CardBackShape)
                 .drawWithCache {
-                    val checks = createCheckPath(size, CHECK_STEP_DP.dp.toPx())
-                    val emblem = createEmblem(size)
+                    val panel = createPanel(size, PANEL_INSET_DP.dp.toPx())
+                    val harlequin = createHarlequinPath(size, size.width * HARLEQUIN_WIDTH_FRACTION)
+                    val hairline = Stroke(width = 1.dp.toPx())
+                    val center = Offset(size.width / 2, size.height / 2)
+                    val discRadius = size.width * MEDALLION_RADIUS_FRACTION
+                    val starRadius = size.width * STAR_RADIUS_FRACTION
+                    val star = createStarPath(center, starRadius, starRadius * STAR_INNER_RATIO, STAR_POINTS)
 
                     onDrawBehind {
                         drawRect(baseColor)
-                        drawPath(checks, color = palette.pattern)
-                        drawBackFrame(palette, emblem, coreColor = baseColor)
+                        clipPath(panel) {
+                            drawPath(harlequin, color = palette.pattern)
+                            drawPath(harlequin, color = palette.pattern, style = hairline)
+                        }
+                        drawPath(panel, color = palette.border, style = hairline)
+                        drawCircle(baseColor, discRadius, center)
+                        drawCircle(palette.emblem, discRadius, center, style = hairline)
+                        drawPath(star, color = palette.emblem)
+                        drawCircle(baseColor, starRadius * STAR_EYE_RATIO, center)
+                        drawCircle(palette.emblem, starRadius * STAR_PUPIL_RATIO, center)
+                        drawBackBorder(palette)
                     }
                 },
     )
 }
 
-private fun createCheckPath(
+/**
+ * Tall diamonds [width] wide, every other one filled, so the gaps read as the second tone. One
+ * filled diamond sits on the card's centre.
+ */
+private fun createHarlequinPath(
     size: Size,
-    step: Float,
+    width: Float,
 ): Path {
     val path = Path()
-    val columns = (size.width / step).toInt() + 1
-    val rows = (size.height / step).toInt() + 1
-    for (x in 0 until columns) {
-        for (y in 0 until rows) {
-            if ((x + y) % HALF_DIVISOR == 0) {
-                path.addRect(Rect(offset = Offset(x * step, y * step), size = Size(step, step)))
-            }
+    val height = width * HARLEQUIN_ASPECT
+    val center = Offset(size.width / 2, size.height / 2)
+    val columns = (size.width / width).toInt() / 2 + 2
+    val rows = (size.height / height).toInt() / 2 + 2
+    for (i in -columns..columns) {
+        for (j in -rows..rows) {
+            val cx = center.x + i * width
+            val cy = center.y + j * height
+            path.moveTo(cx, cy - height / 2)
+            path.lineTo(cx + width / 2, cy)
+            path.lineTo(cx, cy + height / 2)
+            path.lineTo(cx - width / 2, cy)
+            path.close()
         }
     }
     return path
 }
 
-/** Pattern: a grid of small gold dots. */
+/** A star of [points] points alternating between [outer] and [inner] radii, one point straight up. */
+private fun createStarPath(
+    center: Offset,
+    outer: Float,
+    inner: Float,
+    points: Int,
+): Path =
+    Path().apply {
+        val vertices = points * 2
+        for (k in 0 until vertices) {
+            val radius = if (k % 2 == 0) outer else inner
+            val angle = k * PI / points - PI / 2
+            val x = center.x + radius * cos(angle).toFloat()
+            val y = center.y + radius * sin(angle).toFloat()
+            if (k == 0) moveTo(x, y) else lineTo(x, y)
+        }
+        close()
+    }
+
+/** Velvet Dots: staggered gold dots, large and small, round a rosette of dots. */
 @Composable
 internal fun PatternCardBack(baseColor: Color) {
     val palette = rememberCardBackPalette(patternAlpha = 0f)
@@ -407,37 +474,72 @@ internal fun PatternCardBack(baseColor: Color) {
                 .fillMaxSize()
                 .clip(CardBackShape)
                 .drawWithCache {
-                    val dots = createDotPath(size, DOT_STEP_DP.dp.toPx(), DOT_RADIUS_DP.dp.toPx())
+                    val panel = createPanel(size, PANEL_INSET_DP.dp.toPx())
+                    val dots =
+                        createQuincunxPath(
+                            size,
+                            DOT_STEP_DP.dp.toPx(),
+                            DOT_RADIUS_DP.dp.toPx(),
+                            DOT_SMALL_RADIUS_DP.dp.toPx(),
+                        )
                     val dotColor = palette.emblem.copy(alpha = DOT_ALPHA)
-                    val emblem = createEmblem(size)
+                    val hairline = Stroke(width = 1.dp.toPx())
+                    val center = Offset(size.width / 2, size.height / 2)
+                    val discRadius = size.width * MEDALLION_RADIUS_FRACTION
+                    val rosette = createRosettePath(center, size.width)
 
                     onDrawBehind {
                         drawRect(baseColor)
-                        drawPath(dots, color = dotColor)
-                        drawBackFrame(palette, emblem, coreColor = baseColor)
+                        clipPath(panel) { drawPath(dots, color = dotColor) }
+                        drawPath(panel, color = palette.border, style = hairline)
+                        drawCircle(baseColor, discRadius, center)
+                        drawCircle(palette.emblem, discRadius, center, style = hairline)
+                        drawCircle(palette.emblem, discRadius * ROSETTE_RING_RATIO, center, style = hairline)
+                        drawPath(rosette, color = palette.emblem)
+                        drawBackBorder(palette)
                     }
                 },
     )
 }
 
-private fun createDotPath(
+/** Large dots on a grid [step] apart, a small dot in the middle of every cell, centred on the card. */
+private fun createQuincunxPath(
     size: Size,
     step: Float,
     radius: Float,
+    smallRadius: Float,
 ): Path {
     val path = Path()
-    val columns = (size.width / step).toInt() + 1
-    val rows = (size.height / step).toInt() + 1
-    for (x in 0 until columns) {
-        for (y in 0 until rows) {
-            val center = Offset((x + CELL_CENTER) * step, (y + CELL_CENTER) * step)
-            path.addOval(Rect(center = center, radius = radius))
+    val center = Offset(size.width / 2, size.height / 2)
+    val columns = (size.width / step).toInt() / 2 + 1
+    val rows = (size.height / step).toInt() / 2 + 1
+    for (i in -columns..columns) {
+        for (j in -rows..rows) {
+            val big = Offset(center.x + i * step, center.y + j * step)
+            path.addOval(Rect(center = big, radius = radius))
+            path.addOval(Rect(center = big + Offset(step / 2, step / 2), radius = smallRadius))
         }
     }
     return path
 }
 
-/** Poker: bold diagonal stripes in two shades of the back colour. */
+/** Eight dots in a ring with a larger one in the middle, sized to the card [width]. */
+private fun createRosettePath(
+    center: Offset,
+    width: Float,
+): Path =
+    Path().apply {
+        val ring = width * ROSETTE_RADIUS_FRACTION
+        val petal = width * ROSETTE_DOT_FRACTION
+        repeat(ROSETTE_DOTS) { k ->
+            val angle = k * 2 * PI / ROSETTE_DOTS
+            val dot = center + Offset((ring * cos(angle)).toFloat(), (ring * sin(angle)).toFloat())
+            addOval(Rect(center = dot, radius = petal))
+        }
+        addOval(Rect(center = center, radius = petal * ROSETTE_CORE_RATIO))
+    }
+
+/** Poker Cardinal: diagonal stripes in two shades in a framed panel, round a gold poker chip. */
 @Composable
 internal fun PokerCardBack(baseColor: Color) {
     val palette = rememberCardBackPalette(patternAlpha = 0f)
@@ -447,20 +549,89 @@ internal fun PokerCardBack(baseColor: Color) {
                 .fillMaxSize()
                 .clip(CardBackShape)
                 .drawWithCache {
+                    val panel = createPanel(size, PANEL_INSET_DP.dp.toPx())
                     val stripeWidth = STRIPE_WIDTH_DP.dp.toPx()
                     val stripes = createDiagonalPath(size, stripeWidth * 2, crossed = false)
                     val stripeStroke = Stroke(width = stripeWidth)
                     val shade = lerp(baseColor, Color.Black, STRIPE_SHADE)
-                    val emblem = createEmblem(size)
+                    val hairline = Stroke(width = 1.dp.toPx())
+                    val chip = createChip(Offset(size.width / 2, size.height / 2), size.width * CHIP_RADIUS_FRACTION)
 
                     onDrawBehind {
                         drawRect(baseColor)
-                        drawPath(stripes, color = shade, style = stripeStroke)
-                        drawBackFrame(palette, emblem, coreColor = shade)
+                        clipPath(panel) { drawPath(stripes, color = shade, style = stripeStroke) }
+                        drawPath(panel, color = palette.border, style = hairline)
+                        drawChip(chip, palette, face = baseColor, hairline = hairline)
+                        drawBackBorder(palette)
                     }
                 },
     )
 }
+
+/** A poker chip: gold rim with edge spots, an inner face, a hairline ring and a spade. */
+private class Chip(
+    val center: Offset,
+    val radius: Float,
+    val spots: Path,
+    val spadeTopLeft: Offset,
+    val spadeScale: Float,
+)
+
+private fun createChip(
+    center: Offset,
+    radius: Float,
+): Chip {
+    val spots = Path()
+    val spotHalfWidth = radius * CHIP_SPOT_WIDTH_RATIO / 2
+    val spotDepth = radius * CHIP_SPOT_DEPTH_RATIO
+    repeat(CHIP_SPOTS) { k ->
+        val angle = (k * 2 * PI / CHIP_SPOTS).toFloat()
+        // A notch through the rim: a quad from the edge inward, turned to its angle.
+        val corners =
+            listOf(
+                Offset(-spotHalfWidth, -radius),
+                Offset(spotHalfWidth, -radius),
+                Offset(spotHalfWidth, -radius + spotDepth),
+                Offset(-spotHalfWidth, -radius + spotDepth),
+            ).map { (x, y) ->
+                center + Offset(x * cos(angle) - y * sin(angle), x * sin(angle) + y * cos(angle))
+            }
+        spots.moveTo(corners[0].x, corners[0].y)
+        corners.drop(1).forEach { spots.lineTo(it.x, it.y) }
+        spots.close()
+    }
+    val spadeSize = radius * CHIP_SPADE_RATIO
+    val spadeTopLeft = center - Offset(spadeSize / 2, spadeSize / 2)
+    return Chip(center, radius, spots, spadeTopLeft, spadeSize / PIP_VIEWPORT)
+}
+
+private fun DrawScope.drawChip(
+    chip: Chip,
+    palette: CardBackPalette,
+    face: Color,
+    hairline: Stroke,
+) {
+    drawCircle(palette.emblem, chip.radius, chip.center)
+    drawPath(chip.spots, color = palette.border)
+    drawCircle(face, chip.radius * CHIP_FACE_RATIO, chip.center)
+    drawCircle(palette.emblem, chip.radius * CHIP_RING_RATIO, chip.center, style = hairline)
+    withTransform({
+        translate(chip.spadeTopLeft.x, chip.spadeTopLeft.y)
+        scale(chip.spadeScale, chip.spadeScale, pivot = Offset.Zero)
+    }) {
+        drawPath(pipPaths.getValue(Suit.Spades), color = palette.emblem)
+    }
+}
+
+/** The inset card-stock panel the patterned backs frame their pattern in. */
+private fun Density.createPanel(
+    size: Size,
+    inset: Float,
+): Path =
+    Path().apply {
+        val radius = CornerRadius(maxOf(CARD_CORNER_RADIUS_DP.dp.toPx() - inset, 0f))
+        addRoundRect(RoundRect(Rect(Offset.Zero, size).deflate(inset), radius))
+    }
 
 /** Filigree: brass scrollwork, mirrored top to bottom. The gold follows the theme, so heat mode re-tints it. */
 @Composable
