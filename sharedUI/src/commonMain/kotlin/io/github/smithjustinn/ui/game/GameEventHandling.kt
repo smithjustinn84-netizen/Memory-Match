@@ -4,7 +4,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import io.github.smithjustinn.di.LocalAppGraph
 import io.github.smithjustinn.services.AudioPitch
 import io.github.smithjustinn.services.AudioService
@@ -14,6 +17,9 @@ import io.github.smithjustinn.services.HapticsService
 fun GameEventHandler(
     component: GameComponent,
     onTheNuts: () -> Unit,
+    isHeatMode: Boolean = false,
+    isLowTime: Boolean = false,
+    isGameOver: Boolean = false,
 ) {
     val currentOnTheNuts by rememberUpdatedState(onTheNuts)
     val graph = LocalAppGraph.current
@@ -27,9 +33,25 @@ fun GameEventHandler(
         }
     }
 
+    var previousHeatMode by remember { mutableStateOf(isHeatMode) }
+    LaunchedEffect(isHeatMode, isGameOver) {
+        val mood = if (isHeatMode && !isGameOver) AudioService.MusicMood.HEAT else AudioService.MusicMood.CALM
+        audioService.setMusicMood(mood)
+        if (!isGameOver && isHeatMode != previousHeatMode) {
+            val stinger = if (isHeatMode) AudioService.SoundEffect.HEAT_ON else AudioService.SoundEffect.HEAT_OFF
+            audioService.playEffect(stinger)
+        }
+        previousHeatMode = isHeatMode
+    }
+
+    LaunchedEffect(isLowTime, isGameOver) {
+        audioService.setMusicUrgent(isLowTime && !isGameOver)
+    }
+
     DisposableEffect(Unit) {
         onDispose {
-            audioService.stopMusic()
+            // Leave music running so RootContent crossfades cleanly back into the Lounge loop.
+            audioService.setMusicUrgent(false)
         }
     }
 }

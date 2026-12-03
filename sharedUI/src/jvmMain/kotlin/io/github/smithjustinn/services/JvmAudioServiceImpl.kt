@@ -19,4 +19,12 @@ class JvmAudioServiceImpl : AudioService {
     override fun stopMusic() {
         // No-op: Desktop is a development-only harness
     }
+
+    override fun setMusicMood(mood: AudioService.MusicMood) {
+        // No-op: Desktop is a development-only harness
+    }
+
+    override fun setMusicUrgent(urgent: Boolean) {
+        // No-op: Desktop is a development-only harness
+    }
 }

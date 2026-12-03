@@ -110,8 +110,15 @@ fun GameContent(
     val shakeOffset = remember { Animatable(LayoutConstants.SHAKE_RESET_OFFSET) }
     var showSteam by remember { mutableStateOf(false) }
 
+    val isLowTime =
+        state.game.mode == GameMode.TIME_ATTACK &&
+            state.elapsedTimeSeconds <= GameTopBarState.LOW_TIME_THRESHOLD_SEC
+
     GameEventHandler(
         component = component,
+        isHeatMode = state.isHeatMode,
+        isLowTime = isLowTime,
+        isGameOver = state.game.isGameOver,
         onTheNuts = {
             showSteam = true
             scope.launch {

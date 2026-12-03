@@ -46,6 +46,16 @@ class AppActivity : ComponentActivity() {
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+        (application as MemoryMatchApp).appGraph.audioService.isMusicSuspended = false
+    }
+
+    override fun onStop() {
+        (application as MemoryMatchApp).appGraph.audioService.isMusicSuspended = true
+        super.onStop()
+    }
+
     override fun onDestroy() {
         val appGraph = (application as MemoryMatchApp).appGraph
         (appGraph as? AndroidAppGraph)?.activityProvider?.updateActivity(null)

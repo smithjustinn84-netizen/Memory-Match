@@ -3,6 +3,7 @@ package io.github.smithjustinn.services
 import co.touchlab.kermit.Logger
 import io.github.smithjustinn.domain.repositories.SettingsRepository
 import io.github.smithjustinn.resources.Res
+import io.github.smithjustinn.services.AudioService.Companion.ducksMusic
 import io.github.smithjustinn.services.AudioService.Companion.toResource
 import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.ExperimentalForeignApi
@@ -44,10 +45,10 @@ class IosAudioServiceImpl(
     private var isMusicEnabled = true
     private var isMusicRequested = false
     private var soundVolume = 1.0f
-    private val musicFader = MusicFader(scope) { createMusicTrack() }
+    private val musicFader = MusicFader(scope) { mood -> createMusicTrack(mood) }
 
     init {
-        setupAudioSession()
+        configureIosAudioSession(logger)
 
         settingsRepository.isSoundEnabled
             .onEach { isSoundEnabled = it }
@@ -62,7 +63,7 @@ class IosAudioServiceImpl(
         settingsRepository.isMusicEnabled
             .onEach { enabled ->
                 isMusicEnabled = enabled
-                updateMusicPlayback()
+                musicFader.setPlaying(isMusicRequested && isMusicEnabled)
             }.launchIn(scope)
 
         settingsRepository.musicVolume
@@ -70,19 +71,6 @@ class IosAudioServiceImpl(
             .launchIn(scope)
 
         preloadSounds()
-    }
-
-    private fun setupAudioSession() {
-        try {
-            val session = AVAudioSession.sharedInstance()
-            // Ambient: respects the silent switch and mixes with whatever the player is listening to.
-            session.setCategory(AVAudioSessionCategoryAmbient, error = null)
-            session.setActive(true, error = null)
-        } catch (
-            @Suppress("TooGenericExceptionCaught") e: Exception,
-        ) {
-            logger.e(e) { "Error setting up AVAudioSession" }
-        }
     }
 
     private fun preloadSounds() {
@@ -192,27 +180,34 @@ class IosAudioServiceImpl(
         effect: AudioService.SoundEffect,
         rate: Float,
     ) {
+        if (isSoundEnabled && effect.ducksMusic) {
+            musicFader.duck()
+        }
         playSound(effect.toResource(), rate.coerceIn(MIN_RATE, MAX_RATE))
     }
 
     override fun startMusic() {
         isMusicRequested = true
-        updateMusicPlayback()
+        musicFader.setPlaying(isMusicRequested && isMusicEnabled)
     }
 
     override fun stopMusic() {
         isMusicRequested = false
-        updateMusicPlayback()
+        musicFader.setPlaying(false)
     }
 
-    private fun updateMusicPlayback() {
-        musicFader.setPlaying(isMusicRequested && isMusicEnabled)
+    override fun setMusicMood(mood: AudioService.MusicMood) {
+        musicFader.setMood(mood)
     }
 
-    private suspend fun createMusicTrack(): MusicTrack? =
+    override fun setMusicUrgent(urgent: Boolean) {
+        musicFader.setUrgent(urgent)
+    }
+
+    private suspend fun createMusicTrack(mood: AudioService.MusicMood): MusicTrack? =
         try {
             withContext(Dispatchers.Default) {
-                val name = getString(AudioService.MUSIC)
+                val name = getString(mood.toResource())
                 val bytes = Res.readBytes("files/$name.m4a")
                 if (bytes.isEmpty()) return@withContext null
                 val data =
@@ -222,13 +217,14 @@ class IosAudioServiceImpl(
                 AVAudioPlayer(data = data, error = null).apply {
                     numberOfLoops = -1
                     volume = 0f
+                    enableRate = true // must be set before prepareToPlay
                     prepareToPlay()
                 }
             }?.let(::IosMusicTrack)
         } catch (
             @Suppress("TooGenericExceptionCaught") e: Exception,
         ) {
-            logger.e(e) { "Error starting music" }
+            logger.e(e) { "Error starting music ($mood)" }
             null
         }
 
@@ -243,6 +239,10 @@ class IosAudioServiceImpl(
             player.volume = volume
         }
 
+        override fun setRate(rate: Float) {
+            player.rate = rate.coerceIn(MIN_RATE, MAX_RATE)
+        }
+
         override fun release() {
             player.stop()
         }
@@ -253,5 +253,19 @@ class IosAudioServiceImpl(
         private const val LOAD_WAIT_MS = 250L
         private const val MIN_RATE = 0.5f
         private const val MAX_RATE = 2f
+    }
+}
+
+@OptIn(ExperimentalForeignApi::class)
+private fun configureIosAudioSession(logger: Logger) {
+    try {
+        val session = AVAudioSession.sharedInstance()
+        // Ambient: respects the silent switch and mixes with whatever the player is listening to.
+        session.setCategory(AVAudioSessionCategoryAmbient, error = null)
+        session.setActive(true, error = null)
+    } catch (
+        @Suppress("TooGenericExceptionCaught") e: Exception,
+    ) {
+        logger.e(e) { "Error setting up AVAudioSession" }
     }
 }

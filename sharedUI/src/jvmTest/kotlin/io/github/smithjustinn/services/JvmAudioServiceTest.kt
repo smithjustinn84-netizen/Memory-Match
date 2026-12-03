@@ -15,6 +15,11 @@ class JvmAudioServiceTest {
     fun musicControlsAreNoOpAndDoNotThrow() {
         val service = JvmAudioServiceImpl()
         service.startMusic()
+        service.setMusicMood(AudioService.MusicMood.LOUNGE)
+        service.setMusicMood(AudioService.MusicMood.HEAT)
+        service.setMusicUrgent(true)
+        service.setMusicMood(AudioService.MusicMood.CALM)
+        service.setMusicUrgent(false)
         service.stopMusic()
     }
 }

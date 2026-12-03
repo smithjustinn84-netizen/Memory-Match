@@ -1,6 +1,7 @@
 package io.github.smithjustinn.ui.root
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
@@ -13,6 +14,8 @@ import com.arkivanov.decompose.extensions.compose.stack.animation.predictiveback
 import com.arkivanov.decompose.extensions.compose.stack.animation.slide
 import com.arkivanov.decompose.extensions.compose.stack.animation.stackAnimation
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
+import io.github.smithjustinn.di.LocalAppGraph
+import io.github.smithjustinn.services.AudioService
 import io.github.smithjustinn.ui.debug.DebugContent
 import io.github.smithjustinn.ui.game.GameContent
 import io.github.smithjustinn.ui.settings.SettingsContent
@@ -31,6 +34,24 @@ fun RootContent(
     val stack by component.childStack.subscribeAsState()
     val activeChild = stack.active.instance
     val currentOnSplashIntroFinished by rememberUpdatedState(onSplashIntroFinished)
+    val audioService = LocalAppGraph.current.audioService
+    val isInGame = activeChild is RootComponent.Child.Game
+
+    // Play the plush Lounge loop across Start, Shop, Stats, Settings, and Debug;
+    // GameEventHandler takes over with Calm/Heat crossfades while a match is active.
+    LaunchedEffect(isInGame) {
+        if (!isInGame) {
+            audioService.setMusicMood(AudioService.MusicMood.LOUNGE)
+            audioService.setMusicUrgent(false)
+            audioService.startMusic()
+        }
+    }
+
+    DisposableEffect(Unit) {
+        onDispose {
+            audioService.stopMusic()
+        }
+    }
 
     // Cold deep-link launches land directly on Game; mark splash done so Back never replays it.
     LaunchedEffect(playSplashIntro, activeChild) {

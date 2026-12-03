@@ -8,6 +8,7 @@ import android.media.SoundPool
 import co.touchlab.kermit.Logger
 import io.github.smithjustinn.domain.repositories.SettingsRepository
 import io.github.smithjustinn.resources.Res
+import io.github.smithjustinn.services.AudioService.Companion.ducksMusic
 import io.github.smithjustinn.services.AudioService.Companion.toResource
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -53,9 +54,14 @@ class AndroidAudioServiceImpl(
     private var isSoundEnabled = true
     private var isMusicEnabled = true
     private var isMusicRequested = false
+    override var isMusicSuspended: Boolean = false
+        set(value) {
+            field = value
+            musicFader.setPlaying(isMusicRequested && isMusicEnabled && !field)
+        }
     private var soundVolume = 1.0f
-    private var musicFileWritten = false
-    private val musicFader = MusicFader(scope) { createMusicTrack() }
+    private val writtenMusicFiles = ConcurrentHashMap.newKeySet<String>()
+    private val musicFader = MusicFader(scope) { mood -> createMusicTrack(mood) }
 
     init {
         settingsRepository.isSoundEnabled
@@ -69,7 +75,7 @@ class AndroidAudioServiceImpl(
         settingsRepository.isMusicEnabled
             .onEach { enabled ->
                 isMusicEnabled = enabled
-                updateMusicPlayback()
+                musicFader.setPlaying(isMusicRequested && isMusicEnabled && !isMusicSuspended)
             }.launchIn(scope)
 
         settingsRepository.musicVolume
@@ -202,58 +208,56 @@ class AndroidAudioServiceImpl(
         }
     }
 
-    /**
-     * Plays from the current position at [rate], changing speed and pitch together as SoundPool
-     * does. Must be called once the player is prepared.
-     */
-    private fun MediaPlayer.startAt(rate: Float) {
-        playbackParams = PlaybackParams().setSpeed(rate).setPitch(rate)
-        if (!isPlaying) start()
-    }
-
     override fun playEffect(
         effect: AudioService.SoundEffect,
         rate: Float,
     ) {
+        if (isSoundEnabled && effect.ducksMusic) {
+            musicFader.duck()
+        }
         playSound(effect.toResource(), rate.coerceIn(MIN_RATE, MAX_RATE))
     }
 
     override fun startMusic() {
         isMusicRequested = true
-        updateMusicPlayback()
+        musicFader.setPlaying(isMusicRequested && isMusicEnabled && !isMusicSuspended)
     }
 
     override fun stopMusic() {
         isMusicRequested = false
-        updateMusicPlayback()
+        musicFader.setPlaying(false)
     }
 
-    private fun updateMusicPlayback() {
-        musicFader.setPlaying(isMusicRequested && isMusicEnabled)
+    override fun setMusicMood(mood: AudioService.MusicMood) {
+        musicFader.setMood(mood)
+    }
+
+    override fun setMusicUrgent(urgent: Boolean) {
+        musicFader.setUrgent(urgent)
     }
 
     @OptIn(ExperimentalResourceApi::class)
-    private suspend fun createMusicTrack(): MusicTrack? =
+    private suspend fun createMusicTrack(mood: AudioService.MusicMood): MusicTrack? =
         try {
-            val name = getString(AudioService.MUSIC)
+            val name = getString(mood.toResource())
             val fileName = "$name.m4a"
             val tempFile = File(context.cacheDir, fileName)
             withContext(Dispatchers.IO) {
                 // Rewrite once per process so an app update's new music replaces the cached copy.
-                if (!musicFileWritten || !tempFile.exists()) {
+                if (fileName !in writtenMusicFiles || !tempFile.exists()) {
                     val bytes = Res.readBytes("files/$fileName")
                     FileOutputStream(tempFile).use { it.write(bytes) }
-                    musicFileWritten = true
+                    writtenMusicFiles.add(fileName)
                 }
             }
             AndroidMusicTrack(tempFile)
         } catch (e: IOException) {
-            logger.e(e) { "IO Error starting music" }
+            logger.e(e) { "IO Error starting music ($mood)" }
             null
         } catch (
             @Suppress("TooGenericExceptionCaught") e: Exception,
         ) {
-            logger.e(e) { "Unexpected error starting music" }
+            logger.e(e) { "Unexpected error starting music ($mood)" }
             null
         }
 
@@ -264,6 +268,7 @@ class AndroidAudioServiceImpl(
         private var isPrepared = false
         private var wantsPlay = false
         private var level = 0f
+        private var playbackRate = 1f
         private val player =
             MediaPlayer().apply {
                 setDataSource(file.absolutePath)
@@ -272,14 +277,20 @@ class AndroidAudioServiceImpl(
                 setOnPreparedListener { mp ->
                     isPrepared = true
                     mp.setVolume(level, level)
-                    if (wantsPlay) mp.start()
+                    if (wantsPlay) {
+                        mp.start()
+                        applyRate(mp, playbackRate)
+                    }
                 }
                 prepareAsync()
             }
 
         override fun play() {
             wantsPlay = true
-            if (isPrepared && !player.isPlaying) player.start()
+            if (isPrepared && !player.isPlaying) {
+                player.start()
+                applyRate(player, playbackRate)
+            }
         }
 
         override fun setVolume(volume: Float) {
@@ -287,9 +298,30 @@ class AndroidAudioServiceImpl(
             if (isPrepared) player.setVolume(volume, volume)
         }
 
+        override fun setRate(rate: Float) {
+            playbackRate = rate.coerceIn(MIN_RATE, MAX_RATE)
+            if (isPrepared && player.isPlaying) {
+                applyRate(player, playbackRate)
+            }
+        }
+
         override fun release() {
             // stop() is skipped: it throws while preparing, and release() stops playback anyway.
             player.release()
+        }
+
+        private fun applyRate(
+            mp: MediaPlayer,
+            rate: Float,
+        ) {
+            try {
+                // Pitch stays locked at 1f so low-time hurry-up accelerates groove without chipmunking.
+                mp.playbackParams = PlaybackParams().setSpeed(rate).setPitch(1f)
+            } catch (e: IllegalStateException) {
+                logger.w(e) { "Ignoring music rate update ($rate) in transient player state" }
+            } catch (e: IllegalArgumentException) {
+                logger.w(e) { "Unsupported music rate ($rate)" }
+            }
         }
     }
 
@@ -299,4 +331,13 @@ class AndroidAudioServiceImpl(
         private const val MIN_RATE = 0.5f
         private const val MAX_RATE = 2f
     }
+}
+
+/**
+ * Plays from the current position at [rate], changing speed and pitch together as SoundPool
+ * does. Must be called once the player is prepared.
+ */
+private fun MediaPlayer.startAt(rate: Float) {
+    playbackParams = PlaybackParams().setSpeed(rate).setPitch(rate)
+    if (!isPlaying) start()
 }

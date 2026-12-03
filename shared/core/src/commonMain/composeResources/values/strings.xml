@@ -99,6 +99,10 @@
     <string name="audio_deal">deal</string>
     <string name="audio_plink">plink</string>
     <string name="audio_music">music</string>
+    <string name="audio_music_heat">music_heat</string>
+    <string name="audio_music_lounge">music_lounge</string>
+    <string name="audio_heat_on">heat_on</string>
+    <string name="audio_heat_off">heat_off</string>
     <string name="audio_nuts">nuts</string>
     <string name="splash_dealing_cards">Dealing Cards...</string>
     <string name="splash_skip">Skip intro</string>
