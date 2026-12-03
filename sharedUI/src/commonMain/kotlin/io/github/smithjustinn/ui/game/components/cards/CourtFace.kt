@@ -2,13 +2,17 @@ package io.github.smithjustinn.ui.game.components.cards
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
@@ -18,9 +22,11 @@ import io.github.smithjustinn.domain.models.Suit
 import io.github.smithjustinn.theme.PokerTheme
 import kotlin.math.min
 
-private const val COURT_ART_FRACTION = 0.64f
-private const val COURT_SUIT_WIDTH_FRACTION = 0.6f
-private const val COURT_SUIT_BOTTOM_FRACTION = 0.06f
+private const val COURT_WIDTH_FRACTION = 0.58f
+private const val COURT_HEIGHT_FRACTION = 0.68f
+private const val COURT_SUIT_WIDTH_FRACTION = 0.24f
+private const val COURT_SUIT_HALO = 24f
+private const val COURT_BASELINE_STROKE_FRACTION = 0.02f
 private const val COURT_HAIR_SHADE = 0.3f
 
 /** The figure for a court rank, or null for the ranks that keep the classic face. */
@@ -54,7 +60,16 @@ internal fun CourtCardFace(
             getFontSize = getFontSize,
             modifier = Modifier.align(Alignment.TopStart),
         )
-        CourtFigure(art, suit, suitColor, Modifier.align(Alignment.Center).fillMaxSize(COURT_ART_FRACTION))
+        CourtFigure(
+            art = art,
+            suit = suit,
+            suitColor = suitColor,
+            modifier =
+                Modifier
+                    .align(Alignment.Center)
+                    .fillMaxWidth(COURT_WIDTH_FRACTION)
+                    .fillMaxHeight(COURT_HEIGHT_FRACTION),
+        )
         ClassicCornerIndex(
             rank = rank,
             suit = suit,
@@ -96,7 +111,9 @@ private fun CourtFigure(
                 val suitPath = pipPaths.getValue(suit)
                 val suitWidth = width * COURT_SUIT_WIDTH_FRACTION
                 val suitLeft = (size.width - suitWidth) / 2
-                val suitTop = bottom - suitWidth - width * COURT_SUIT_BOTTOM_FRACTION
+                val suitTop = bottom - suitWidth / 2
+                val suitHalo = Stroke(width = COURT_SUIT_HALO)
+                val baselineWidth = width * COURT_BASELINE_STROKE_FRACTION
 
                 onDrawBehind {
                     withTransform({
@@ -105,11 +122,19 @@ private fun CourtFigure(
                     }) {
                         layers.forEach { (path, color) -> drawPath(path, color) }
                     }
+                    drawLine(
+                        color = colors.goldenYellow,
+                        start = Offset(left, bottom),
+                        end = Offset(left + width, bottom),
+                        strokeWidth = baselineWidth,
+                        cap = StrokeCap.Round,
+                    )
                     withTransform({
                         translate(suitLeft, suitTop)
                         scale(suitWidth / PIP_VIEWPORT, suitWidth / PIP_VIEWPORT, pivot = Offset.Zero)
                     }) {
-                        drawPath(suitPath, colors.cardStock)
+                        drawPath(suitPath, colors.cardStock, style = suitHalo)
+                        drawPath(suitPath, suitColor)
                     }
                 }
             },

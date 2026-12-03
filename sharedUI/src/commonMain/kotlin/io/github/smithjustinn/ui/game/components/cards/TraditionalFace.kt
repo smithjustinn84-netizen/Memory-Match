@@ -36,6 +36,8 @@ private const val TRADITIONAL_TEN_WIDTH_SCALE = 0.72f
 // Pip sizing as fractions of the face width
 private const val TRADITIONAL_PIP_WIDTH_FRACTION = 0.185f
 private const val TRADITIONAL_ACE_PIP_WIDTH_FRACTION = 0.44f
+private const val TRADITIONAL_ACE_OF_SPADES_WIDTH_FRACTION = 0.72f
+private const val TRADITIONAL_ACE_OF_SPADES_HEIGHT_FRACTION = 0.62f
 
 // Blue-bordered court panel bounds, as fractions of the face
 private const val FRAME_LEFT = 0.215f
@@ -145,25 +147,56 @@ private fun TraditionalPipField(
     suitColor: Color,
     modifier: Modifier = Modifier,
 ) {
+    val colors = PokerTheme.colors
+    val isAceOfSpades = rank == Rank.Ace && suit == Suit.Spades
     Spacer(
         modifier =
             modifier.drawWithCache {
-                val path = pipPaths.getValue(suit)
-                val pips = classicPips(rank)
-                val widthFraction =
-                    if (pips.size == 1) TRADITIONAL_ACE_PIP_WIDTH_FRACTION else TRADITIONAL_PIP_WIDTH_FRACTION
-                val pipSize = size.width * widthFraction
-                val half = pipSize / 2
-                val scale = pipSize / PIP_VIEWPORT
+                if (isAceOfSpades) {
+                    val art = TraditionalAceOfSpadesArt
+                    val maxWidth = size.width * TRADITIONAL_ACE_OF_SPADES_WIDTH_FRACTION
+                    val maxHeight = size.height * TRADITIONAL_ACE_OF_SPADES_HEIGHT_FRACTION
+                    val scale = min(maxWidth / art.width, maxHeight / art.height)
+                    val left = (size.width - art.width * scale) / 2
+                    val top = (size.height - art.height * scale) / 2
+                    val layers =
+                        art.paths.map { (ink, path) ->
+                            path to
+                                when (ink) {
+                                    ArtInk.INK -> colors.ink
+                                    ArtInk.RED -> colors.tacticalRed
+                                    ArtInk.BLUE -> ChipBlue
+                                    ArtInk.GOLD -> colors.goldenYellow
+                                    else -> colors.cardStock
+                                }
+                        }
 
-                onDrawBehind {
-                    pips.forEach { pip ->
+                    onDrawBehind {
                         withTransform({
-                            translate(size.width * pip.x - half, size.height * pip.y - half)
-                            if (pip.isFlipped) rotate(FULL_ROTATION, pivot = Offset(half, half))
+                            translate(left, top)
                             scale(scale, scale, pivot = Offset.Zero)
                         }) {
-                            drawPath(path, suitColor)
+                            layers.forEach { (path, color) -> drawPath(path, color) }
+                        }
+                    }
+                } else {
+                    val path = pipPaths.getValue(suit)
+                    val pips = classicPips(rank)
+                    val widthFraction =
+                        if (pips.size == 1) TRADITIONAL_ACE_PIP_WIDTH_FRACTION else TRADITIONAL_PIP_WIDTH_FRACTION
+                    val pipSize = size.width * widthFraction
+                    val half = pipSize / 2
+                    val scale = pipSize / PIP_VIEWPORT
+
+                    onDrawBehind {
+                        pips.forEach { pip ->
+                            withTransform({
+                                translate(size.width * pip.x - half, size.height * pip.y - half)
+                                if (pip.isFlipped) rotate(FULL_ROTATION, pivot = Offset(half, half))
+                                scale(scale, scale, pivot = Offset.Zero)
+                            }) {
+                                drawPath(path, suitColor)
+                            }
                         }
                     }
                 }
