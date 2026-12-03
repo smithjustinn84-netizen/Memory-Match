@@ -13,6 +13,8 @@ data class ScoringConfig(
     val baseMatchPoints: Int = DEFAULT_BASE_MATCH_POINTS,
     /** Additional points per combo level (stacks with each consecutive match). */
     val comboBonusPoints: Int = DEFAULT_COMBO_BONUS_POINTS,
+    /** Streak past which the combo bonus stops growing; the bonus is comboBonusPoints times the streak squared. */
+    val comboBonusMaxStreak: Int = DEFAULT_COMBO_BONUS_MAX_STREAK,
     /** Bonus points per pair when completing the game quickly. */
     val timeBonusPerPair: Int = DEFAULT_TIME_BONUS_PER_PAIR,
     /** Points deducted per second over the target completion time. */
@@ -62,6 +64,7 @@ data class ScoringConfig(
         require(timePenaltyPerSecond >= 0) { "Time penalty cannot be negative" }
         require(timeAttackMismatchPenalty >= 0) { "Time attack mismatch penalty cannot be negative" }
         require(comboBonusPoints >= 0) { "Combo bonus points cannot be negative" }
+        require(comboBonusMaxStreak >= 0) { "Combo bonus max streak cannot be negative" }
         require(moveBonusMultiplier >= 0) { "Move bonus multiplier cannot be negative" }
         require(commentPotOddsDivisor > 0) { "Pot odds divisor must be positive" }
         require(matchMilestoneInterval > 0) { "Match milestone interval must be positive" }
@@ -78,6 +81,7 @@ data class ScoringConfig(
     companion object {
         const val DEFAULT_BASE_MATCH_POINTS = 100
         const val DEFAULT_COMBO_BONUS_POINTS = 100
+        const val DEFAULT_COMBO_BONUS_MAX_STREAK = Int.MAX_VALUE
         const val DEFAULT_TIME_BONUS_PER_PAIR = 700
         const val DEFAULT_TIME_PENALTY_PER_SECOND = 50
         const val DEFAULT_MOVE_BONUS_MULTIPLIER = 3400

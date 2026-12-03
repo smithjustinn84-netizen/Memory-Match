@@ -89,7 +89,8 @@ object ScoringCalculator {
         }
 
     private fun calculateMatchPoints(state: MemoryGameState): MatchPoints {
-        val comboFactor = state.comboMultiplier.toLong() * state.comboMultiplier.toLong()
+        val streak = state.comboMultiplier.coerceAtMost(state.config.comboBonusMaxStreak).toLong()
+        val comboFactor = streak * streak
         val matchBasePoints = state.config.baseMatchPoints.toLong()
         val matchComboBonus =
             (comboFactor * state.config.comboBonusPoints)

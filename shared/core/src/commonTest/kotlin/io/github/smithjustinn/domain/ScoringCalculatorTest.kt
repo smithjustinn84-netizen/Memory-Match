@@ -120,6 +120,23 @@ class ScoringCalculatorTest {
     }
 
     @Test
+    fun `combo bonus stops growing past the max streak`() {
+        val config = ScoringConfig(baseMatchPoints = 50, comboBonusPoints = 10, comboBonusMaxStreak = 3)
+
+        fun bonusAt(streak: Int) =
+            ScoringCalculator
+                .calculateMatchUpdate(
+                    MemoryGameState(comboMultiplier = streak, config = config, pairCount = 12),
+                    isWon = false,
+                    matchesFound = 1,
+                ).matchComboBonus
+
+        assertEquals(40, bonusAt(2))
+        assertEquals(90, bonusAt(3))
+        assertEquals(90, bonusAt(7))
+    }
+
+    @Test
     fun `calculateMatchUpdate banks the pot on a milestone`() {
         val config =
             ScoringConfig(

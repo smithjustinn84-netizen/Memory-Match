@@ -54,7 +54,29 @@ class BalanceCandidatesTest {
                                 score,
                                 wins.map { it.breakdown.moveBonus }.average() / score * 100,
                                 wins.map { it.breakdown.timeBonus }.average() / score * 100,
+                                wins.map { it.breakdown.comboBonus }.average() / score * 100,
                                 results.map { it.chips }.average(),
+                                perMinute,
+                                CATALOG / perMinute / 60,
+                            ).map(::n),
+                    )
+                }
+            }
+        }
+
+        out.section("Near-perfect play (1.0 s per flip, peek on)", "Candidate|Difficulty|Skill|Score (wins)|Combo %|Chips/min|Hours to catalog")
+        for ((name, config) in STREAK_CAPS) {
+            for (level in LEVELS.drop(2)) {
+                for (skill in listOf(Skill.STRONG, Skill.PERFECT)) {
+                    val results = run(config, level, PlayerProfile(skill, 1.0))
+                    val wins = results.filter { it.won }
+                    val score = wins.map { it.score }.average()
+                    val perMinute = chipsPerMinute(results)
+                    out.line(
+                        listOf(name, "${level.type}", "$skill") +
+                            listOf(
+                                score,
+                                wins.map { it.breakdown.comboBonus }.average() / score * 100,
                                 perMinute,
                                 CATALOG / perMinute / 60,
                             ).map(::n),
@@ -94,7 +116,8 @@ class BalanceCandidatesTest {
         "move ${c.moveBonusMultiplier}, ${c.timeAttackPointsPerSecond} points/s, ${c.pointsPerChip} points/chip, " +
             "payouts ${c.payoutMultipliers.values}, base ${c.baseMatchPoints}, combo ${c.comboBonusPoints}, gain ${c.timeAttackBaseGain}" +
             "+${c.timeAttackComboBonusMultiplier}/combo, cap ${c.timeAttackMaxGain.takeIf { it < Int.MAX_VALUE } ?: "none"}, " +
-            "start ${c.timeAttackInitialTimeMap.values}"
+            "start ${c.timeAttackInitialTimeMap.values}" +
+            (c.comboBonusMaxStreak.takeIf { it < Int.MAX_VALUE }?.let { ", streak cap $it" } ?: "")
 
     private fun StringBuilder.section(
         title: String,
@@ -113,7 +136,7 @@ class BalanceCandidatesTest {
         const val GAMES = 2000
         const val CATALOG = 30_700
         const val MAIN_COLUMNS =
-            "Candidate|Difficulty|Skill|Win %|Clock at win|Score (wins)|Move %|Time %|Chips/game|Chips/min|Hours to catalog"
+            "Candidate|Difficulty|Skill|Win %|Clock at win|Score (wins)|Move %|Time %|Combo %|Chips/game|Chips/min|Hours to catalog"
         val LEVELS = DifficultyLevel.defaultLevels
         val SKILLS = listOf(Skill.WEAK, Skill.AVERAGE, Skill.STRONG)
         val SPEEDS = listOf(0.6, 1.0, 1.5)
@@ -149,6 +172,11 @@ class BalanceCandidatesTest {
                     timeAttackMaxGain = 4,
                 ).startingAt(25, 32, 38, 44)
 
+        val D = C.copy(comboBonusPoints = 100)
+
+        /** D and the streak caps on it, compared again for the players the caps are aimed at. */
+        val STREAK_CAPS get() = CANDIDATES.filter { (name, _) -> name.startsWith("D:") || name.startsWith("E") }
+
         val CANDIDATES =
             listOf(
                 "Baseline" to BASE,
@@ -158,8 +186,11 @@ class BalanceCandidatesTest {
                 "B: A + cap 4 + shorter start" to
                     SCORE.copy(pointsPerChip = 70, timeAttackMaxGain = 4).startingAt(25, 32, 38, 42),
                 "C: B with more points for time" to C,
-                "D: C + combo 100" to C.copy(comboBonusPoints = 100),
+                "D: C + combo 100" to D,
                 "D with combo 150" to C.copy(comboBonusPoints = 150),
+                "E4: D + streak cap 4" to D.copy(comboBonusMaxStreak = 4),
+                "E5: D + streak cap 5" to D.copy(comboBonusMaxStreak = 5),
+                "E6: D + streak cap 6" to D.copy(comboBonusMaxStreak = 6),
             )
 
         val INTRO =

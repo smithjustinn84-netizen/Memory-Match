@@ -25,107 +25,167 @@ Set before any candidate was run, and open to change. At 1.0 s per flip unless s
 - **C: B with more points for time**: move 3400, 120 points/s, 80 points/chip, payouts [0.4, 1.0, 1.75, 2.75], base 100, combo 50, gain 3+2/combo, cap 4, start [25, 32, 38, 44]
 - **D: C + combo 100**: move 3400, 120 points/s, 80 points/chip, payouts [0.4, 1.0, 1.75, 2.75], base 100, combo 100, gain 3+2/combo, cap 4, start [25, 32, 38, 44]
 - **D with combo 150**: move 3400, 120 points/s, 80 points/chip, payouts [0.4, 1.0, 1.75, 2.75], base 100, combo 150, gain 3+2/combo, cap 4, start [25, 32, 38, 44]
+- **E4: D + streak cap 4**: move 3400, 120 points/s, 80 points/chip, payouts [0.4, 1.0, 1.75, 2.75], base 100, combo 100, gain 3+2/combo, cap 4, start [25, 32, 38, 44], streak cap 4
+- **E5: D + streak cap 5**: move 3400, 120 points/s, 80 points/chip, payouts [0.4, 1.0, 1.75, 2.75], base 100, combo 100, gain 3+2/combo, cap 4, start [25, 32, 38, 44], streak cap 5
+- **E6: D + streak cap 6**: move 3400, 120 points/s, 80 points/chip, payouts [0.4, 1.0, 1.75, 2.75], base 100, combo 100, gain 3+2/combo, cap 4, start [25, 32, 38, 44], streak cap 6
 
 ## Scores, time and chips (1.0 s per flip, peek on)
 
-| Candidate | Difficulty | Skill | Win % | Clock at win | Score (wins) | Move % | Time % | Chips/game | Chips/min | Hours to catalog |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Baseline | TOURIST | WEAK | 82.6 | 18.4 | 7940 | 84.1 | 2.3 | 16.0 | 38.3 | 13.4 |
-| Baseline | TOURIST | AVERAGE | 100 | 28.6 | 9698 | 82.5 | 2.9 | 23.7 | 70.1 | 7.3 |
-| Baseline | TOURIST | STRONG | 100 | 42.4 | 12458 | 76.0 | 3.4 | 30.6 | 111 | 4.6 |
-| Baseline | CASUAL | WEAK | 69.0 | 20.4 | 7512 | 79.1 | 2.7 | 51.5 | 85.9 | 6.0 |
-| Baseline | CASUAL | AVERAGE | 99.7 | 34.9 | 9307 | 76.1 | 3.8 | 92.3 | 185 | 2.8 |
-| Baseline | CASUAL | STRONG | 100 | 52.3 | 11927 | 71.7 | 4.4 | 119 | 299 | 1.7 |
-| Baseline | MASTER | WEAK | 49.5 | 20.9 | 7314 | 75.4 | 2.9 | 89.7 | 117 | 4.4 |
-| Baseline | MASTER | AVERAGE | 99.3 | 39.9 | 9241 | 70.5 | 4.3 | 228 | 338 | 1.5 |
-| Baseline | MASTER | STRONG | 100 | 62.8 | 12119 | 65.5 | 5.2 | 301 | 569 | 0.9 |
-| Baseline | SHARK | WEAK | 32.6 | 21.2 | 7229 | 72.5 | 2.9 | 117 | 128 | 4.0 |
-| Baseline | SHARK | AVERAGE | 98.5 | 42.2 | 9078 | 67.3 | 4.7 | 445 | 515 | 1.0 |
-| Baseline | SHARK | STRONG | 100 | 72.5 | 12534 | 59.7 | 5.8 | 624 | 927 | 0.6 |
-| Cap 4 alone | TOURIST | WEAK | 81.5 | 14.5 | 7927 | 84.5 | 1.8 | 15.8 | 37.9 | 13.5 |
-| Cap 4 alone | TOURIST | AVERAGE | 100 | 22.6 | 9637 | 83.0 | 2.3 | 23.7 | 70.0 | 7.3 |
-| Cap 4 alone | TOURIST | STRONG | 100 | 29.8 | 12333 | 76.8 | 2.4 | 30.6 | 111 | 4.6 |
-| Cap 4 alone | CASUAL | WEAK | 65.7 | 15.1 | 7532 | 79.6 | 2.0 | 49.1 | 82.6 | 6.2 |
-| Cap 4 alone | CASUAL | AVERAGE | 99.7 | 26.2 | 9221 | 76.9 | 2.8 | 91.4 | 183 | 2.8 |
-| Cap 4 alone | CASUAL | STRONG | 100 | 37.5 | 11778 | 72.6 | 3.2 | 117 | 295 | 1.7 |
-| Cap 4 alone | MASTER | WEAK | 44.7 | 14.9 | 7360 | 75.9 | 2.0 | 81.5 | 108 | 4.8 |
-| Cap 4 alone | MASTER | AVERAGE | 99.2 | 28.5 | 9131 | 71.4 | 3.1 | 225 | 333 | 1.5 |
-| Cap 4 alone | MASTER | STRONG | 100 | 44.1 | 11932 | 66.5 | 3.7 | 297 | 560 | 0.9 |
-| Cap 4 alone | SHARK | WEAK | 27.5 | 14.7 | 7316 | 72.9 | 2.0 | 99.7 | 112 | 4.6 |
-| Cap 4 alone | SHARK | AVERAGE | 98.1 | 29.4 | 8961 | 68.3 | 3.3 | 437 | 507 | 1.0 |
-| Cap 4 alone | SHARK | STRONG | 100 | 49.5 | 12305 | 60.8 | 4.0 | 613 | 910 | 0.6 |
-| Shorter start alone | TOURIST | WEAK | 82.6 | 18.4 | 7940 | 84.1 | 2.3 | 16.0 | 38.3 | 13.4 |
-| Shorter start alone | TOURIST | AVERAGE | 100 | 28.6 | 9698 | 82.5 | 2.9 | 23.7 | 70.1 | 7.3 |
-| Shorter start alone | TOURIST | STRONG | 100 | 42.4 | 12458 | 76.0 | 3.4 | 30.6 | 111 | 4.6 |
-| Shorter start alone | CASUAL | WEAK | 60.9 | 19.0 | 7621 | 79.4 | 2.5 | 46.1 | 80.1 | 6.4 |
-| Shorter start alone | CASUAL | AVERAGE | 99.2 | 32.1 | 9294 | 76.4 | 3.4 | 91.7 | 184 | 2.8 |
-| Shorter start alone | CASUAL | STRONG | 100 | 49.3 | 11897 | 71.8 | 4.1 | 118 | 298 | 1.7 |
-| Shorter start alone | MASTER | WEAK | 33.4 | 18.7 | 7602 | 75.5 | 2.5 | 62.9 | 92.7 | 5.5 |
-| Shorter start alone | MASTER | AVERAGE | 97.1 | 33.5 | 9221 | 71.0 | 3.6 | 222 | 332 | 1.5 |
-| Shorter start alone | MASTER | STRONG | 100 | 55.8 | 12049 | 65.9 | 4.6 | 300 | 566 | 0.9 |
-| Shorter start alone | SHARK | WEAK | 12.8 | 19.1 | 7793 | 72.4 | 2.5 | 49.4 | 69.4 | 7.4 |
-| Shorter start alone | SHARK | AVERAGE | 88.0 | 32.0 | 9158 | 67.9 | 3.5 | 401 | 480 | 1.1 |
-| Shorter start alone | SHARK | STRONG | 100 | 59.5 | 12404 | 60.3 | 4.8 | 618 | 918 | 0.6 |
-| A: scores and pay | TOURIST | WEAK | 82.6 | 18.4 | 5086 | 49.9 | 28.9 | 20.5 | 49.1 | 10.4 |
-| A: scores and pay | TOURIST | AVERAGE | 100 | 28.6 | 6742 | 45.1 | 33.9 | 33.1 | 97.7 | 5.2 |
-| A: scores and pay | TOURIST | STRONG | 100 | 42.4 | 9551 | 37.7 | 35.5 | 47.1 | 170 | 3.0 |
-| A: scores and pay | CASUAL | WEAK | 69.0 | 20.4 | 5253 | 43.0 | 31.0 | 45.0 | 75.0 | 6.8 |
-| A: scores and pay | CASUAL | AVERAGE | 99.7 | 34.9 | 7356 | 36.6 | 38.0 | 91.2 | 182 | 2.8 |
-| A: scores and pay | CASUAL | STRONG | 100 | 52.3 | 10290 | 31.6 | 40.7 | 128 | 322 | 1.6 |
-| A: scores and pay | MASTER | WEAK | 49.5 | 20.9 | 5357 | 39.1 | 31.2 | 57.3 | 74.7 | 6.9 |
-| A: scores and pay | MASTER | AVERAGE | 99.3 | 39.9 | 7994 | 31.0 | 39.9 | 172 | 255 | 2.0 |
-| A: scores and pay | MASTER | STRONG | 100 | 62.8 | 11589 | 26.0 | 43.3 | 252 | 476 | 1.1 |
-| A: scores and pay | SHARK | WEAK | 32.6 | 21.2 | 5462 | 36.5 | 31.0 | 60.6 | 66.4 | 7.7 |
-| A: scores and pay | SHARK | AVERAGE | 98.5 | 42.2 | 8245 | 28.2 | 41.0 | 277 | 322 | 1.6 |
-| A: scores and pay | SHARK | STRONG | 100 | 72.5 | 12972 | 21.9 | 44.7 | 444 | 660 | 0.8 |
-| B: A + cap 4 + shorter start | TOURIST | WEAK | 81.5 | 14.5 | 4788 | 53.1 | 24.2 | 21.8 | 52.4 | 9.8 |
-| B: A + cap 4 + shorter start | TOURIST | AVERAGE | 100 | 22.6 | 6260 | 48.5 | 28.8 | 35.2 | 104 | 4.9 |
-| B: A + cap 4 + shorter start | TOURIST | STRONG | 100 | 29.8 | 8545 | 42.1 | 27.9 | 48.2 | 175 | 2.9 |
-| B: A + cap 4 + shorter start | CASUAL | WEAK | 56.6 | 13.7 | 4829 | 48.1 | 22.7 | 38.8 | 68.2 | 7.5 |
-| B: A + cap 4 + shorter start | CASUAL | AVERAGE | 98.9 | 23.4 | 6447 | 41.9 | 29.0 | 90.5 | 181 | 2.8 |
-| B: A + cap 4 + shorter start | CASUAL | STRONG | 100 | 34.5 | 8860 | 36.7 | 31.1 | 126 | 317 | 1.6 |
-| B: A + cap 4 + shorter start | MASTER | WEAK | 27.7 | 12.5 | 4968 | 44.8 | 20.2 | 34.1 | 51.3 | 10.0 |
-| B: A + cap 4 + shorter start | MASTER | AVERAGE | 96.1 | 22.1 | 6613 | 37.7 | 26.7 | 158 | 236 | 2.2 |
-| B: A + cap 4 + shorter start | MASTER | STRONG | 100 | 37.1 | 9533 | 31.6 | 31.1 | 237 | 448 | 1.1 |
-| B: A + cap 4 + shorter start | SHARK | WEAK | 9.0 | 11.9 | 5253 | 41.9 | 18.1 | 18.3 | 26.5 | 19.3 |
-| B: A + cap 4 + shorter start | SHARK | AVERAGE | 83.9 | 19.3 | 6579 | 36.2 | 23.5 | 215 | 260 | 2.0 |
-| B: A + cap 4 + shorter start | SHARK | STRONG | 100 | 36.5 | 10094 | 28.2 | 29.0 | 395 | 587 | 0.9 |
-| C: B with more points for time | TOURIST | WEAK | 81.5 | 14.5 | 5099 | 44.6 | 34.1 | 20.3 | 48.6 | 10.5 |
-| C: B with more points for time | TOURIST | AVERAGE | 100 | 22.6 | 6843 | 39.7 | 39.6 | 33.6 | 99.1 | 5.2 |
-| C: B with more points for time | TOURIST | STRONG | 100 | 29.8 | 9358 | 34.4 | 38.2 | 46.1 | 167 | 3.1 |
-| C: B with more points for time | CASUAL | WEAK | 56.6 | 13.7 | 5132 | 40.5 | 32.0 | 36.0 | 63.4 | 8.1 |
-| C: B with more points for time | CASUAL | AVERAGE | 98.9 | 23.4 | 7097 | 34.0 | 39.5 | 87.2 | 175 | 2.9 |
-| C: B with more points for time | CASUAL | STRONG | 100 | 34.5 | 9897 | 29.4 | 41.8 | 123 | 310 | 1.7 |
-| C: B with more points for time | MASTER | WEAK | 27.7 | 12.5 | 5235 | 38.0 | 28.8 | 31.4 | 47.2 | 10.8 |
-| C: B with more points for time | MASTER | AVERAGE | 96.1 | 22.1 | 7235 | 30.8 | 36.7 | 151 | 225 | 2.3 |
-| C: B with more points for time | MASTER | STRONG | 100 | 37.1 | 10698 | 25.2 | 41.6 | 233 | 439 | 1.2 |
-| C: B with more points for time | SHARK | WEAK | 11.1 | 12.3 | 5491 | 35.4 | 26.8 | 20.7 | 28.5 | 17.9 |
-| C: B with more points for time | SHARK | AVERAGE | 87.2 | 20.7 | 7233 | 29.3 | 34.3 | 215 | 257 | 2.0 |
-| C: B with more points for time | SHARK | STRONG | 100 | 38.5 | 11496 | 22.1 | 40.2 | 393 | 584 | 0.9 |
-| D: C + combo 100 | TOURIST | WEAK | 81.5 | 14.5 | 5672 | 40.1 | 30.6 | 22.6 | 54.3 | 9.4 |
-| D: C + combo 100 | TOURIST | AVERAGE | 100 | 22.6 | 7718 | 35.2 | 35.1 | 38.0 | 112 | 4.6 |
-| D: C + combo 100 | TOURIST | STRONG | 100 | 29.8 | 11335 | 28.4 | 31.6 | 56.1 | 203 | 2.5 |
-| D: C + combo 100 | CASUAL | WEAK | 56.6 | 13.7 | 5878 | 35.4 | 27.9 | 41.3 | 72.6 | 7.0 |
-| D: C + combo 100 | CASUAL | AVERAGE | 98.9 | 23.4 | 8278 | 29.2 | 33.9 | 102 | 204 | 2.5 |
-| D: C + combo 100 | CASUAL | STRONG | 100 | 34.5 | 12010 | 24.2 | 34.4 | 150 | 376 | 1.4 |
-| D: C + combo 100 | MASTER | WEAK | 27.7 | 12.5 | 6164 | 32.3 | 24.4 | 37.0 | 55.7 | 9.2 |
-| D: C + combo 100 | MASTER | AVERAGE | 96.1 | 22.1 | 8746 | 25.5 | 30.3 | 183 | 273 | 1.9 |
-| D: C + combo 100 | MASTER | STRONG | 100 | 37.1 | 13348 | 20.2 | 33.3 | 291 | 549 | 0.9 |
-| D: C + combo 100 | SHARK | WEAK | 11.1 | 12.3 | 6593 | 29.5 | 22.3 | 24.9 | 34.3 | 14.9 |
-| D: C + combo 100 | SHARK | AVERAGE | 87.2 | 20.7 | 8872 | 23.9 | 28.0 | 264 | 316 | 1.6 |
-| D: C + combo 100 | SHARK | STRONG | 100 | 38.5 | 14766 | 17.2 | 31.3 | 506 | 751 | 0.7 |
-| D with combo 150 | TOURIST | WEAK | 81.5 | 14.5 | 6244 | 36.5 | 27.8 | 24.9 | 59.8 | 8.5 |
-| D with combo 150 | TOURIST | AVERAGE | 100 | 22.6 | 8593 | 31.6 | 31.5 | 42.3 | 125 | 4.1 |
-| D with combo 150 | TOURIST | STRONG | 100 | 29.8 | 13312 | 24.2 | 26.9 | 65.9 | 239 | 2.1 |
-| D with combo 150 | CASUAL | WEAK | 56.6 | 13.7 | 6626 | 31.4 | 24.8 | 46.6 | 82.0 | 6.2 |
-| D with combo 150 | CASUAL | AVERAGE | 98.9 | 23.4 | 9460 | 25.5 | 29.6 | 116 | 233 | 2.2 |
-| D with combo 150 | CASUAL | STRONG | 100 | 34.5 | 14123 | 20.6 | 29.3 | 176 | 443 | 1.2 |
-| D with combo 150 | MASTER | WEAK | 27.7 | 12.5 | 7093 | 28.1 | 21.2 | 42.6 | 64.2 | 8.0 |
-| D with combo 150 | MASTER | AVERAGE | 96.1 | 22.1 | 10257 | 21.7 | 25.9 | 214 | 320 | 1.6 |
-| D with combo 150 | MASTER | STRONG | 100 | 37.1 | 15999 | 16.9 | 27.8 | 349 | 658 | 0.8 |
-| D with combo 150 | SHARK | WEAK | 11.1 | 12.3 | 7697 | 25.3 | 19.1 | 29.0 | 40.1 | 12.8 |
-| D with combo 150 | SHARK | AVERAGE | 87.2 | 20.7 | 10511 | 20.2 | 23.6 | 313 | 374 | 1.4 |
-| D with combo 150 | SHARK | STRONG | 100 | 38.5 | 18037 | 14.1 | 25.6 | 618 | 918 | 0.6 |
+| Candidate | Difficulty | Skill | Win % | Clock at win | Score (wins) | Move % | Time % | Combo % | Chips/game | Chips/min | Hours to catalog |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Baseline | TOURIST | WEAK | 82.6 | 18.4 | 7940 | 84.1 | 2.3 | 7.3 | 16.0 | 38.3 | 13.4 |
+| Baseline | TOURIST | AVERAGE | 100 | 28.6 | 9698 | 82.5 | 2.9 | 9.2 | 23.7 | 70.1 | 7.3 |
+| Baseline | TOURIST | STRONG | 100 | 42.4 | 12458 | 76.0 | 3.4 | 16.0 | 30.6 | 111 | 4.6 |
+| Baseline | CASUAL | WEAK | 69.0 | 20.4 | 7512 | 79.1 | 2.7 | 10.0 | 51.5 | 85.9 | 6.0 |
+| Baseline | CASUAL | AVERAGE | 99.7 | 34.9 | 9307 | 76.1 | 3.8 | 13.1 | 92.3 | 185 | 2.8 |
+| Baseline | CASUAL | STRONG | 100 | 52.3 | 11927 | 71.7 | 4.4 | 18.2 | 119 | 299 | 1.7 |
+| Baseline | MASTER | WEAK | 49.5 | 20.9 | 7314 | 75.4 | 2.9 | 11.8 | 89.7 | 117 | 4.4 |
+| Baseline | MASTER | AVERAGE | 99.3 | 39.9 | 9241 | 70.5 | 4.3 | 16.9 | 228 | 338 | 1.5 |
+| Baseline | MASTER | STRONG | 100 | 62.8 | 12119 | 65.5 | 5.2 | 22.7 | 301 | 569 | 0.9 |
+| Baseline | SHARK | WEAK | 32.6 | 21.2 | 7229 | 72.5 | 2.9 | 13.1 | 117 | 128 | 4.0 |
+| Baseline | SHARK | AVERAGE | 98.5 | 42.2 | 9078 | 67.3 | 4.7 | 18.3 | 445 | 515 | 1.0 |
+| Baseline | SHARK | STRONG | 100 | 72.5 | 12534 | 59.7 | 5.8 | 27.2 | 624 | 927 | 0.6 |
+| Cap 4 alone | TOURIST | WEAK | 81.5 | 14.5 | 7927 | 84.5 | 1.8 | 7.4 | 15.8 | 37.9 | 13.5 |
+| Cap 4 alone | TOURIST | AVERAGE | 100 | 22.6 | 9637 | 83.0 | 2.3 | 9.2 | 23.7 | 70.0 | 7.3 |
+| Cap 4 alone | TOURIST | STRONG | 100 | 29.8 | 12333 | 76.8 | 2.4 | 16.1 | 30.6 | 111 | 4.6 |
+| Cap 4 alone | CASUAL | WEAK | 65.7 | 15.1 | 7532 | 79.6 | 2.0 | 10.3 | 49.1 | 82.6 | 6.2 |
+| Cap 4 alone | CASUAL | AVERAGE | 99.7 | 26.2 | 9221 | 76.9 | 2.8 | 13.2 | 91.4 | 183 | 2.8 |
+| Cap 4 alone | CASUAL | STRONG | 100 | 37.5 | 11778 | 72.6 | 3.2 | 18.5 | 117 | 295 | 1.7 |
+| Cap 4 alone | MASTER | WEAK | 44.7 | 14.9 | 7360 | 75.9 | 2.0 | 12.2 | 81.5 | 108 | 4.8 |
+| Cap 4 alone | MASTER | AVERAGE | 99.2 | 28.5 | 9131 | 71.4 | 3.1 | 17.1 | 225 | 333 | 1.5 |
+| Cap 4 alone | MASTER | STRONG | 100 | 44.1 | 11932 | 66.5 | 3.7 | 23.0 | 297 | 560 | 0.9 |
+| Cap 4 alone | SHARK | WEAK | 27.5 | 14.7 | 7316 | 72.9 | 2.0 | 13.7 | 99.7 | 112 | 4.6 |
+| Cap 4 alone | SHARK | AVERAGE | 98.1 | 29.4 | 8961 | 68.3 | 3.3 | 18.6 | 437 | 507 | 1.0 |
+| Cap 4 alone | SHARK | STRONG | 100 | 49.5 | 12305 | 60.8 | 4.0 | 27.7 | 613 | 910 | 0.6 |
+| Shorter start alone | TOURIST | WEAK | 82.6 | 18.4 | 7940 | 84.1 | 2.3 | 7.3 | 16.0 | 38.3 | 13.4 |
+| Shorter start alone | TOURIST | AVERAGE | 100 | 28.6 | 9698 | 82.5 | 2.9 | 9.2 | 23.7 | 70.1 | 7.3 |
+| Shorter start alone | TOURIST | STRONG | 100 | 42.4 | 12458 | 76.0 | 3.4 | 16.0 | 30.6 | 111 | 4.6 |
+| Shorter start alone | CASUAL | WEAK | 60.9 | 19.0 | 7621 | 79.4 | 2.5 | 10.1 | 46.1 | 80.1 | 6.4 |
+| Shorter start alone | CASUAL | AVERAGE | 99.2 | 32.1 | 9294 | 76.4 | 3.4 | 13.2 | 91.7 | 184 | 2.8 |
+| Shorter start alone | CASUAL | STRONG | 100 | 49.3 | 11897 | 71.8 | 4.1 | 18.3 | 118 | 298 | 1.7 |
+| Shorter start alone | MASTER | WEAK | 33.4 | 18.7 | 7602 | 75.5 | 2.5 | 12.4 | 62.9 | 92.7 | 5.5 |
+| Shorter start alone | MASTER | AVERAGE | 97.1 | 33.5 | 9221 | 71.0 | 3.6 | 17.1 | 222 | 332 | 1.5 |
+| Shorter start alone | MASTER | STRONG | 100 | 55.8 | 12049 | 65.9 | 4.6 | 22.8 | 300 | 566 | 0.9 |
+| Shorter start alone | SHARK | WEAK | 12.8 | 19.1 | 7793 | 72.4 | 2.5 | 14.5 | 49.4 | 69.4 | 7.4 |
+| Shorter start alone | SHARK | AVERAGE | 88.0 | 32.0 | 9158 | 67.9 | 3.5 | 19.0 | 401 | 480 | 1.1 |
+| Shorter start alone | SHARK | STRONG | 100 | 59.5 | 12404 | 60.3 | 4.8 | 27.5 | 618 | 918 | 0.6 |
+| A: scores and pay | TOURIST | WEAK | 82.6 | 18.4 | 5086 | 49.9 | 28.9 | 11.5 | 20.5 | 49.1 | 10.4 |
+| A: scores and pay | TOURIST | AVERAGE | 100 | 28.6 | 6742 | 45.1 | 33.9 | 13.2 | 33.1 | 97.7 | 5.2 |
+| A: scores and pay | TOURIST | STRONG | 100 | 42.4 | 9551 | 37.7 | 35.5 | 20.8 | 47.1 | 170 | 3.0 |
+| A: scores and pay | CASUAL | WEAK | 69.0 | 20.4 | 5253 | 43.0 | 31.0 | 14.4 | 45.0 | 75.0 | 6.8 |
+| A: scores and pay | CASUAL | AVERAGE | 99.7 | 34.9 | 7356 | 36.6 | 38.0 | 16.6 | 91.2 | 182 | 2.8 |
+| A: scores and pay | CASUAL | STRONG | 100 | 52.3 | 10290 | 31.6 | 40.7 | 21.1 | 128 | 322 | 1.6 |
+| A: scores and pay | MASTER | WEAK | 49.5 | 20.9 | 5357 | 39.1 | 31.2 | 16.1 | 57.3 | 74.7 | 6.9 |
+| A: scores and pay | MASTER | AVERAGE | 99.3 | 39.9 | 7994 | 31.0 | 39.9 | 19.6 | 172 | 255 | 2.0 |
+| A: scores and pay | MASTER | STRONG | 100 | 62.8 | 11589 | 26.0 | 43.3 | 23.7 | 252 | 476 | 1.1 |
+| A: scores and pay | SHARK | WEAK | 32.6 | 21.2 | 5462 | 36.5 | 31.0 | 17.3 | 60.6 | 66.4 | 7.7 |
+| A: scores and pay | SHARK | AVERAGE | 98.5 | 42.2 | 8245 | 28.2 | 41.0 | 20.2 | 277 | 322 | 1.6 |
+| A: scores and pay | SHARK | STRONG | 100 | 72.5 | 12972 | 21.9 | 44.7 | 26.3 | 444 | 660 | 0.8 |
+| B: A + cap 4 + shorter start | TOURIST | WEAK | 81.5 | 14.5 | 4788 | 53.1 | 24.2 | 12.3 | 21.8 | 52.4 | 9.8 |
+| B: A + cap 4 + shorter start | TOURIST | AVERAGE | 100 | 22.6 | 6260 | 48.5 | 28.8 | 14.2 | 35.2 | 104 | 4.9 |
+| B: A + cap 4 + shorter start | TOURIST | STRONG | 100 | 29.8 | 8545 | 42.1 | 27.9 | 23.3 | 48.2 | 175 | 2.9 |
+| B: A + cap 4 + shorter start | CASUAL | WEAK | 56.6 | 13.7 | 4829 | 48.1 | 22.7 | 16.5 | 38.8 | 68.2 | 7.5 |
+| B: A + cap 4 + shorter start | CASUAL | AVERAGE | 98.9 | 23.4 | 6447 | 41.9 | 29.0 | 19.0 | 90.5 | 181 | 2.8 |
+| B: A + cap 4 + shorter start | CASUAL | STRONG | 100 | 34.5 | 8860 | 36.7 | 31.1 | 24.5 | 126 | 317 | 1.6 |
+| B: A + cap 4 + shorter start | MASTER | WEAK | 27.7 | 12.5 | 4968 | 44.8 | 20.2 | 20.2 | 34.1 | 51.3 | 10.0 |
+| B: A + cap 4 + shorter start | MASTER | AVERAGE | 96.1 | 22.1 | 6613 | 37.7 | 26.7 | 24.0 | 158 | 236 | 2.2 |
+| B: A + cap 4 + shorter start | MASTER | STRONG | 100 | 37.1 | 9533 | 31.6 | 31.1 | 28.8 | 237 | 448 | 1.1 |
+| B: A + cap 4 + shorter start | SHARK | WEAK | 9.0 | 11.9 | 5253 | 41.9 | 18.1 | 24.0 | 18.3 | 26.5 | 19.3 |
+| B: A + cap 4 + shorter start | SHARK | AVERAGE | 83.9 | 19.3 | 6579 | 36.2 | 23.5 | 27.0 | 215 | 260 | 2.0 |
+| B: A + cap 4 + shorter start | SHARK | STRONG | 100 | 36.5 | 10094 | 28.2 | 29.0 | 33.8 | 395 | 587 | 0.9 |
+| C: B with more points for time | TOURIST | WEAK | 81.5 | 14.5 | 5099 | 44.6 | 34.1 | 11.5 | 20.3 | 48.6 | 10.5 |
+| C: B with more points for time | TOURIST | AVERAGE | 100 | 22.6 | 6843 | 39.7 | 39.6 | 13.0 | 33.6 | 99.1 | 5.2 |
+| C: B with more points for time | TOURIST | STRONG | 100 | 29.8 | 9358 | 34.4 | 38.2 | 21.3 | 46.1 | 167 | 3.1 |
+| C: B with more points for time | CASUAL | WEAK | 56.6 | 13.7 | 5132 | 40.5 | 32.0 | 15.5 | 36.0 | 63.4 | 8.1 |
+| C: B with more points for time | CASUAL | AVERAGE | 98.9 | 23.4 | 7097 | 34.0 | 39.5 | 17.3 | 87.2 | 175 | 2.9 |
+| C: B with more points for time | CASUAL | STRONG | 100 | 34.5 | 9897 | 29.4 | 41.8 | 22.0 | 123 | 310 | 1.7 |
+| C: B with more points for time | MASTER | WEAK | 27.7 | 12.5 | 5235 | 38.0 | 28.8 | 19.1 | 31.4 | 47.2 | 10.8 |
+| C: B with more points for time | MASTER | AVERAGE | 96.1 | 22.1 | 7235 | 30.8 | 36.7 | 22.0 | 151 | 225 | 2.3 |
+| C: B with more points for time | MASTER | STRONG | 100 | 37.1 | 10698 | 25.2 | 41.6 | 25.7 | 233 | 439 | 1.2 |
+| C: B with more points for time | SHARK | WEAK | 11.1 | 12.3 | 5491 | 35.4 | 26.8 | 22.5 | 20.7 | 28.5 | 17.9 |
+| C: B with more points for time | SHARK | AVERAGE | 87.2 | 20.7 | 7233 | 29.3 | 34.3 | 24.2 | 215 | 257 | 2.0 |
+| C: B with more points for time | SHARK | STRONG | 100 | 38.5 | 11496 | 22.1 | 40.2 | 29.6 | 393 | 584 | 0.9 |
+| D: C + combo 100 | TOURIST | WEAK | 81.5 | 14.5 | 5672 | 40.1 | 30.6 | 20.7 | 22.6 | 54.3 | 9.4 |
+| D: C + combo 100 | TOURIST | AVERAGE | 100 | 22.6 | 7718 | 35.2 | 35.1 | 23.1 | 38.0 | 112 | 4.6 |
+| D: C + combo 100 | TOURIST | STRONG | 100 | 29.8 | 11335 | 28.4 | 31.6 | 35.1 | 56.1 | 203 | 2.5 |
+| D: C + combo 100 | CASUAL | WEAK | 56.6 | 13.7 | 5878 | 35.4 | 27.9 | 27.1 | 41.3 | 72.6 | 7.0 |
+| D: C + combo 100 | CASUAL | AVERAGE | 98.9 | 23.4 | 8278 | 29.2 | 33.9 | 29.6 | 102 | 204 | 2.5 |
+| D: C + combo 100 | CASUAL | STRONG | 100 | 34.5 | 12010 | 24.2 | 34.4 | 36.2 | 150 | 376 | 1.4 |
+| D: C + combo 100 | MASTER | WEAK | 27.7 | 12.5 | 6164 | 32.3 | 24.4 | 32.5 | 37.0 | 55.7 | 9.2 |
+| D: C + combo 100 | MASTER | AVERAGE | 96.1 | 22.1 | 8746 | 25.5 | 30.3 | 36.3 | 183 | 273 | 1.9 |
+| D: C + combo 100 | MASTER | STRONG | 100 | 37.1 | 13348 | 20.2 | 33.3 | 41.1 | 291 | 549 | 0.9 |
+| D: C + combo 100 | SHARK | WEAK | 11.1 | 12.3 | 6593 | 29.5 | 22.3 | 37.4 | 24.9 | 34.3 | 14.9 |
+| D: C + combo 100 | SHARK | AVERAGE | 87.2 | 20.7 | 8872 | 23.9 | 28.0 | 39.5 | 264 | 316 | 1.6 |
+| D: C + combo 100 | SHARK | STRONG | 100 | 38.5 | 14766 | 17.2 | 31.3 | 46.2 | 506 | 751 | 0.7 |
+| D with combo 150 | TOURIST | WEAK | 81.5 | 14.5 | 6244 | 36.5 | 27.8 | 28.2 | 24.9 | 59.8 | 8.5 |
+| D with combo 150 | TOURIST | AVERAGE | 100 | 22.6 | 8593 | 31.6 | 31.5 | 31.1 | 42.3 | 125 | 4.1 |
+| D with combo 150 | TOURIST | STRONG | 100 | 29.8 | 13312 | 24.2 | 26.9 | 44.8 | 65.9 | 239 | 2.1 |
+| D with combo 150 | CASUAL | WEAK | 56.6 | 13.7 | 6626 | 31.4 | 24.8 | 36.1 | 46.6 | 82.0 | 6.2 |
+| D with combo 150 | CASUAL | AVERAGE | 98.9 | 23.4 | 9460 | 25.5 | 29.6 | 38.9 | 116 | 233 | 2.2 |
+| D with combo 150 | CASUAL | STRONG | 100 | 34.5 | 14123 | 20.6 | 29.3 | 46.2 | 176 | 443 | 1.2 |
+| D with combo 150 | MASTER | WEAK | 27.7 | 12.5 | 7093 | 28.1 | 21.2 | 42.4 | 42.6 | 64.2 | 8.0 |
+| D with combo 150 | MASTER | AVERAGE | 96.1 | 22.1 | 10257 | 21.7 | 25.9 | 46.5 | 214 | 320 | 1.6 |
+| D with combo 150 | MASTER | STRONG | 100 | 37.1 | 15999 | 16.9 | 27.8 | 51.5 | 349 | 658 | 0.8 |
+| D with combo 150 | SHARK | WEAK | 11.1 | 12.3 | 7697 | 25.3 | 19.1 | 48.1 | 29.0 | 40.1 | 12.8 |
+| D with combo 150 | SHARK | AVERAGE | 87.2 | 20.7 | 10511 | 20.2 | 23.6 | 50.0 | 313 | 374 | 1.4 |
+| D with combo 150 | SHARK | STRONG | 100 | 38.5 | 18037 | 14.1 | 25.6 | 56.7 | 618 | 918 | 0.6 |
+| E4: D + streak cap 4 | TOURIST | WEAK | 81.5 | 14.5 | 5641 | 40.4 | 30.8 | 20.3 | 22.5 | 53.9 | 9.5 |
+| E4: D + streak cap 4 | TOURIST | AVERAGE | 100 | 22.6 | 7615 | 35.7 | 35.6 | 22.0 | 37.5 | 111 | 4.6 |
+| E4: D + streak cap 4 | TOURIST | STRONG | 100 | 29.8 | 10753 | 30.0 | 33.3 | 31.6 | 53.2 | 193 | 2.7 |
+| E4: D + streak cap 4 | CASUAL | WEAK | 56.6 | 13.7 | 5791 | 35.9 | 28.3 | 26.0 | 40.7 | 71.6 | 7.2 |
+| E4: D + streak cap 4 | CASUAL | AVERAGE | 98.9 | 23.4 | 7992 | 30.2 | 35.1 | 27.1 | 98.3 | 197 | 2.6 |
+| E4: D + streak cap 4 | CASUAL | STRONG | 100 | 34.5 | 11150 | 26.1 | 37.1 | 31.2 | 139 | 349 | 1.5 |
+| E4: D + streak cap 4 | MASTER | WEAK | 27.7 | 12.5 | 6032 | 33.0 | 25.0 | 31.0 | 36.2 | 54.5 | 9.4 |
+| E4: D + streak cap 4 | MASTER | AVERAGE | 96.1 | 22.1 | 8241 | 27.1 | 32.2 | 32.4 | 172 | 257 | 2.0 |
+| E4: D + streak cap 4 | MASTER | STRONG | 100 | 37.1 | 12052 | 22.4 | 36.9 | 34.7 | 262 | 495 | 1.0 |
+| E4: D + streak cap 4 | SHARK | WEAK | 11.1 | 12.3 | 6388 | 30.5 | 23.1 | 35.0 | 24.1 | 33.3 | 15.4 |
+| E4: D + streak cap 4 | SHARK | AVERAGE | 87.2 | 20.7 | 8331 | 25.4 | 29.8 | 35.4 | 248 | 296 | 1.7 |
+| E4: D + streak cap 4 | SHARK | STRONG | 100 | 38.5 | 12854 | 19.8 | 36.0 | 37.9 | 440 | 654 | 0.8 |
+| E5: D + streak cap 5 | TOURIST | WEAK | 81.5 | 14.5 | 5672 | 40.1 | 30.6 | 20.7 | 22.6 | 54.3 | 9.4 |
+| E5: D + streak cap 5 | TOURIST | AVERAGE | 100 | 22.6 | 7718 | 35.2 | 35.1 | 23.1 | 38.0 | 112 | 4.6 |
+| E5: D + streak cap 5 | TOURIST | STRONG | 100 | 29.8 | 11335 | 28.4 | 31.6 | 35.1 | 56.1 | 203 | 2.5 |
+| E5: D + streak cap 5 | CASUAL | WEAK | 56.6 | 13.7 | 5859 | 35.5 | 28.0 | 26.9 | 41.2 | 72.4 | 7.1 |
+| E5: D + streak cap 5 | CASUAL | AVERAGE | 98.9 | 23.4 | 8182 | 29.5 | 34.3 | 28.8 | 101 | 202 | 2.5 |
+| E5: D + streak cap 5 | CASUAL | STRONG | 100 | 34.5 | 11634 | 25.0 | 35.5 | 34.1 | 145 | 364 | 1.4 |
+| E5: D + streak cap 5 | MASTER | WEAK | 27.7 | 12.5 | 6124 | 32.5 | 24.6 | 32.1 | 36.8 | 55.3 | 9.2 |
+| E5: D + streak cap 5 | MASTER | AVERAGE | 96.1 | 22.1 | 8533 | 26.1 | 31.1 | 34.7 | 178 | 266 | 1.9 |
+| E5: D + streak cap 5 | MASTER | STRONG | 100 | 37.1 | 12728 | 21.2 | 34.9 | 38.3 | 277 | 523 | 1.0 |
+| E5: D + streak cap 5 | SHARK | WEAK | 11.1 | 12.3 | 6512 | 29.9 | 22.6 | 36.4 | 24.5 | 33.9 | 15.1 |
+| E5: D + streak cap 5 | SHARK | AVERAGE | 87.2 | 20.7 | 8632 | 24.5 | 28.8 | 37.8 | 257 | 307 | 1.7 |
+| E5: D + streak cap 5 | SHARK | STRONG | 100 | 38.5 | 13728 | 18.5 | 33.7 | 42.0 | 470 | 698 | 0.7 |
+| E6: D + streak cap 6 | TOURIST | WEAK | 81.5 | 14.5 | 5672 | 40.1 | 30.6 | 20.7 | 22.6 | 54.3 | 9.4 |
+| E6: D + streak cap 6 | TOURIST | AVERAGE | 100 | 22.6 | 7718 | 35.2 | 35.1 | 23.1 | 38.0 | 112 | 4.6 |
+| E6: D + streak cap 6 | TOURIST | STRONG | 100 | 29.8 | 11335 | 28.4 | 31.6 | 35.1 | 56.1 | 203 | 2.5 |
+| E6: D + streak cap 6 | CASUAL | WEAK | 56.6 | 13.7 | 5877 | 35.4 | 27.9 | 27.1 | 41.3 | 72.6 | 7.0 |
+| E6: D + streak cap 6 | CASUAL | AVERAGE | 98.9 | 23.4 | 8260 | 29.2 | 33.9 | 29.5 | 102 | 204 | 2.5 |
+| E6: D + streak cap 6 | CASUAL | STRONG | 100 | 34.5 | 11890 | 24.4 | 34.8 | 35.6 | 148 | 373 | 1.4 |
+| E6: D + streak cap 6 | MASTER | WEAK | 27.7 | 12.5 | 6154 | 32.3 | 24.5 | 32.4 | 36.9 | 55.6 | 9.2 |
+| E6: D + streak cap 6 | MASTER | AVERAGE | 96.1 | 22.1 | 8673 | 25.7 | 30.6 | 35.8 | 181 | 271 | 1.9 |
+| E6: D + streak cap 6 | MASTER | STRONG | 100 | 37.1 | 13108 | 20.6 | 33.9 | 40.1 | 286 | 539 | 0.9 |
+| E6: D + streak cap 6 | SHARK | WEAK | 11.1 | 12.3 | 6563 | 29.7 | 22.4 | 37.1 | 24.7 | 34.2 | 15.0 |
+| E6: D + streak cap 6 | SHARK | AVERAGE | 87.2 | 20.7 | 8784 | 24.1 | 28.3 | 38.9 | 262 | 313 | 1.6 |
+| E6: D + streak cap 6 | SHARK | STRONG | 100 | 38.5 | 14279 | 17.8 | 32.4 | 44.3 | 489 | 727 | 0.7 |
+
+## Near-perfect play (1.0 s per flip, peek on)
+
+| Candidate | Difficulty | Skill | Score (wins) | Combo % | Chips/min | Hours to catalog |
+| --- | --- | --- | --- | --- | --- | --- |
+| D: C + combo 100 | MASTER | STRONG | 13348 | 41.1 | 549 | 0.9 |
+| D: C + combo 100 | MASTER | PERFECT | 39244 | 72.6 | 2175 | 0.2 |
+| D: C + combo 100 | SHARK | STRONG | 14766 | 46.2 | 751 | 0.7 |
+| D: C + combo 100 | SHARK | PERFECT | 62734 | 80.7 | 4665 | 0.1 |
+| E4: D + streak cap 4 | MASTER | STRONG | 12052 | 34.7 | 495 | 1.0 |
+| E4: D + streak cap 4 | MASTER | PERFECT | 21744 | 50.6 | 1205 | 0.4 |
+| E4: D + streak cap 4 | SHARK | STRONG | 12854 | 37.9 | 654 | 0.8 |
+| E4: D + streak cap 4 | SHARK | PERFECT | 26334 | 53.9 | 1957 | 0.3 |
+| E5: D + streak cap 5 | MASTER | STRONG | 12728 | 38.3 | 523 | 1.0 |
+| E5: D + streak cap 5 | MASTER | PERFECT | 26244 | 59.1 | 1454 | 0.4 |
+| E5: D + streak cap 5 | SHARK | STRONG | 13728 | 42.0 | 698 | 0.7 |
+| E5: D + streak cap 5 | SHARK | PERFECT | 32634 | 62.8 | 2424 | 0.2 |
+| E6: D + streak cap 6 | MASTER | STRONG | 13108 | 40.1 | 539 | 0.9 |
+| E6: D + streak cap 6 | MASTER | PERFECT | 30644 | 64.9 | 1698 | 0.3 |
+| E6: D + streak cap 6 | SHARK | STRONG | 14279 | 44.3 | 727 | 0.7 |
+| E6: D + streak cap 6 | SHARK | PERFECT | 39234 | 69.1 | 2915 | 0.2 |
 
 ## Win % by flip speed, AVERAGE
 
@@ -163,6 +223,18 @@ Set before any candidate was run, and open to change. At 1.0 s per flip unless s
 | D with combo 150 | CASUAL | 99.9 | 98.9 | 85.8 |
 | D with combo 150 | MASTER | 100 | 96.1 | 62.9 |
 | D with combo 150 | SHARK | 99.4 | 87.2 | 37.1 |
+| E4: D + streak cap 4 | TOURIST | 100 | 100 | 96.5 |
+| E4: D + streak cap 4 | CASUAL | 99.9 | 98.9 | 85.8 |
+| E4: D + streak cap 4 | MASTER | 100 | 96.1 | 62.9 |
+| E4: D + streak cap 4 | SHARK | 99.4 | 87.2 | 37.1 |
+| E5: D + streak cap 5 | TOURIST | 100 | 100 | 96.5 |
+| E5: D + streak cap 5 | CASUAL | 99.9 | 98.9 | 85.8 |
+| E5: D + streak cap 5 | MASTER | 100 | 96.1 | 62.9 |
+| E5: D + streak cap 5 | SHARK | 99.4 | 87.2 | 37.1 |
+| E6: D + streak cap 6 | TOURIST | 100 | 100 | 96.5 |
+| E6: D + streak cap 6 | CASUAL | 99.9 | 98.9 | 85.8 |
+| E6: D + streak cap 6 | MASTER | 100 | 96.1 | 62.9 |
+| E6: D + streak cap 6 | SHARK | 99.4 | 87.2 | 37.1 |
 
 ## The Nuts, % of games (1.0 s per flip)
 
