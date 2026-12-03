@@ -2,7 +2,7 @@
 [versions]
 # Build Tools
 agp = "9.5.3"
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 ksp = "2.3.15"
 spotless = "8.12.0"
 ktlint = "1.8.0"
@@ -23,7 +23,7 @@ androidx-core-splashscreen = "1.2.0"
 google-material = "1.14.0"
 
 # Architecture & DI
-metro = "1.5.2"
+metro = "1.6.1"
 decompose = "3.6.2"
 
 # Data
@@ -40,7 +40,7 @@ play-services-ads = "25.5.0"
 
 # Testing
 turbine = "1.2.1"
-mokkery = "3.6.0"
+mokkery = "3.7.0"
 
 [libraries]
 # AndroidX
