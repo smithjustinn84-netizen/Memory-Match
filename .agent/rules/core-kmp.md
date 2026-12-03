@@ -3,18 +3,17 @@ trigger: glob
 globs: ["**/*.kt"]
 ---
 
-# 🌍 Kotlin Multiplatform (KMP) Best Practices (2026)
+# Kotlin Multiplatform Practices
 
-## 1. Source Set Discipline
-- **Default to `commonMain`**: 95% of your code should live here. Only dropping to platform-specific source sets when absolutely necessary.
-- **Platform Modules**: If you find yourself writing logic in `androidMain` or `iosMain`, pause and ask: "Can this be common using a library or abstraction?"
+## 1. Source sets
+- **Default to `commonMain`.** Drop to `androidMain`, `iosMain` or `jvmMain` only for platform APIs.
+- Before writing logic in a platform source set, ask whether a library or a common interface would do.
 
-## 2. Abstraction Strategy
-- **Interfaces + DI > Expect/Actual**:
-    - **Prefer**: Defining an `interface` in `commonMain` and injecting the implementation via Metro DI.
-    - **Avoid**: Logic-heavy `expect` classes which are hard to test and maintain.
-    - **Use Expect/Actual Only For**: Simple platform bridges (e.g. `expect fun getPlatformName(): String`).
+## 2. Abstractions
+- **Interfaces + DI over `expect/actual`**: define an `interface` in `commonMain` and provide each platform's implementation through its UI module (`AndroidUiModule`, `IosUiModule`, `JvmUiModule`). `AudioService`, `HapticsService` and `AdService` work this way.
+- Use `expect/actual` only for thin bridges, such as the Room database constructor.
 
-## 3. Architecture components
-- **Components**: Decompose components (and their state) MUST be in `commonMain`. No platform-specific screen logic.
-- **Resource Access**: Always use `composeResources` (e.g. `Res.string.key`, `Res.drawable.icon`). Do not use `R.id` or `UIImage` directly in shared code.
+## 3. Components and resources
+- **Components** (Decompose) live in `sharedUI/src/commonMain`. There are no ViewModels and no platform-specific components.
+- **Resources**: use Compose resources (`Res.string.key`, `Res.drawable.icon`, `Res.font.name`). No `R.*` or `UIImage` in shared code.
+- **Desktop** (`jvmMain`) implementations are dev-harness stand-ins; Android and iOS are what ships.

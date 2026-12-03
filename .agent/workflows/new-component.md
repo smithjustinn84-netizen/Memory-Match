@@ -1,29 +1,29 @@
 ---
-description: Create a new Decompose component with state machine and UI
+description: Create a new Decompose component and its UI
 ---
 
-# 🧩 Create New Component
+# Create a New Component
 
-Follow these steps to create a new UI component using the project's standard architecture.
+For reworking or splitting screens during cleanup; the game takes no new gameplay features. Full checklist: [feature-creation.md](../rules/feature-creation.md).
 
-## 1. Domain Layer
-1. Create `domain/model/X.kt` (if needed).
-2. Create `domain/state/XStateMachine.kt` to handle logic.
+## 1. Domain (`:shared:core`, if needed)
+1. Models in `domain/models/`.
+2. A use case in `domain/usecases/<area>/` for any logic the screen needs. Game rules go in `GameReducer`.
 
-## 2. UI Layer
-1. Create `ui/x/XModels.kt` (State, Action, Event).
-2. Create `ui/x/XComponent.kt` (Interface).
-3. Create `ui/x/DefaultXComponent.kt` (Implementation).
-4. Create `ui/x/XContent.kt` (@Composable).
+## 2. UI (`sharedUI/src/commonMain/.../ui/x/`)
+1. `XComponent.kt` (interface).
+2. `DefaultXComponent.kt` (implementation; coroutines in `componentScope`).
+3. `XContent.kt` (`@Composable`, `PokerTheme` tokens).
+4. `XModels.kt` for state and events, if needed.
 
 ## 3. Integration
-1. Make new dependencies injectable with Metro (`@Inject` / `@Provides`) and pass the component only what it uses (see `.agent/rules/di-metro.md`).
-2. Add to `RootComponent.Child` and `RootComponent.kt` navigation.
+1. Make new dependencies injectable with Metro and pass the component only what it uses (see [di-metro.md](../rules/di-metro.md)).
+2. Add a `Config` and `Child` to `RootComponent`.
 
-## 4. Testing
-1. Create `XStateMachineTest.kt`.
-2. Create `XComponentTest.kt`.
+## 4. Tests
+1. `XComponentTest.kt` extending `BaseComponentTest`.
+2. Tests for any new use case.
 
 ## 5. Cleanup
 // turbo
-1. Run `./gradlew spotlessApply`
+1. Run `./mm.py done`.

@@ -41,4 +41,4 @@ Draft how the DSL should look from the user's perspective.
 - Run unit tests to ensure functional parity with the original logic.
 
 ## Examples
-See [state_machine_dsl.kt](examples/state_machine_dsl.kt) for a worked example.
+Memory-Match has no DSL today: the game engine is a plain reducer (`GameReducer`). Use this skill only if a builder genuinely reads better than data classes.

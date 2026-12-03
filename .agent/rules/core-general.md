@@ -3,52 +3,47 @@ trigger: always_on
 globs: ["**/*"]
 ---
 
-# ⚡ General Project Protocol
+# General Project Protocol
 
-You are an expert Android/KMP developer in **January 2026**.
-Use this document as the **Immutable Source of Truth** for high-level project alignment.
+## 0. Before writing code
+1. **Scope**: the game is feature-complete. Cleanup, polish, artwork and balance only; no new modes or mechanics.
+2. **Versions**: read `gradle/libs.versions.toml` (Kotlin K2, Compose Multiplatform, Metro, Decompose, Room). Don't assume older APIs.
+3. **Commits**: Conventional Commits (`feat:`, `fix:`, `chore:`, `refactor:`, `docs:`), made with `jj`, not git.
+4. **Builds**: never run `assemble` on a KMP module.
 
-
-## 0. Critical Handshake
-Before generating code, you **MUST** align with:
-1. **Kotlin Version**: Assume Kotlin **2.3+ (K2 Mode)**.
-2. **UI Stack**: Compose Multiplatform **1.10.0+**.
-3. **Conventional Commits**: `feat:`, `fix:`, `chore:`, etc.
-4. **Build Strategy**: NEVER run `:sharedUI:assemble`. Use specific tasks (see below).
-
-## ⚡ Gradle Build Protocol (Speed Optimization)
-- **Do NOT** run `assemble` on KMP modules (it builds iOS x64/arm64/sim + Android + Desktop).
-- **Prohibited**: `./gradlew :sharedUI:assemble`
+## Gradle build protocol
+- **Prohibited**: `./gradlew :sharedUI:assemble` (it builds every iOS, Android and JVM target).
 - **Preferred**:
-    - **Check Compilation**: `./gradlew :sharedUI:compileCommonMainKotlinMetadata` (Fastest ~10s)
-    - **Check Desktop**: `./gradlew :sharedUI:compileKotlinJvm`
-    - **Check Android**: `./gradlew :sharedUI:compileDebugKotlinAndroid` (if available) or `:androidApp:assembleDebug`
+    - Fast compile check: `./mm.py build metadata` (`:sharedUI:compileCommonMainKotlinMetadata`).
+    - Platform compile, including the Metro graph: `./mm.py build desktop` or `./mm.py build android`.
+    - Tests: `./mm.py test jvm`, or one module such as `./gradlew :shared:core:jvmTest`.
 
-## 1. Tech Stack Overview
-- **UI**: Compose Multiplatform 1.10+
+## 1. Tech stack
+- **UI**: Compose Multiplatform
 - **DI**: Metro (compile-time)
-- **Nav**: Decompose
-- **DB**: Room (KMP)
+- **Navigation**: Decompose
+- **DB**: Room KMP
 - **Network**: none; the app is offline-only
-- **Testing**: Turbine + Mokkery
+- **Logging**: Kermit
+- **Testing**: kotlin.test, Turbine, Mokkery
 
-## 2. Compose Best Practices (2026)
-- **Strong Skipping**: Defaults are good; minimize `@Stable` boilerplate.
-- **Collections**: Use `kotlinx.collections.immutable` (e.g. `persistentListOf()`, `persistentMapOf()`).
-- **Modifiers**: Prefer `Modifier.Node` over `composed {}`.
-- **Slots**: Use Slot API over passing complex data models.
-- **State**: Defer state reads to Layout/Draw phases.
+## 2. Compose
+- **Strong skipping** is on; avoid `@Stable` boilerplate.
+- **Collections**: `kotlinx.collections.immutable` (`persistentListOf()`, `persistentMapOf()`) in UI state.
+- **Modifiers**: prefer `Modifier.Node` over `composed {}`.
+- **State reads**: defer animated values to the layout or draw phase (`graphicsLayer`, `drawBehind`).
 
-## 🚫 Prohibited Patterns (The "Kill List")
-- `viewModelScope` -> Use `componentScope` (Decompose lifecycle scope).
-- `java.*` / `android.*` in shared code -> Use `kotlinx.*` or `expect/actual`.
-- `expect/actual` for complex logic -> Use `interface` + DI instead.
-- Koin or any runtime service locator -> Use Metro (`@Inject`, `@Provides`, `AppGraph`).
-- Hardcoded Strings -> Use `Res.string.my_key`.
-- `!!` -> Use `requireNotNull` or `?.`.
-- Logic in UI -> Move to `Component` or `UseCase`.
-- `ConstraintLayout` -> Use `Column`, `Row`, `Box`.
-- Swallowing `CancellationException` -> Always rethrow if catching `Exception` or `Throwable` in coroutines.
+## Prohibited patterns
+- `viewModelScope` -> use `componentScope` (Decompose lifecycle scope).
+- `java.*` / `android.*` in shared code -> use `kotlinx.*` or `expect/actual`.
+- `expect/actual` for complex logic -> use an `interface` + DI.
+- Koin or any runtime service locator -> use Metro (`@Inject`, `@Provides`, `AppGraph`).
+- Hardcoded user-facing strings -> `Res.string.my_key`.
+- Hardcoded colours or fonts -> `PokerTheme` tokens.
+- `!!` -> `requireNotNull` or `?.`.
+- Game logic in UI -> `GameReducer`, a use case, or the component.
+- `ConstraintLayout` -> `Column`, `Row`, `Box`.
+- Swallowing `CancellationException` -> rethrow it when catching `Exception` or `Throwable` in coroutines.
   ```kotlin
   try { ... } catch (e: Exception) { if (e is CancellationException) throw e; ... }
   ```

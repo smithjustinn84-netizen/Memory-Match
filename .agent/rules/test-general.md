@@ -3,30 +3,27 @@ trigger: glob
 globs: ["**/*Test.kt"]
 ---
 
-# 🧪 Testing Standards
+# Testing Standards
+
+## Where tests live
+| Code | Source set | Run with |
+| :--- | :--- | :--- |
+| Game rules, use cases | `shared/core/src/commonTest` | `./gradlew :shared:core:jvmTest` |
+| Balance simulation | `shared/core/src/jvmTest/.../balance` | `./gradlew :shared:core:jvmTest --tests '*Balance*'` |
+| Repositories, DAOs | `shared/data/src/commonTest` | `./gradlew :shared:data:jvmTest` |
+| Components | `sharedUI/src/commonTest` | `./gradlew :sharedUI:jvmTest` |
+| Compose rendering, frame cost | `sharedUI/src/jvmTest` | `./gradlew :sharedUI:jvmTest` |
+
+`./mm.py test jvm` runs all three on the JVM; `./mm.py test` (or `all`) adds the iOS simulator run (macOS only, slower).
 
 ## Stack
-- **Turbine**: For Flow testing.
-- **Mokkery**: compiler-plugin mocking.
-- **Decompose**: Use `LifecycleRegistry` for component testing.
-- **Kermit**: Use `StaticConfig()` for logging in tests.
+- **kotlin.test** assertions, `runTest` for coroutines.
+- **Turbine** for flows ([test-turbine.md](test-turbine.md)).
+- **Mokkery** for mocks ([test-mokkery.md](test-mokkery.md)).
+- **Decompose** `LifecycleRegistry` for components ([test-decompose.md](test-decompose.md)).
+- **Kermit**: `Logger(StaticConfig())`.
 
-## Structure
-Organize tests using `// region` blocks:
-1. `Setup`: Init mocks, repositories, and `LifecycleRegistry`.
-2. `Initial State`: Assert initial component state.
-3. `Intents`: Assert reactions to user actions.
-4. `Navigation`: Assert configuration changes in `ChildStack`.
-
-```kotlin
-@Test
-fun `example`() = runTest {
-    val repository = mock<Repository>()
-    everySuspend { repository.getData() } returns "Success"
-    
-    val result = repository.getData()
-    
-    assertEquals("Success", result)
-    verifySuspend { repository.getData() }
-}
-```
+## Style
+- Test names in backticks describe the behaviour: `` `mismatch in Time Attack costs two seconds` ``.
+- Test rules through `GameReducer` directly; it is pure and needs no coroutines.
+- One behaviour per test; arrange, act, assert.

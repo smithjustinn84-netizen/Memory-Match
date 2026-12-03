@@ -1,18 +1,23 @@
 ---
 trigger: glob
-globs: ["**/*UI.kt", "**/*Screen.kt", "**/*Component.kt", "**/*Content.kt", "**/ui/**/*.kt"]
+globs: ["**/*Content.kt", "**/*Component.kt", "**/ui/**/*.kt", "**/theme/**/*.kt"]
 ---
 
-# 🎨 Compose UI
+# Compose UI
 
-## Layout & Architecture
-- **Adaptive Layouts**: Always check `WindowSizeClass`.
-- **Slot APIs**: Use `@Composable` lambdas for flexible content.
-- **Modifiers**: The **first** optional parameter must be `modifier`.
-- **Strong Skipping**: Use `PersistentList` and other immutable collections in UI `State` models to ensure stability and enable strong skipping.
-- Maintain Unidirectional Data Flow (UDF).
+## Layout & architecture
+- **Theme**: read colours, fonts and shapes from `PokerTheme` (see AGENTS.md §4). Reuse `PokerButton`, `AppCard`, `PillSegmentedControl` and `PokerChip` before writing a new control.
+- **Sizes**: layouts adapt with `BoxWithConstraints` and the available width; check phone widths around 390dp.
+- **Modifiers**: the first optional parameter is `modifier: Modifier = Modifier`.
+- **Slots**: use `@Composable` lambdas for flexible content.
+- **State**: immutable collections in UI state so strong skipping works. Read fast-changing animated values in `graphicsLayer` / `drawBehind`, not in composition.
+- **Data flow**: content renders state and calls the component; no game logic in composables.
 
-## 🔊 UI Events (Audio, Haptics, Nav)
-- **Immediate Feedback**: Trigger directly from Composable (on click).
-- **Logic Result Events**: Trigger via `Channel(Channel.BUFFERED)` in the Decompose component.
-- **Collection**: Use `LaunchedEffect(Unit)` in the Composable to collect events.
+## Audio, haptics, navigation
+- **Immediate feedback** (button click, selection): play it from the composable via `LocalAppGraph.current.audioService` / `hapticsService`. Shared components already do this.
+- **Game results** (match, mismatch, heat): the game component turns `GameEffect`s into `GameUiEvent`s on a `SharedFlow`; the screen collects them in a `LaunchedEffect`.
+- **Navigation**: call the component; `RootComponent` owns the stack.
+
+## Accessibility
+- Icon-only buttons need a `contentDescription` from `Res.string`.
+- Use `Modifier.selectable` with a `Role` for custom radio and segmented controls.

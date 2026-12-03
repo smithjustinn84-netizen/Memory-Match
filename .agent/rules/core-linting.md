@@ -1,51 +1,27 @@
 ---
 trigger: glob
-globs: ["**/*.kt"]
+description: Formatting and static analysis (Spotless + ktlint, Detekt); use when cleaning up code or fixing lint failures
+globs: ["**/*.kt", "**/*.kts"]
 ---
 
-# 🛠 Linting & Code Smell Standards
+# Linting & Code Smells
 
-Expert instructions for maintaining code quality, formatting, and static analysis standards in the Memory Match project using **Spotless** and **Detekt**.
+All code must pass `./gradlew spotlessCheck detekt`. CI fails on either.
 
-## 📋 General Principles
-- **Clean Code First**: Prioritize readability and maintainability.
-- **Automated Enforcements**: Follow both `Spotless` (formatting via `ktlint`) and `Detekt` (static analysis). 
-- **Zero Violation Policy**: No new PRs should introduce linting errors or code smells.
-- **Nomenclature**: Use standard Kotlin/Compose naming conventions.
+## Tools
+- **Formatting**: Spotless running **ktlint** with the Compose rules (`io.nlopez.compose.rules`). Settings are in `.editorconfig`: 4-space indent, 120-column lines, PascalCase allowed for `@Composable` functions, `_backing` properties allowed.
+- **Static analysis**: **Detekt** with `config/detekt/detekt.yml` and a baseline in `config/detekt/baseline.xml`. Read the YAML for current thresholds; don't rely on numbers copied elsewhere.
 
-## 🎨 Spotless & Ktlint (Formatting)
-We use `Spotless` to enforce `ktlint` standards across the project. 
+## Protocol
+1. Run `./gradlew spotlessApply` (or `./mm.py lint --fix`) after changing code and before reporting it done.
+2. Run `./gradlew detekt`. Fix what it reports in the code you touched.
+3. **Fix, don't hide**: refactor a long or complex function into smaller private functions rather than suppressing the rule. Don't add new issues to the baseline, and don't delete files to make a rule pass.
 
-- **Auto-Formatting**: Run `./gradlew spotlessApply` to automatically fix most formatting issues.
-- **Ktlint Rules**:
-    - **Line Length**: Max 120 chars.
-    - **Indentation**: 4 spaces.
-    - **Trailing Whitespace**: Prohibited.
-    - **Wildcard Imports**: **PROHIBITED** (always use explicit imports).
-- **Naming Exceptions**: 
-    - **PascalCase** for `@Composable` functions.
-    - **Backing Properties** (e.g., `_myProperty`) for private state.
-
-## 🔍 Detekt Standards (Static Analysis & Code Smells)
-Detekt identifies potential bugs and "code smells" that affect maintainability.
-
-### 👃 Common Code Smells to Avoid
-- **Magic Numbers**: Avoid hardcoded numbers. **Allowed**: -1, 0, 1, 2. (Ignored in tests, `.kts`, and UI resources like `Color.kt`).
-- **Long Parameter List**: Max 5 parameters for functions, 6 for constructors. Consider using data classes for larger state.
-- **Complex Condition**: Max 3 conditions in a single `if` or `when` entry. Refactor complex logic into descriptive variables or functions.
-- **Large Class/Method**: Max 600 lines per class, 60 lines per method.
-- **Nested Block Depth**: Max 4 levels. Deep nesting usually indicates a need for refactoring.
-
-### 🐛 Potential Bugs & Exceptions
-- **Generic Exceptions**: Never catch `Exception` or `Throwable` without a specific reason.
-- **Swallowed Exceptions**: Never leave catch blocks empty. Provide a log or a `TODO`.
-- **Return Count**: Max 2 return statements per function (excluding guards/lambdas).
-- **Unused Parameter**: Remove unused function parameters. If a parameter is required by an interface but unused, rename it to `_`.
-- **Forbidden Comment**: `TODO` comments are strictly flagged. Use `FIXME` for critical issues or ensure `TODO`s are tracked (e.g., `// TODO(JIRA-123): ...`).
-
-## 🚀 Enforcement Protocol
-When working on the codebase:
-1. **Apply Formatting**: Run `./gradlew spotlessApply` frequently.
-2. **Check Analysis**: Run `./gradlew detekt` before committing.
-3. **Continuous Correction**: If you witness a code smell (e.g., a magic number), refactor it immediately rather than ignoring it.
-4. **CI Compliance**: The build will fail if `spotlessCheck` or `detekt` finds issues.
+## Things Detekt flags here
+- **Magic numbers** outside `-1, 0, 1, 2` in logic code. UI, theme and test code are excluded; name the constant otherwise.
+- **Long or complex functions** (`LongMethod`, `CyclomaticComplexMethod`). `@Composable` functions are exempt from `LongMethod` and `LongParameterList`.
+- **Return count**: more than two returns, not counting guard clauses.
+- **Wildcard imports**.
+- **Exceptions**: catching `Exception`/`Throwable` without reason, or empty catch blocks. Log or rethrow.
+- **Unused** private members, properties and parameters.
+- **`TODO:` comments** are reported by `ForbiddenComment`; fix the thing or leave no marker.

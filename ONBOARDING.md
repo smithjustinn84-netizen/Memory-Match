@@ -1,169 +1,110 @@
-# 🚀 Memory-Match Onboarding Guide
+# Memory-Match Onboarding Guide
 
-Welcome to the **Memory-Match** engineering team! This document is your comprehensive guide to getting started, understanding our architecture, and contributing effectively to the codebase.
+How to set up, build and contribute. For what the game does see the **[README](README.MD)**; for how it is built see **[GEMINI.md](GEMINI.md)**.
 
-## 🌟 Project Vision
+## Project status
 
-**Memory-Match** is a high-performance, cross-platform memory game built with **Kotlin Multiplatform (KMP)**. More than just a game, it serves as a **reference implementation** for modern 2026 development standards, showcasing:
+Memory-Match is a Kotlin Multiplatform memory card game with a poker "Card Room" theme. It is feature-complete: current work is cleanup, polish, artwork and balance.
 
-*   **Clean Architecture** & **Modular Design**
-*   **AI-Agentic Development** workflows
-*   **Compose Multiplatform** for shared UI
-*   **Decompose** for robust state management
-
-Our goal is to demonstrate how to build premium, production-quality apps that share 95%+ of code across Android and iOS (with Desktop maintained as an internal development harness).
-
-## 🚀 Platform Matrix
-
-| Platform       | Tier     | Implementation                          | Stability              |
-| :------------- | :------- | :-------------------------------------- | :--------------------- |
-| **Android**    | Tier 1   | Native via Jetpack Compose & Material 3 | Stable                 |
-| **iOS**        | Tier 1   | Compose Multiplatform (UIKit Interop)   | Beta                   |
-| **Desktop**    | Dev Only | Compose for Desktop (JVM)               | Internal (Dev Harness) |
+| Platform | Role | Implementation |
+| :--- | :--- | :--- |
+| **Android** | Shipped | Compose Multiplatform in a single activity |
+| **iOS** | Shipped | Compose Multiplatform hosted by an Xcode project |
+| **Desktop** | Development only | Compose for Desktop (JVM): hot reload, fast checks, JVM tests; no-op audio, haptics and ads |
 
 ---
 
-## 🛠️ Prerequisites & Setup
+## Prerequisites & Setup
 
-Before you begin, ensure your development environment meets these requirements:
+### Required tools
+*   **JDK 21** (the Gradle daemon is pinned to 21 in `gradle/gradle-daemon-jvm.properties`).
+*   **Android Studio** or **IntelliJ IDEA**, recent enough for the AGP version in `gradle/libs.versions.toml`.
+*   **Xcode** (latest stable) for iOS. No CocoaPods: `iosApp/iosApp.xcodeproj` is a plain Xcode project.
+*   **Jujutsu (`jj`)** for version control (the repo is colocated with git).
+*   **Python 3** for `mm.py`.
 
-### Required Tools
-*   **JDK 21**: We recommend [Azul Zulu](https://www.azul.com/downloads/?version=java-21-lts&package=jdk).
-*   **Android Studio Ladybug** (or newer) / **IntelliJ IDEA 2024.3+**.
-*   **Xcode 15.0+**: Required for building and running the iOS application.
-*   **Cocoapods**: Required for dependency management on iOS.
+### First run
+```bash
+git clone https://github.com/smithjustinn/Memory-Match.git
+cd Memory-Match
+./mm.py doctor            # check the toolchain
+./mm.py build desktop     # compile the shared code and the desktop graph
+```
 
-### Initial Setup
-1.  **Clone the Repository**:
-    ```bash
-    git clone https://github.com/smithjustinn/Memory-Match.git
-    cd Memory-Match
-    ```
-
-2.  **Validate Environment**:
-    Run the check task to ensure everything is configured correctly.
-    ```bash
-    ./gradlew check
-    ```
-
-3.  **Run the App**:
-    *   **Android**: Select `androidApp` configuration in AS or run `./gradlew :androidApp:installDebug`
-    *   **Desktop (Dev Harness)**: `./gradlew :desktopApp:run` (or `./mm.py build desktop --hot`)
-    *   **iOS**: Open `iosApp/iosApp.xcodeproj` in Xcode and run (or `./mm.py build ios`).
+### Running the app
+*   **Android**: `./gradlew :androidApp:installDebug`, or `./mm.py build android --run`.
+*   **iOS**: `./mm.py open ios` opens the Xcode project; `./mm.py build ios` builds the simulator app.
+*   **Desktop (dev harness)**: `./mm.py build desktop --hot` runs it with Compose Hot Reload.
 
 ---
 
-## 🏗️ Architecture Deep Dive
+## Architecture in brief
 
-We follow a **Local-First, Modular-Core** strategy. The project is structured to maximize code sharing while allowing for platform-specific optimizations.
+| Module | Purpose |
+| :--- | :--- |
+| `:shared:core` | Domain models, the pure `GameReducer` and its host `GameStateMachine`, use cases, repository interfaces, string and shop resources |
+| `:shared:data` | Room entities and DAOs, repository implementations |
+| `:sharedUI` | Compose screens, Decompose components, theme, platform services and DI graphs |
+| `:androidApp`, `iosApp/`, `:desktopApp` | Platform entry points |
 
-### Module Structure
-*   **`:shared:core`**:
-    *   **Purpose**: The heart of the application. Contains common utilities, base classes, and core domain logic.
-    *   **Key Dependencies**: `kotlinx-coroutines`, `kotlinx-serialization`, `kermit` (logging).
-*   **`:shared:data`**:
-    *   **Purpose**: Data layer implementation. Handles persistence and repositories.
-    *   **Key Tech**: `Room KMP` (Database).
-*   **`:sharedUI`**:
-    *   **Purpose**: The massive shared UI module. Contains all screens, components, and view models.
-    *   **Key Tech**: `Compose Multiplatform`, `Decompose`, `Metro`.
+*   **Components** (Decompose) hold screen state as a `StateFlow`, take user intents, and run coroutines in `componentScope`. Composables render state and stay free of logic.
+*   **Game rules** are one pure function, `GameReducer.reduce`; see **[docs/GAME_ENGINE.md](docs/GAME_ENGINE.md)**.
+*   **DI** is Metro, checked at compile time; see **[.agent/rules/di-metro.md](.agent/rules/di-metro.md)**.
 
-### Component-Based MVVM & Unidirectional Data Flow (UDF)
-We use **Decompose** combined with a **State Machine** pattern to implement robust, testable UI logic. See **[GAME_ENGINE.md](docs/GAME_ENGINE.md)** for a deep dive into the state machine.
-
-1.  **Component (State Holder)**:
-    *   Implements the `ComponentContext` interface.
-    *   Holds an instance of a `GameStateMachine` (or similar) to manage complex transitions.
-    *   Exposes `StateFlow<UIState>` for the UI to observe.
-    *   Handles user intents by dispatching actions to the state machine.
-    *   **Lifecycle Safety**: Tied to Decompose lifecycle; state is preserved during config changes but cleared on destruction.
-    *   **Rule**: Use `componentScope` for coroutines, NOT `viewModelScope`.
-2.  **UI (View)**:
-    *   Pure `@Composable` functions.
-    *   Observes state and dispatches events to the Component.
-    *   **Rule**: UI should be dumb. No complex logic in Composables.
-3.  **Side Effects**:
-    *   One-time ephemeral events (e.g., sound, navigation) are broadcast via `Flow` or `Channel`.
+Library versions live in `gradle/libs.versions.toml`.
 
 ---
 
-## ⚡ Tech Stack (2026 Standards)
+## Development Protocols
 
-We stay on the bleeding edge of the Kotlin ecosystem.
+### 1. Version control and commits
+*   Use `jj`, not state-changing git commands; see [AGENTS.md §6](AGENTS.md).
+*   Start a task in its own workspace: `./mm.py task new <feat|fix|refactor|chore> <name>`.
+*   [Conventional Commits](https://www.conventionalcommits.org/): `feat:`, `fix:`, `chore:`, `refactor:`, `docs:`.
 
-| Category       | Technology            | Version | Notes                         |
-| :------------- | :-------------------- | :------ | :---------------------------- |
-| **Language**   | Kotlin                | 2.5.0+  | K2 Mode enabled.              |
-| **UI**         | Compose Multiplatform | 1.13.0+ | Use Strong Skipping mode.     |
-| **Collections**| Immutable Collections | 0.4.0+  | Essential for Strong Skipping.|
-| **DI**         | Metro                 | 1.6+    | Compile-time graph, `AppGraph`.|
-| **Navigation** | Decompose             | 3.6.0+  | Platform-agnostic navigation. |
-| **DB**         | Room KMP              | 2.8.5+  | Type-safe SQLite.             |
-| **Testing**    | Turbine + Mokkery     | -       | Flow testing & compiler-plugin mocking. |
+### 2. Builds
+*   Don't run `assemble` on the root or shared modules; it builds every target.
+*   Fast compile check: `./mm.py build metadata`. Platform compile (also checks the DI graph): `./mm.py build desktop` / `android` / `ios`.
 
----
+### 3. Formatting and static analysis
+*   **Spotless** (ktlint + Compose rules) formats; **Detekt** analyses (`config/detekt/detekt.yml`, baseline in `config/detekt/baseline.xml`).
+*   `./mm.py lint --fix` or `./gradlew spotlessApply detekt`. `./mm.py done` runs both before a commit.
 
-## 📝 Development Protocols
+### 4. Tests
+```bash
+./mm.py test jvm                                            # core, data and sharedUI on the JVM
+./mm.py test                                                # the same, plus the iOS simulator
+./gradlew :sharedUI:jvmTest --tests "*GameComponentTest*"   # one class
+```
+Testing conventions: **[.agent/rules/test-general.md](.agent/rules/test-general.md)**.
 
-To maintain high quality and velocity, please strictly adhere to these protocols.
-
-### 1. Git & Commits
-*   **Conventional Commits**: We use the [Conventional Commits](https://www.conventionalcommits.org/) specification.
-    *   `feat: add new game mode`
-    *   `fix: resolve crash on startup`
-    *   `chore: update gradle dependencies`
-    *   `refactor: simplify game logic`
-
-### 2. Gradle Build Strategy
-*   **Avoid** `assemble` on the root or shared modules, as it builds ALL targets (heavy).
-*   **Preferred Commands**:
-    *   Check compilation: `./gradlew :sharedUI:compileCommonMainKotlinMetadata` (Fast)
-    *   Run Android: `./gradlew :androidApp:installDebug`
-    *   Run Desktop (Dev Harness): `./gradlew :desktopApp:run`
-
-### 3. Static Analysis
-We use **Spotless** for formatting and **Detekt** for code quality.
-*   **Format Code**: `./gradlew spotlessApply`
-*   **Run Check**: `./gradlew detekt`
-
-### 4. Testing
-*   **Run All Tests**: `./mm.py test` (core, data and sharedUI, iOS simulator included)
-*   **Quick JVM run**: `./mm.py test jvm`
-
-### 5. Code Coverage (Kover)
-`koverVerify` enforces the `minBound` set in the root `build.gradle.kts` (currently 60% line coverage). UI, theme and DI code are excluded.
-*   **Generate Report**: `./gradlew koverHtmlReport` (Open `build/reports/kover/html/index.html`)
-*   **Verify Coverage**: `./gradlew koverVerify`
+### 5. Coverage (Kover)
+*   `./mm.py coverage --open` (or `./gradlew koverHtmlReport`) builds the report; `./gradlew koverVerify` checks the floor.
+*   The floor is the `minBound` in `build.gradle.kts` (currently 60%, lowered from 85% while UI code was added).
 
 ---
 
-## 📚 Feature-Specific Guides
+## Further reading
 
-*   **[GAME_ENGINE.md](docs/GAME_ENGINE.md)**: Detailed mapping of the card game engine, states, and flows.
-*   **[docs/balance](docs/balance/README.md)**: Scoring and economy balance reports.
+*   **[docs/GAME_ENGINE.md](docs/GAME_ENGINE.md)**: reducer, host, flows and effects.
+*   **[docs/balance/README.md](docs/balance/README.md)**: scoring and economy simulation.
+*   **[docs/adr/README.md](docs/adr/README.md)**: architecture decisions.
+*   **[tools/audio/README.md](tools/audio/README.md)**: regenerating sound effects.
 
----
+## Working with AI agents
 
-## 🤖 Working with AI Agents
-
-This repository is optimized for **AI-Agentic Development**.
-
-*   **`AGENTS.md`**: Serves as the **Project Dashboard** for agents. It provides high-level context, checklists, and commands.
-*   **`.agent/rules/`**: The **Source of Truth** for detailed coding standards, architectural rules, and prohibited patterns.
-*   **Context**: When working with an AI (like Antigravity), encourage it to read `AGENTS.md` first, then check specific rules in `.agent/rules/`.
+*   **[AGENTS.md](AGENTS.md)** is the entry point for every agent (Claude Code, Gemini, Antigravity, Jules).
+*   **[.agent/rules/](.agent/rules/INDEX.md)** holds the coding standards by area; `.agent/workflows/` and `.agent/skills/` hold reusable procedures.
 
 ---
 
-## 🚫 The "Kill List" (Prohibited Patterns)
+## Prohibited patterns
 
-*   ❌ `viewModelScope` -> ✅ Use `componentScope`
-*   ❌ `java.*` / `android.*` in shared code -> ✅ Use `kotlinx.*` or `expect/actual`
-*   ❌ Hardcoded Strings -> ✅ Use `Res.string.my_key`
-*   ❌ `!!` (Null Assertions) -> ✅ Use `requireNotNull()` or `?.`
-*   ❌ Mutable Collections in State -> ✅ Use `kotlinx.collections.immutable`
-*   ❌ `ConstraintLayout` (in Compose) -> ✅ Use `Column`, `Row`, `Box` (better performance)
-*   ❌ Logic in UI -> ✅ Move to `Component` or `StateMachine`
-
----
-
-Welcome aboard! 🚀 If you have questions, check the `docs/` folder or ask in the team channel.
+*   ❌ `viewModelScope` → ✅ `componentScope`
+*   ❌ `java.*` / `android.*` in shared code → ✅ `kotlinx.*` or an interface with platform implementations
+*   ❌ Hardcoded strings → ✅ `Res.string.my_key`
+*   ❌ Hardcoded colours and fonts → ✅ `PokerTheme` tokens
+*   ❌ `!!` → ✅ `requireNotNull()` or `?.`
+*   ❌ Mutable collections in state → ✅ `kotlinx.collections.immutable`
+*   ❌ `ConstraintLayout` in Compose → ✅ `Column`, `Row`, `Box`
+*   ❌ Logic in UI → ✅ the component, a use case, or `GameReducer`

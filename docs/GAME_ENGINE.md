@@ -8,7 +8,7 @@ The game engine is built on a **unidirectional data flow** architecture, often r
 
 *   **State**: Single source of truth, immutable.
 *   **Actions**: Inputs/Intents that trigger state changes.
-*   **Effects**: One-off side effects (sounds, vibration, navigation) emitted to the UI.
+*   **Effects**: One-off side effects (sounds, vibration, timer and score updates) emitted to the UI.
 *   **Logic**: One pure function, `GameReducer.reduce(snapshot, action, random)`, returns the next snapshot, the effects and any commands (timers and delayed actions) for the host to run.
 
 ### Key Components
@@ -22,23 +22,29 @@ The game engine is built on a **unidirectional data flow** architecture, often r
 | **`MemoryGameState`**  | Immutable data model representing the game state.                 | `shared/core/.../models/MemoryGameState.kt` |
 | **`GameFactory`**      | Creates initial game state.                                       | `shared/core/.../services/GameFactory.kt`   |
 | **`MatchEvaluator`**   | Evaluates card matches and flips.                                 | `shared/core/.../services/MatchEvaluator.kt`|
-| **`ScoringCalculator`** | Calculates scores, bonuses and chip payouts.                    | `shared/core/.../ScoringCalculator.kt`      |
+| **`ScoringCalculator`** | Calculates scores, final bonuses and chip payouts.               | `shared/core/.../ScoringCalculator.kt`      |
 | **`MutatorEngine`**    | Applies game mutators (e.g., Daily Challenge).                    | `shared/core/.../services/MutatorEngine.kt` |
-| **`GameAction`**       | Sealed class representing inputs (e.g., `FlipCard`, `Tick`).      | `shared/core/.../GameEvents.kt`             |
-| **`GameEffect`**       | Sealed class representing outputs (e.g., `PlayFlipSound`).        | `shared/core/.../GameEvents.kt`             |
+| **`GameAction`**       | Inputs: `StartGame`, `FlipCard`, `ProcessMismatch`, `Tick`, `ClearComment`. | `shared/core/.../GameEvents.kt`             |
+| **`GameEffect`**       | Outputs, e.g. `PlayFlipSound`, `PlayMatchSound(combo)`, `TimeGain`, `GameWon`. | `shared/core/.../GameEvents.kt`             |
+| **`GameDomainEvent`**  | What a flip resolved to; the reducer maps it to effects.          | `shared/core/.../models/GameDomainEvent.kt` |
 
 ---
 
 ## 2. Game State (`MemoryGameState`)
 
-The `MemoryGameState` is an immutable data class. Key properties include:
+`MemoryGameState` (`shared/core/.../models/MemoryGameState.kt`) is an immutable, serializable data class. The fields that drive play:
 
-*   **`cards`**: List of `CardState` (Face Up, Matched, Error, etc.).
-*   **`mode`**: `TIME_ATTACK` or `DAILY_CHALLENGE`.
-*   **`score`**: Current score.
-*   **`comboMultiplier`**: Multiplier for consecutive matches (Heat Mode).
-*   **`isGameOver` / `isGameWon`**: End-game flags.
-*   **`config`**: `ScoringConfig` (points per match, penalties, etc.).
+*   **`cards`**: `PersistentList<CardState>`; each card carries `isFaceUp`, `isMatched` and `isError`.
+*   **`mode`**: `TIME_ATTACK` or `DAILY_CHALLENGE`. **`difficulty`** and **`pairCount`** set the board.
+*   **`moves`**, **`score`**, **`currentPot`**: progress. A mismatch takes a share of the pot (`potMismatchPenalty`).
+*   **`comboMultiplier`**: consecutive matches. Heat Mode is on once a match brings it to `heatModeThreshold` (3). The Nuts fires when the combo before a match is above `theNutsThreshold` (6), so on the match that reaches 8x; the winning match counts as `GameWon` instead.
+*   **`activeMutators`**: Daily Challenge mutators (`BLACKOUT`, `MIRAGE`).
+*   **`isHeatShieldAvailable`**: the Heat Shield shop feature, used once per game.
+*   **`seed`**: replays the same deal from a deep link.
+*   **`isGameOver` / `isGameWon`**: end-game flags.
+*   **`config`**: `ScoringConfig`, every tuning number. A saved game keeps the config it started with.
+
+Time is not in `MemoryGameState`: `GameSnapshot` pairs the game with `time` (seconds left in Time Attack, seconds elapsed in Daily Challenge).
 
 ---
 
@@ -46,7 +52,7 @@ The `MemoryGameState` is an immutable data class. Key properties include:
 
 ### 3.1 Card Flip Flow
 
-This is the core interaction loop.
+`MatchEvaluator.flipCard` returns the new state and a `GameDomainEvent`; the reducer turns the event into effects and commands.
 
 ```mermaid
 sequenceDiagram
@@ -58,37 +64,35 @@ sequenceDiagram
     GSM->>Logic: reduce(snapshot, FlipCard(id))
     Logic-->>GSM: (snapshot, effects, commands)
 
-    alt 1st Card Flipped
-        GSM->>GSM: Update State
-        GSM->>UI: Effect(PlayFlipSound)
-    else 2nd Card Flipped (Match Analysis)
-        GSM->>GSM: Update State
-        
-        alt Match Success
-            GSM->>UI: Effect(PlayMatchSound)
-            GSM->>UI: Effect(VibrateMatch)
-            opt The Nuts / Heat Mode
-                GSM->>UI: Effect(PlayTheNutsSound / VibrateHeat)
-            end
-            opt Time Attack
-                GSM->>GSM: Add Time Bonus
-                GSM->>UI: Effect(TimeGain)
-            end
-            opt Game Won
-                GSM->>GSM: Stop Timer, Apply Bonuses
-                GSM->>UI: Effect(GameWon)
-            end
-        else Mismatch
-            GSM->>UI: Effect(PlayMismatch)
-            GSM->>UI: Effect(VibrateMismatch)
-            GSM->>GSM: Command ScheduleMismatchReset(1s)
-
-            note right of GSM: The host waits, then dispatches
-
-            GSM->>GSM: dispatch(ProcessMismatch)
+    alt First card (CardFlipped)
+        GSM->>UI: PlayFlipSound
+    else Pair matched (MatchSuccess / TheNutsAchieved)
+        GSM->>UI: PlayFlipSound, VibrateMatch, PlayMatchSound(combo)
+        opt The Nuts
+            GSM->>UI: PlayTheNutsSound
         end
+        opt Heat Mode (combo >= 3, not The Nuts)
+            GSM->>UI: VibrateHeat
+        end
+        opt Time Attack
+            GSM->>UI: TimerUpdate, TimeGain(3 + 2 per combo step)
+        end
+    else Last pair matched (GameWon)
+        GSM->>UI: PlayFlipSound, VibrateMatch, PlayMatchSound(combo)
+        GSM->>GSM: StopTimer, apply final bonuses
+        GSM->>UI: EarnCurrency, PlayWinSound, VibrateMatch, GameWon
+    else Mismatch (MatchFailure)
+        GSM->>UI: PlayFlipSound, PlayMismatch, VibrateMismatch
+        GSM->>GSM: ScheduleMismatchReset
+    else Mismatch absorbed (HeatShieldUsed)
+        GSM->>UI: PlayFlipSound, HeatShieldUsed
+        GSM->>GSM: ScheduleMismatchReset
     end
+
+    note right of GSM: After the delay (1 s, 0.5 s under Blackout) the host dispatches ProcessMismatch
 ```
+
+Mutators (`MutatorEngine.applyMutators`) run after every pair, matched or not; Mirage swaps two unmatched cards every five moves. The Heat Shield works only with a combo running: it keeps the combo and the pot, but the cards still turn back and Time Attack still takes its penalty.
 
 ### 3.2 Process Mismatch Flow
 
@@ -97,19 +101,22 @@ Handles the cleanup after a failed match attempt.
 ```mermaid
 graph TD
     A[Action: ProcessMismatch] --> B{Game Mode?}
-    
-    B -- Time Attack --> C[Apply Time Penalty]
-    C --> D{Time <= 0?}
-    D -- Yes --> E[State: Game Over]
-    E --> F[Effect: PlayLoseSound]
+
+    B -- Time Attack --> C[Time -2 s: TimerUpdate, TimeLoss]
+    C --> D{Time = 0?}
+    D -- Yes --> E[StopTimer, VibrateWarning, PlayLoseSound]
+    E --> F[State: Game Over, score 0, effect GameOver]
     D -- No --> G[Continue]
-    
+
     B -- Daily Challenge --> G
-    
-    G --> H[Logic: resetUnmatchedCards]
-    H --> I[Cards: Face Down & Clear Error]
-    I --> J[Update State]
+
+    G --> H[MatchEvaluator.resetUnmatchedCards]
+    H --> I[Cards face down, errors cleared]
 ```
+
+### 3.3 Timer
+
+`GameTimer` dispatches `Tick` every second. In Time Attack the clock counts down, vibrating (`VibrateTick`) from 5 seconds left and ending the game at 0 as above. In Daily Challenge it counts up.
 
 ---
 
@@ -122,7 +129,7 @@ graph TD
 *   Randomness (Mirage swaps, dealer comments) comes in through a `Random` parameter, so a seeded game replays exactly.
 *   Anything that has to happen later is returned as a `GameCommand`: `StartTimer`, `StopTimer`, and `ScheduleMismatchReset`.
 *   Once the game is over every action is ignored.
-*   On load, `GameReducer.initialize` repairs a game saved mid-turn: a pending mismatch gets its reset (and Time Attack penalty) scheduled, and cards left face up by a scan in an older version turn back over at once.
+*   On load, `GameReducer.initialize` repairs a game saved mid-turn: a pending mismatch gets its reset (and Time Attack penalty) scheduled, and any other face-up pair (left by a card-scan feature that has since been removed) turns back over at once.
 
 ### Host
 *   **Ordering**: actions go through one channel and are reduced one at a time, in the order they were dispatched.
@@ -140,12 +147,21 @@ Effects go through a buffered channel, so effects sent before the UI starts coll
 
 ## 5. Event Dictionary
 
-Mapping of internal Domain Events to resulting Side Effects.
+What each `GameDomainEvent` emits. Time Attack effects are marked TA.
 
-| Domain Event      | Resulting Effects                                             |
-| :---------------- | :------------------------------------------------------------ |
-| `CardFlipped`     | `PlayFlipSound`                                               |
-| `MatchSuccess`    | `PlayMatchSound`, `VibrateMatch`, `TimerUpdate` (Time Attack) |
-| `TheNutsAchieved` | `PlayTheNutsSound`, `VibrateMatch`, `TimerUpdate`             |
-| `MatchFailure`    | `PlayMismatch`, `VibrateMismatch`                             |
-| `GameWon`         | `PlayWinSound`, `VibrateMatch`, `GameWon`                     |
+| Domain Event      | Effects | Commands |
+| :---------------- | :------ | :------- |
+| `CardFlipped`     | `PlayFlipSound` | |
+| `MatchSuccess`    | `PlayFlipSound`, `VibrateMatch`, `PlayMatchSound(combo)`, `VibrateHeat` (combo ≥ 3), `TimerUpdate` + `TimeGain` (TA) | |
+| `TheNutsAchieved` | `PlayFlipSound`, `VibrateMatch`, `PlayMatchSound(combo)`, `PlayTheNutsSound`, `TimerUpdate` + `TimeGain` (TA) | |
+| `MatchFailure`    | `PlayFlipSound`, `PlayMismatch`, `VibrateMismatch` | `ScheduleMismatchReset` |
+| `HeatShieldUsed`  | `PlayFlipSound`, `HeatShieldUsed` | `ScheduleMismatchReset` |
+| `GameWon`         | `PlayFlipSound`, `VibrateMatch`, `PlayMatchSound(combo)`, `EarnCurrency`, `PlayWinSound`, `VibrateMatch`, `GameWon` | `StopTimer` |
+
+Effects from other actions:
+
+| Action | Effects |
+| :----- | :------ |
+| `Tick` | `TimerUpdate`; TA only: `VibrateTick` at 5 s or less; at 0 s `VibrateWarning`, `PlayLoseSound`, `GameOver` (+ `StopTimer`) |
+| `ProcessMismatch` | TA only: `TimerUpdate`, `TimeLoss`, and the time-out effects if the penalty empties the clock |
+| `StartGame` | none (`StartTimer` command) |

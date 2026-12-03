@@ -3,58 +3,23 @@ trigger: glob
 globs: ["**/gradle.properties", "**/*.gradle.kts", "**/*.toml"]
 ---
 
-# 🐘 Gradle 2026 Best Practices
+# Gradle
 
-Follow these rules for all `gradle.properties` files in 2026 to ensure maximum performance, stability, and compatibility with Kotlin 2.5+ and Compose Multiplatform 1.13+.
+The root `gradle.properties` is the reference; keep these properties as they are unless a measured build problem says otherwise.
 
-## 1. Core Performance Flags
-- `org.gradle.jvmargs`: Minimum 8GB for modern KMP projects. Use `-XX:+UseParallelGC` for better build performance.
-- `org.gradle.caching=true`: Always enable the build cache.
-- `org.gradle.configuration-cache=true`: Mandatory for fast iterative builds.
-- `org.gradle.parallel=true`: Ensure tasks run in parallel.
+## Keep on
+- `org.gradle.caching`, `org.gradle.configuration-cache`, `org.gradle.parallel`: required for fast incremental builds.
+- `android.nonTransitiveRClass=true`.
+- `compose.resources.generateResClass=always`: library modules (`:shared:core`) generate their `Res` class.
 
-## 2. Project Isolation (The 2026 Standard)
-Project Isolation is critical for large-scale performance and IDE responsiveness.
-- `org.gradle.unsafe.isolated-projects=true`: Enable this once plugins are compatible.
+## Not yet
+- `org.gradle.unsafe.isolated-projects` stays commented out until Mokkery and Compose Hot Reload support it.
 
-## 3. Kotlin & KMP Ergonomics
-- `kotlin.daemon.jvmargs`: Match the Gradle JVM args (e.g., `-Xmx8G`).
-- KSP 2.3+ is KSP2-only, so `ksp.useKSP2` is no longer needed; only add `kotlin.incremental.wasm` if a wasm target exists.
+## Avoid
+- `org.gradle.configureondemand=true` (breaks configuration cache).
+- `kotlin.mpp.enableCompatibilityMetadataVariant`.
+- `android.defaults.buildfeatures.buildconfig` (removed in AGP 9); set `buildConfig` per module in `build.gradle.kts` if needed.
 
-## 4. Android & Compose Multiplatform
-- `android.nonTransitiveRClass=true`: Faster builds, less R class pollution.
-- `android.defaults.buildfeatures.buildconfig=false`: [DEPRECATED in AGP 9.0] Disable `BuildConfig` in `build.gradle.kts` instead.
-
-- `compose.resources.generateResClass=always`: Ensures consistent resource class generation for library modules.
-
-## 5. Prohibited Properties
-- Avoid `org.gradle.configureondemand=true` as it is incompatible with Configuration Cache / Project Isolation.
-- Avoid legacy `kotlin.mpp.enableCompatibilityMetadataVariant`.
-
-## Template `gradle.properties` (2026)
-```properties
-# Gradle Core
-org.gradle.jvmargs=-Xmx8G -XX:+UseParallelGC -Dfile.encoding=UTF-8
-org.gradle.caching=true
-org.gradle.configuration-cache=true
-org.gradle.daemon=true
-org.gradle.parallel=true
-
-# Project Isolation (Experimental/Stable in 2026)
-org.gradle.unsafe.isolated-projects=true
-
-# Kotlin
-kotlin.daemon.jvmargs=-Xmx8G
-kotlin.native.jvmArgs=-Xmx8G
-kotlin.daemon.performance.metrics=true
-
-# KSP
-ksp.incremental=true
-
-# Android
-android.nonTransitiveRClass=true
-android.defaults.buildfeatures.buildconfig=false
-
-# Compose Multiplatform
-compose.resources.generateResClass=always
-```
+## Dependencies
+- Add versions and libraries to `gradle/libs.versions.toml` and reference them as `libs.*`; no hardcoded coordinates in build scripts.
+- Bump dependencies in a commit of their own (`chore(deps): ...`) and run `./mm.py build android` and `./mm.py build ios` afterwards.

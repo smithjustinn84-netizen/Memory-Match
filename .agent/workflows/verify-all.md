@@ -2,28 +2,29 @@
 description: Run all quality checks and tests
 ---
 
-# 🚀 Full Project Verification
+# Full Project Verification
 
-Execute this workflow to ensure the codebase is clean, formatted, and all tests pass.
+Run before declaring a change finished.
 
 // turbo-all
 
-1. **Apply Formatting**:
+1. **Format and analyse**:
    ```bash
-   ./gradlew spotlessApply
+   ./mm.py done
    ```
 
-2. **Run Static Analysis**:
+2. **Tests** (shared logic, data and UI on the JVM):
    ```bash
-   ./gradlew detekt
+   ./mm.py test jvm
    ```
 
-3. **Run All Unit Tests**:
+3. **Compile the platform graphs**:
    ```bash
-   ./mm.py test
+   ./mm.py build desktop
+   ./mm.py build android
    ```
 
-4. **Verify Build**:
+4. **iOS** (when `iosMain` or shared UI changed):
    ```bash
-   ./gradlew :androidApp:assembleDebug
+   ./mm.py build ios
    ```

@@ -3,65 +3,48 @@ trigger: glob
 globs: ["**/*Test.kt"]
 ---
 
-# 🧱 Decompose Testing Standards
+# Decompose Component Tests
 
-Testing Decompose components requires manual control over the `Lifecycle` and mocking the `ComponentContext`.
+## 1. Base class
+Component tests extend `BaseComponentTest` (`sharedUI/src/commonTest/.../test/`). It provides a `StandardTestDispatcher`, sets `Dispatchers.Main`, and a `MokkeryTestContext` (`context`) with mocked repositories, services and the `*Dependencies` bundles.
 
-## 1. Lifecycle Management
-Use `LifecycleRegistry` to drive the component through its states.
+## 2. Lifecycle
+`BaseComponentTest.runTest { lifecycle -> }` runs the test on the class's dispatcher and hands it a created `LifecycleRegistry` (see `runComponentTest` in `DecomposeTestUtils.kt`). Build the component inside it:
 
 ```kotlin
-private lateinit var lifecycle: LifecycleRegistry
+class StatsComponentTest : BaseComponentTest() {
+    private fun createComponent(lifecycle: Lifecycle) =
+        DefaultStatsComponent(
+            componentContext = DefaultComponentContext(lifecycle = lifecycle),
+            leaderboardRepository = context.leaderboardRepository,
+            logger = context.logger,
+            onBackClicked = {},
+        )
 
-@BeforeTest
-fun setUp() {
-    lifecycle = LifecycleRegistry()
-    lifecycle.onCreate() // Required for component initialization
-}
-
-@AfterTest
-fun tearDown() {
-    lifecycle.onDestroy()
+    @Test
+    fun `initial state is correct`() =
+        runTest { lifecycle ->
+            val component = createComponent(lifecycle)
+            testDispatcher.scheduler.runCurrent()
+            // assert on component.state.value
+        }
 }
 ```
 
-## 2. Component Initialization
-Always initialize the component within the test method or a specialized helper to ensure the `Lifecycle` is ready.
+## 3. Navigation
+Build the root with `context.appGraph` and assert against the active child of the `ChildStack`:
 
 ```kotlin
-private fun createComponent(): MyComponent {
-    return DefaultMyComponent(
+runTest { lifecycle ->
+    val root = DefaultRootComponent(
         componentContext = DefaultComponentContext(lifecycle = lifecycle),
-        // ... dependencies
+        appGraph = context.appGraph,
     )
-}
-```
-
-## 3. Navigation Testing
-Navigation is driven by the `ChildStack`. Assert against the `active` child instance.
-
-```kotlin
-@Test
-fun `navigating from Start to Game`() {
-    val root = DefaultRootComponent(DefaultComponentContext(lifecycle), appGraph)
-    
-    val startChild = root.childStack.value.active.instance as RootComponent.Child.Start
-    startChild.component.onStartGame()
-    
+    val start = root.childStack.value.active.instance as RootComponent.Child.Start
+    start.component.onStartGame()
     assertTrue(root.childStack.value.active.instance is RootComponent.Child.Game)
 }
 ```
 
-## 4. StateFlow Assertion (Turbine)
-Most components use `StateFlow`. Use Turbine's `test` extension.
-
-```kotlin
-component.state.test {
-    assertEquals(InitialState, awaitItem())
-    component.onAction()
-    assertEquals(UpdatedState, awaitItem())
-}
-```
-
-## 5. Coroutine Dispatchers
-Inject `CoroutineDispatchers` and use `StandardTestDispatcher` in tests to ensure deterministic execution, especially when using `testScheduler.advanceTimeBy()`.
+## 4. State
+Components expose `StateFlow`. Use Turbine (see [test-turbine.md](test-turbine.md)) and advance the test dispatcher instead of real delays.

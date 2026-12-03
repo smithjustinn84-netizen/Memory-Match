@@ -52,23 +52,23 @@ Memory-Match goes beyond a simple card game by introducing high-stakes mechanics
 
 ### 🔥 Combo-Driven "Heat" System
 Success breeds intensity. By matching multiple pairs in quick succession, you build a **Combo Multiplier**.
-*   **Activation**: Reach a `Combo x4` or higher to trigger **Heat Mode**.
+*   **Activation**: Reach a `3x` combo to trigger **Heat Mode**. Keep it going to an `8x` combo and you hit **The Nuts**, with its own sound and bonus (the winning match never counts, so it needs a board bigger than eight pairs).
 *   **Visual Transformation**: The felt cross-fades from green to ember red, with amber accents and coal-black card backs.
 *   **Tactile Feedback**: Haptics become significantly more pronounced, making every match feel explosive.
-*   **Rewards**: High combos in Time Attack grant massive "Mega Bonus" time gains, essential for high-score runs.
+*   **Rewards**: In Time Attack every match adds time (3 seconds, plus 2 more for each step of the combo), so long streaks keep a run alive. A mismatch costs 2 seconds.
 
 ### ✨ Key Features
 *   **The Shop**: Spend your hard-earned chips on exclusive **Card Backs** (11 themes), **Card Faces** (6 skins), and **Power-up Features** (**Four Color Deck**, **Heat Shield**, **Third Eye**) to customize your deck and gameplay, then switch between unlocked cosmetics in Settings.
-*   **Peek Mode**: Get a quick glimpse of the cards before the game starts (if enabled).
-*   **Poker-Style Commentary**: A dynamic Dealer personality providing context-aware commentary ("River Magic!", "Pot Odds!", "All In!") based on your gameplay.
-*   **High-Fidelity Audio**: Custom **Polyphonic Sound Engine** supporting simultaneous SFX playback (iOS/Android) and rich environmental audio.
-*   **Aurora Ambient Effects**: Beautiful, procedural "Northern Lights" background effects that react to game state and "Heat" levels.
-*   **Tactile Haptics**: Professional grade, platform-optimized haptic feedback (CoreHaptics on iOS, VibratorManager on Android) for every interaction.
+*   **Peek Mode**: Get a 3-second look at the cards before the game starts (toggle in Settings).
+*   **Poker-Style Commentary**: A dealer who comments on your play ("River magic!", "Good Pot Odds!", "Flopped a set!").
+*   **Card Room Audio**: Sound effects generated from code (`tools/audio/generate_sfx.py`, see [ADR 0001](docs/adr/0001-synthesised-sound-effects.md)), played with overlapping voices on Android (SoundPool) and iOS (AVAudioPlayer pools). The match sound climbs in pitch with the combo.
+*   **Heat Effects**: A flame shader rises behind the board in Heat Mode; the menu screens (Settings, Shop, Stats) use a slow aurora background.
+*   **Tactile Haptics**: Haptic feedback for every interaction (UIKit feedback generators on iOS, VibratorManager on Android), stronger in Heat Mode.
 *   **State Persistence**: Your progress is automatically saved locally using **Room KMP**, allowing you to resume any game exactly where you left off.
-*   **Deep-Linked Replays**: Share specific game configurations via deep links (`memorymatch://game?seed=...`). Every game generates a unique seed for sharing exact card layouts.
-*   **Rewarded Ads**: Integrated "Panic Button" in Time Attack mode to gain bonus time by watching a rewarded ad (Android/iOS). See **[REWARDED_ADS_GUIDE.md](docs/REWARDED_ADS_GUIDE.md)**.
-*   **Comprehensive Stats**: Track your best scores, fastest times, and total moves across all difficulty levels and game modes.
-*   **Debug Menu**: Built-in debug screen (`DebugContent`) available in debug builds (`desktopApp` / Android debug) for testing rewarded ads and player economy.
+*   **Deep-Linked Replays**: Copy a link to the current deal (`memorymatch://game?mode=...&pairs=...&seed=...`); opening it replays the same card layout. Daily Challenge links ignore the seed, since everyone already shares that board.
+*   **Rewarded Ads** (Android): watch an ad to double a finished game's chips, or to earn chips in the Shop. iOS has no ads SDK linked yet, and both platforms still use Google's test IDs.
+*   **Stats & High Scores**: Best score, fastest time and games played for each difficulty, plus a leaderboard per mode and difficulty with score, time and moves.
+*   **Debug Menu**: A debug screen (`DebugContent`) in debug builds on every platform, for testing rewarded ads and the player economy.
 
 ---
 
@@ -148,10 +148,10 @@ We use a **Component-Based MVI** pattern powered by **Decompose**, ensuring stri
 | Module           | Responsibility                                                                             |
 | :--------------- | :----------------------------------------------------------------------------------------- |
 | `:shared:core`   | The "Brain". Contains domain models, pure `GameReducer`, `GameStateMachine`, and use cases.|
-| `:shared:data`   | The "Memory". Manages the `Room` database and repositories.                                |
+| `:shared:data`   | The "Memory". Room entities, DAOs and repository implementations (each platform builds the database in `sharedUI`). |
 | `:sharedUI`      | The "Body". All `Compose` UI, `Decompose` components, and platform abstractions.           |
 | `:androidApp`    | Android entry point, `AndroidManifest`, and specific platform initialization.              |
-| `iosApp/`        | iOS Swift entry point and Xcode project (built by Xcode, not a Gradle module).             |
+| `iosApp/`        | Xcode project (not a Gradle module) hosting the shared UI on iOS.                          |
 | `:desktopApp`    | Development-only JVM harness (UI inspection & JVM testing; no-op audio/haptics/ads).       |
 
 ---
@@ -166,7 +166,7 @@ We use a **Component-Based MVI** pattern powered by **Decompose**, ensuring stri
 | **DI**          | **Metro**                 | 1.6.1       | Compile-time dependency graph, KMP-native           |
 | **Navigation**  | **Decompose**             | 3.6.2       | Lifecycle-aware, platform-agnostic navigation       |
 | **Persistence** | **Room (KMP)**            | 2.8.5       | Type-safe SQLite, Bundled Drivers                   |
-| **Testing**     | **Turbine + Mokkery**     | 1.2.1 / 3.7.0 | Flow-first testing, compiler-plugin mocking       |
+| **Testing**     | **Turbine + Mokkery**     | 1.2.1 / 3.7.0 | Flow-first testing, KSP-based mocking             |
 
 ---
 
@@ -189,15 +189,23 @@ Quality is baked into the foundation. We use a multi-layered testing approach to
 ### 🛠 Test Suite
 - **Shared Domain & Data**: Logic is tested in `commonTest` using **Mokkery** for mocking and **Turbine** for asynchronous Flow validation.
 - **Component Tests**: Decompose components are tested in isolation, validating state transitions and side effects.
-- **Platform Unit Tests**: Specific implementations (e.g., Room migrations, Android-specific logic) have dedicated tests in their respective modules.
+- **Game Rules**: `GameReducerTest` tests the pure reducer directly; `GameStateMachineCharacterizationTest` records full effect sequences through the host.
+- **Balance**: `shared/core/src/jvmTest/.../balance/` simulates players of different skill through the real reducer (see [docs/balance](docs/balance/README.md)).
+- **Rendering**: `sharedUI/src/jvmTest` renders card art, icons, textures and the splash transition headlessly; `GamePerformanceTest` counts redraws per frame.
 
 ### 🚀 Running Tests
-All tests live in `:shared:core`, `:shared:data` and `:sharedUI`. Run them with a single command:
 ```bash
+# Game logic, data, components and rendering on the JVM (the quick check)
+./mm.py test jvm
+
+# The same suites on the JVM and the iOS simulator
 ./mm.py test
+
+# One class
+./gradlew :sharedUI:jvmTest --tests "*StatsComponentTest*"
 ```
 
-`./mm.py test` covers the JVM and iOS simulator targets; `./mm.py test jvm` is the quick JVM-only run. A single module works too, e.g. `./gradlew :shared:core:jvmTest`.
+The app modules have no tests of their own.
 
 ---
 
@@ -230,15 +238,10 @@ We use **Kotlinx Kover** to measure and enforce test coverage across our KMP mod
 
 | Command                     | Description                                                  |
 | :-------------------------- | :----------------------------------------------------------- |
-| `./mm.py coverage`          | Generates and opens the Kover coverage report.               |
+| `./mm.py coverage [--open]` | Generates the Kover report; `--open` opens it in a browser.  |
 | `./gradlew koverHtmlReport` | Generates a comprehensive HTML coverage report.              |
 | `./gradlew koverVerify`     | Verifies that the code coverage meets the defined threshold. |
 | `./gradlew koverXmlReport`  | Generates an XML report (useful for CI/CD integration).      |
-
-### 📚 Detailed Documentation
-For more information on our coverage strategy, metrics, and best practices, please refer to:
-- **[KOVER_COVERAGE_SUMMARY.md](docs/KOVER_COVERAGE_SUMMARY.md)**: A high-level overview of our coverage improvements.
-- **[KOVER_COVERAGE_RESEARCH.md](docs/KOVER_COVERAGE_RESEARCH.md)**: In-depth research on KMP coverage, Kover limitations, and our coverage strategy.
 
 ---
 
@@ -246,10 +249,9 @@ For more information on our coverage strategy, metrics, and best practices, plea
 
 This repository is **Agent-Ready**, designed to be seamlessly navigated and extended by AI coding assistants.
 
-- **[AGENTS.md](AGENTS.md)**: Serves as the **Immutable Source of Truth** for the project. It outlines the architectural foundation, Metro DI & GameReducer patterns, and platform-specific constraints that agents must follow.
-- **[.agent/rules](.agent/rules)**: Contains granular, context-specific instructions and linting rules (see **[INDEX.md](.agent/rules/INDEX.md)**). These rules ensure that AI-generated code adheres to the project's strict standards for Compose Multiplatform, Decompose, and Clean Architecture.
-
-If you are using an AI coding assistant (like Cursor, Windsurf, or Antigravity), ensure it indexes these files to maintain high-quality, idiomatic contributions.
+- **[AGENTS.md](AGENTS.md)**: the entry point for every agent: scope, the `mm.py` CLI, the Card Room design system, how to verify changes, and Jujutsu version control. Claude Code, Jules and others read it directly.
+- **[GEMINI.md](GEMINI.md)**: the architecture brief (modules, engine, DI, data). Gemini CLI loads it with `.gemini/GEMINI.md`.
+- **[.agent/rules](.agent/rules/INDEX.md)**: coding standards by area, with front matter that tells Antigravity when to load each one. `.agent/workflows/` and `.agent/skills/` hold reusable procedures.
 
 ---
 

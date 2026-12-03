@@ -1,44 +1,39 @@
-# 🤖 Agent Best Practices: Memory-Match
+# Agent Best Practices: Memory-Match
 
-To be an elite agent in this repository, follow these best practices for context management and workflow.
-
----
-
-## 🧭 1. Follow Progressive Disclosure
-
-Do not attempt to ingest the entire codebase. **Drill down only when needed.**
-
-1.  **Start at [AGENTS.md](../AGENTS.md)** to understand the project soul and available tools.
-2.  **Run `./mm.py context`** to get the current signal on what has changed or what you are working on.
-3.  **Consult the [Rules Index](rules/INDEX.md)** to find the exact standard for your current layer (UI, Data, Logic).
-4.  **Check [GEMINI.md](../GEMINI.md)** only if you need to understand core state machines or complex DSLs.
+How to work in this repository without wasting context or stepping on other agents.
 
 ---
 
-## 🛠️ 2. Leverage the CLI (`mm.py`)
+## 1. Read only what the task needs
 
-The CLI is your "force multiplier". **Always use it.**
-
-*   **Task Isolation**: Use `./mm.py task new` to create a dedicated worktree. This prevents context pollution from previous tasks.
-*   **Context Generation**: Use `./mm.py context` to bootstrap your understanding of a task. It highlights impacted modules and recent history.
-*   **Quality Gates**: Never ask the user "is this okay?" before running `./mm.py done`. This command runs linting and formatting automatically.
-
----
-
-## 📏 3. Maintain the Context
-
-When you add a new feature:
-1.  Update the **[Feature Creation Checklist](rules/feature-creation.md)** if you find a new pattern.
-2.  If you create a new rule file, add it to the **[Rules Index](rules/INDEX.md)**.
-3.  Keep `GEMINI.md` focused on "High Intelligence" (Architecture/DSLs) and avoid adding low-level build commands there.
+1.  Start at **[AGENTS.md](../AGENTS.md)**: scope, CLI, design system, version control.
+2.  Run `./mm.py context` to see what the current change touches.
+3.  Open the rule for your layer from the **[Rules Index](rules/INDEX.md)**.
+4.  Read **[GEMINI.md](../GEMINI.md)** or **[docs/GAME_ENGINE.md](../docs/GAME_ENGINE.md)** only when you need the architecture or the game rules.
 
 ---
 
-## 🚫 4. Common Pitfalls to Avoid
+## 2. Use the CLI (`mm.py`)
 
-*   **Platform Leakage**: Ensure no `android.*` or `java.*` imports end up in `commonMain`.
-*   **DI Over-complexity**: Use `context(Service)` for simple dependency access. Avoid complicated constructor injection where possible.
-*   **Ignoring Kover**: Keep coverage above the `minBound` in the root `build.gradle.kts` (60%). Run `./mm.py coverage` to verify.
+*   **Isolation**: other sessions may edit the main checkout at the same time. Check `jj st`; for multi-step work use `./mm.py task new <type> <name>` and work in `../worktrees/<name>`.
+*   **Quality gate**: run `./mm.py done` (Spotless and Detekt) before reporting a code change as finished. Run the tests that cover what you changed.
+*   **Coverage**: `./mm.py coverage`. The Kover floor is the `minBound` in `build.gradle.kts`.
 
 ---
-*Be Proactive. Be Agentic. Be Antigravity.*
+
+## 3. Keep the docs true
+
+*   Found a new pattern while building something? Update the **[Feature Creation Checklist](rules/feature-creation.md)**.
+*   New rule file? Add it to the **[Rules Index](rules/INDEX.md)**.
+*   Don't copy version numbers or lint thresholds into docs; point to `gradle/libs.versions.toml` and `config/detekt/detekt.yml`.
+*   Use relative links. Absolute `file:///` paths break in every other checkout.
+*   Keep `GEMINI.md` about architecture; commands belong in `AGENTS.md`.
+
+---
+
+## 4. Common Pitfalls
+
+*   **Platform leakage**: no `android.*` or `java.*` imports in `commonMain`.
+*   **DI**: dependencies come through Metro constructor injection (see [di-metro.md](rules/di-metro.md)), not service locators or context parameters.
+*   **Scope creep**: the game is feature-complete; don't add modes or mechanics.
+*   **Deleting "unused" code**: search tests and other modules first; `GameCommentGenerator` is called only from `MatchEvaluatorStateHelpers` and is easy to miss.

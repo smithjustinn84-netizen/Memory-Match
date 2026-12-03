@@ -1,37 +1,58 @@
-# 🧠 Memory-Match: Architecture & Intelligence (GEMINI.md)
+# Memory-Match: Architecture
 
-This document is the **Pure Source of Truth** for the "Brain" of Memory-Match. 
-For CLI usage and routing, see **[AGENTS.md](AGENTS.md)**.
-For coding standards, see **[Rules Index (.agent/rules/INDEX.md)](.agent/rules/INDEX.md)**.
+How the app is built. Commands, scope and version control are in **[AGENTS.md](AGENTS.md)**; coding standards in **[.agent/rules/INDEX.md](.agent/rules/INDEX.md)**. Gemini CLI also loads `.gemini/GEMINI.md`, which imports the always-on rules.
 
 ---
 
-## 🚀 1. Architecture Overview (Local-First)
+## 1. Modules
 
-Memory-Match follows a **Modular-Core** strategy:
+Local-first and offline: there is no network layer.
 
-- **UI Layer (`sharedUI`)**: Compose Multiplatform + Decompose (lifecycle-aware).
-- **Core Layer (`shared:core`)**: The "Brain". A pure `GameReducer` run by `GameStateMachine`.
-- **Data Layer (`shared:data`)**: The "Memory". Room KMP (local persistence).
-- **DI**: Metro 1.5+ (compile-time graph; `@Inject`, `@Provides`, `AppGraph`).
+| Module | Holds | Package roots |
+| :--- | :--- | :--- |
+| `:shared:core` | Domain models, `GameReducer`, `GameStateMachine`, services, use cases, repository interfaces, `CoreProviders` | `domain/`, `di/`, `utils/` |
+| `:shared:data` | Room database, DAOs, repository implementations, `shop_items.json` loader, `DataProviders` | `data/local/`, `data/repositories/`, `di/` |
+| `:sharedUI` | Compose screens, Decompose components, theme, platform services (audio, haptics, ads), platform graphs | `ui/`, `theme/`, `services/`, `di/` |
+| `:androidApp` | Android entry point; builds `AndroidAppGraph` | |
+| `iosApp` | Xcode project hosting the Compose UI; `IosAppGraph` lives in `sharedUI/src/iosMain` | |
+| `:desktopApp` | Development-only JVM harness with no-op audio, haptics and ads | |
+
+All Kotlin lives under `io.github.smithjustinn`.
 
 ---
 
-## 🧪 2. Game Engine (`:shared:core`)
+## 2. Game Engine (`:shared:core`)
 
 - **Pure reducer**: `GameReducer.reduce(snapshot, action, random)` returns the next `GameSnapshot`, the `GameEffect`s and any `GameCommand`s. All rules live here; test them directly in `GameReducerTest`.
-- **Thin host**: `GameStateMachine` reduces actions one at a time, publishes state, delivers effects, runs commands (timer, delayed actions) and saves.
-- **Every UI event** maps to a `GameAction`.
-- **Heat logic**: managed in the reducer for visuals and haptics.
+- **Thin host**: `GameStateMachine` reduces actions one at a time, publishes state, delivers effects, runs commands (timer, delayed actions) and saves through `GameStateSyncManager`.
+- **Helpers**: `GameFactory` (deal), `MatchEvaluator` (flips and matches), `ScoringCalculator` (points, final bonuses, payouts), `MutatorEngine` (Daily Challenge mutators), `TimeAttackLogic`, `GameCommentGenerator` (dealer lines).
+- **Every UI event** maps to a `GameAction`. Heat mode, combos and time gains are decided in the reducer.
+- **Balance**: `ScoringConfig` holds the tuning numbers; `shared/core/src/jvmTest/.../balance/` simulates players through the real reducer. See [docs/balance/README.md](docs/balance/README.md).
 - Details and flows: **[docs/GAME_ENGINE.md](docs/GAME_ENGINE.md)**.
 
 ---
 
-## 🤖 3. Agent Intelligence Guide
+## 3. UI (`:sharedUI`)
 
-*   **Logic Refactoring**: Analyze `:shared:core` and the `StateMachine` implementation.
-*   **Feature Creation**: Follow the **[Feature Creation Checklist](.agent/rules/feature-creation.md)**.
-*   **Verification**: Always use `./mm.py done` to verify formatting and linting.
+- **Components**: each screen has an `XComponent` interface and a `DefaultXComponent` that implements `ComponentContext`, exposes `StateFlow` state, and launches coroutines in `componentScope`. `DefaultRootComponent` owns the `ChildStack` (start, game, settings, stats, shop, debug).
+- **Content**: `XContent` composables render state and call the component. They hold no game logic.
+- **Effects**: game effects (sound, haptics) reach the UI through the game component; immediate feedback such as a click sound is played from the composable.
+- **Theme**: `PokerTheme` tokens (see AGENTS.md §4). Heat mode swaps the palette.
 
 ---
-*Last Updated: December 2026*
+
+## 4. Dependency Injection (Metro)
+
+- One scope, `AppScope`. Classes you own are `@Inject`, bound to interfaces with `@ContributesBinding(AppScope::class)`.
+- Things you cannot annotate are `@Provides` functions in `CoreProviders`, `DataProviders`, or the per-platform `AndroidUiModule` / `IosUiModule` / `JvmUiModule`.
+- Each platform has one `@DependencyGraph` (`AndroidAppGraph`, `IosAppGraph`, `JvmAppGraph`) that extends `AppGraph`, the UI layer's view of the graph.
+- A missing binding is a compile error in the platform graph. Details: [di-metro.md](.agent/rules/di-metro.md).
+
+---
+
+## 5. Data (`:shared:data`)
+
+- Room KMP with the bundled SQLite driver. Entities, DAOs and `AppDatabase` are in `commonMain`; exported schemas in `shared/data/schemas/`. Migrations shared by every platform are in `addAppMigrations()`.
+- Each platform builds the database in its UI module (file path and query dispatcher differ by platform).
+- Tables: game state (resume), stats, leaderboard, player economy, settings.
+- Shop items come from `shared/core/src/commonMain/composeResources/files/shop_items.json`, not the database.

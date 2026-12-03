@@ -1,47 +1,35 @@
-# 📚 Rules Index: Project Standards
+# Rules Index
 
-To maintain the high quality of the Memory-Match project, follow these specialized rules based on the area you are working on.
+Pick the rules for the area you are changing. Each file's front matter says when tools such as Antigravity load it automatically (`always_on`, a file glob, or `model_decision`).
 
----
+## 1. Always on
+*   **[Core General](core-general.md)**: scope, build protocol, stack, prohibited patterns.
 
-## 🏛️ 1. Core Architecture
-*   **[Core General](core-general.md)**: High-level protocol, Kotlin/Compose versions, and prohibited patterns.
-*   **[Core KMP](core-kmp.md)**: Shared code standards, `expect/actual` usage, and commonMain restrictions.
-*   **[Core Kotlin](core-kotlin.md)**: Idiomatic Kotlin patterns (2026), DSL markers, and error handling.
-*   **[Core Logging](core-logging.md)**: Standardizing Kermit 2.x for unified cross-platform logs.
-*   **[DI Metro](di-metro.md)**: Compile-time dependency injection with Metro and the `AppGraph` interface.
-*   **[DI Room Integration](di-room-integration.md)**: Specific patterns for injecting Room databases into shared logic.
+## 2. Kotlin & architecture
+*   **[Core Kotlin](core-kotlin.md)**: imports, idioms, time APIs.
+*   **[Core KMP](core-kmp.md)**: source sets, interfaces over `expect/actual`.
+*   **[Core Logging](core-logging.md)**: Kermit, no `println`.
+*   **[DI Metro](di-metro.md)**: Metro, `AppGraph`, providers and platform graphs.
 
----
+## 3. UI (`:sharedUI`)
+*   **[UI Compose](ui-compose.md)**: theme, layout, state, audio/haptics events, accessibility.
+*   **[UI Resources](ui-resources.md)**: strings, drawables and fonts via `Res`.
+*   **[UI Android](ui-android.md)**: activity, `Context`, platform services.
+*   **[UI iOS](ui-ios.md)**: Xcode project, interop, platform services.
 
-## 🎨 2. UI Layer (sharedUI)
-*   **[UI Compose](ui-compose.md)**: Compose Multiplatform best practices, state management, and modifiers.
-*   **[UI Resources](ui-resources.md)**: Handing strings, images, and fonts via `Res`.
-*   **[UI Android](ui-android.md)**: Platform-specific hooks for the Android application.
-*   **[UI iOS](ui-ios.md)**: Platform-specific UI considerations for Swift/Compose interop.
+## 4. Data
+*   **[Data Room](data-room.md)**: Room KMP, migrations, database and DAO wiring.
 
----
+## 5. Testing & quality
+*   **[Test General](test-general.md)**: where tests live and how to run them.
+*   **[Test Turbine](test-turbine.md)**: flows and state.
+*   **[Test Mokkery](test-mokkery.md)**: mocking.
+*   **[Test Decompose](test-decompose.md)**: component tests.
+*   **[Core Linting](core-linting.md)**: Spotless + ktlint, Detekt.
 
-## 💾 3. Data
-*   **[Data Room](data-room.md)**: Persistence rules, migrations, and Room KMP usage.
-*   **[Room Schema Sync](data-room-validation.md)**: Steps for every schema change (version bump, migration, migration test).
+## 6. Build & workflows
+*   **[Build Gradle](build-gradle.md)**: `gradle.properties` and dependency rules.
+*   **[Feature Checklist](feature-creation.md)**: layers to touch when reworking a screen or adding a use case.
+*   **[Shop Economy](shop-economy.md)**: pricing shop items, payouts.
 
----
-
-## 🧪 4. Testing & Quality
-*   **[Test General](test-general.md)**: Overall testing strategy and suite organization.
-*   **[Test Turbine](test-turbine.md)**: Validating Flows and state transitions.
-*   **[Test Mokkery](test-mokkery.md)**: Compiler-plugin mocking standards.
-*   **[Test Decompose](test-decompose.md)**: Specialized patterns for lifecycle-aware component testing.
-*   **[Core Linting](core-linting.md)**: Detekt and Spotless configuration.
-*   **[Quality](quality.md)**: Zero-tolerance lint policy and complexity limits.
-
----
-
-## 🛠️ 5. Specialized Workflows
-*   **[Feature Creation](feature-creation.md)**: Mandatory checklist for adding new components.
-*   **[Gradle](build-gradle.md)**: `gradle.properties` and build script conventions.
-*   **[Shop Economy](shop-economy.md)**: Adding items to the in-game shop.
-
----
-*Always start with the Index before researching specific implementations.*
+Workflows in [`../workflows/`](../workflows) (`verify-all`, `new-component`) and skills in [`../skills/`](../skills) build on these rules.

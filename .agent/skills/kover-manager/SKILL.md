@@ -17,7 +17,7 @@ Run the Kover report task to see current metrics:
 ### 1b. (Optional) Use Helper Script
 Maintain coverage easily with the helper script:
 ```bash
-.agent/skills/kover-manager/scripts/manage_coverage.sh
+/Users/justinsmith/.gemini/antigravity/skills/kover-manager/scripts/manage_coverage.sh
 ```
 This generates a detailed HTML report at `build/reports/kover/html/index.html`.
 
@@ -31,7 +31,7 @@ Open the HTML report in a browser (or use the tool to read it) to identify:
 
 #### Domain Logic First
 Prioritize coverage for `shared:core` (domain logic). Use `Turbine` for flows and `Mokkery` for mocking dependencies.
-- **Focus**: `GameReducer`, `ScoringCalculator`, `ScoringConfig`, etc.
+- **Focus**: `GameReducer`, `ScoringCalculator`, `ScoringConfig`, use cases and repositories.
 
 #### Edge Case Testing
 Look for `if` statements and `error` conditions. Write tests specifically for:
