@@ -6,736 +6,493 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.PathBuilder
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
+
+private const val ICON_VIEWPORT = 24.0f
+private const val DEFAULT_STROKE_WIDTH = 1.85f
+private const val CHEVRON_STROKE_WIDTH = 2.0f
+private const val FINE_STROKE_WIDTH = 1.45f
+private const val CHIP_OUTER_STROKE_WIDTH = 1.75f
+private const val CHIP_SPOT_STROKE_WIDTH = 1.95f
+
+private val IconInk = SolidColor(Color.Black)
+
+private fun buildIcon(
+    name: String,
+    block: ImageVector.Builder.() -> Unit,
+): ImageVector =
+    ImageVector
+        .Builder(
+            name = name,
+            defaultWidth = ICON_VIEWPORT.dp,
+            defaultHeight = ICON_VIEWPORT.dp,
+            viewportWidth = ICON_VIEWPORT,
+            viewportHeight = ICON_VIEWPORT,
+        ).apply(block)
+        .build()
+
+private fun ImageVector.Builder.strokePath(
+    strokeWidth: Float = DEFAULT_STROKE_WIDTH,
+    cap: StrokeCap = StrokeCap.Round,
+    join: StrokeJoin = StrokeJoin.Round,
+    pathBuilder: PathBuilder.() -> Unit,
+) {
+    path(
+        fill = null,
+        stroke = IconInk,
+        strokeLineWidth = strokeWidth,
+        strokeLineCap = cap,
+        strokeLineJoin = join,
+        pathBuilder = pathBuilder,
+    )
+}
+
+private fun ImageVector.Builder.fillPath(
+    fillType: PathFillType = PathFillType.NonZero,
+    pathBuilder: PathBuilder.() -> Unit,
+) {
+    path(
+        fill = IconInk,
+        pathFillType = fillType,
+        pathBuilder = pathBuilder,
+    )
+}
+
+private fun PathBuilder.circle(
+    cx: Float,
+    cy: Float,
+    r: Float,
+) {
+    moveTo(cx + r, cy)
+    arcTo(
+        horizontalEllipseRadius = r,
+        verticalEllipseRadius = r,
+        theta = 0f,
+        isMoreThanHalf = true,
+        isPositiveArc = true,
+        x1 = cx - r,
+        y1 = cy,
+    )
+    arcTo(
+        horizontalEllipseRadius = r,
+        verticalEllipseRadius = r,
+        theta = 0f,
+        isMoreThanHalf = true,
+        isPositiveArc = true,
+        x1 = cx + r,
+        y1 = cy,
+    )
+    close()
+}
 
 @Suppress("ktlint:standard:backing-property-naming", "MagicNumber", "LongMethod", "LargeClass")
 object AppIcons {
     private var _chevronLeft: ImageVector? = null
     val ChevronLeft: ImageVector
-        get() {
-            _chevronLeft?.let { return it }
-            return ImageVector
-                .Builder(
-                    name = "ChevronLeft",
-                    defaultWidth = 24.0.dp,
-                    defaultHeight = 24.0.dp,
-                    viewportWidth = 24.0f,
-                    viewportHeight = 24.0f,
-                ).apply {
-                    path(fill = SolidColor(Color.Black)) {
-                        moveTo(15.41f, 16.59f)
-                        lineTo(10.83f, 12.0f)
-                        lineToRelative(4.58f, -4.59f)
-                        lineTo(14.0f, 6.0f)
-                        lineToRelative(-6.0f, 6.0f)
-                        lineToRelative(6.0f, 6.0f)
-                        lineToRelative(1.41f, -1.41f)
-                        close()
-                    }
-                }.build()
-                .also { _chevronLeft = it }
-        }
+        get() =
+            _chevronLeft ?: buildIcon("ChevronLeft") {
+                strokePath(strokeWidth = CHEVRON_STROKE_WIDTH) {
+                    moveTo(14.5f, 6.0f)
+                    lineTo(8.5f, 12.0f)
+                    lineTo(14.5f, 18.0f)
+                }
+            }.also { _chevronLeft = it }
 
     private var _restart: ImageVector? = null
     val Restart: ImageVector
-        get() {
-            _restart?.let { return it }
-            return ImageVector
-                .Builder(
-                    name = "Restart",
-                    defaultWidth = 24.0.dp,
-                    defaultHeight = 24.0.dp,
-                    viewportWidth = 24.0f,
-                    viewportHeight = 24.0f,
-                ).apply {
-                    path(fill = SolidColor(Color.Black)) {
-                        moveTo(17.65f, 6.35f)
-                        curveTo(16.2f, 4.9f, 14.21f, 4.0f, 12.0f, 4.0f)
-                        curveToRelative(-4.42f, 0.0f, -7.99f, 3.58f, -7.99f, 8.0f)
-                        reflectiveCurveToRelative(3.57f, 8.0f, 7.99f, 8.0f)
-                        curveToRelative(3.73f, 0.0f, 6.84f, -2.55f, 7.73f, -6.0f)
-                        horizontalLineToRelative(-2.08f)
-                        curveToRelative(-0.82f, 2.33f, -3.04f, 4.0f, -5.65f, 4.0f)
-                        curveToRelative(-3.31f, 0.0f, -6.0f, -2.69f, -6.0f, -6.0f)
-                        reflectiveCurveToRelative(2.69f, -6.0f, 6.0f, -6.0f)
-                        curveToRelative(1.66f, 0.0f, 3.14f, 0.69f, 4.22f, 1.78f)
-                        lineTo(13.0f, 11.0f)
-                        horizontalLineToRelative(7.0f)
-                        verticalLineTo(4.0f)
-                        lineToRelative(-2.35f, 2.35f)
-                        close()
-                    }
-                }.build()
-                .also { _restart = it }
-        }
+        get() =
+            _restart ?: buildIcon("Restart") {
+                strokePath {
+                    // 295-degree clockwise refresh arc around (12, 12) with r = 7.5
+                    moveTo(18.14f, 16.30f)
+                    arcTo(
+                        horizontalEllipseRadius = 7.5f,
+                        verticalEllipseRadius = 7.5f,
+                        theta = 0.0f,
+                        isMoreThanHalf = true,
+                        isPositiveArc = true,
+                        x1 = 18.50f,
+                        y1 = 8.25f,
+                    )
+                }
+                strokePath {
+                    moveTo(19.0f, 3.8f)
+                    verticalLineTo(8.5f)
+                    horizontalLineTo(14.3f)
+                }
+            }.also { _restart = it }
 
     private var _settings: ImageVector? = null
     val Settings: ImageVector
-        get() {
-            _settings?.let { return it }
-            return ImageVector
-                .Builder(
-                    name = "Settings",
-                    defaultWidth = 24.0.dp,
-                    defaultHeight = 24.0.dp,
-                    viewportWidth = 24.0f,
-                    viewportHeight = 24.0f,
-                ).path(
-                    fill = SolidColor(Color.Black),
-                    strokeLineWidth = 0f,
-                    strokeLineCap = StrokeCap.Butt,
-                    strokeLineJoin = StrokeJoin.Miter,
-                    pathFillType = PathFillType.NonZero,
-                ) {
-                    // The outer shape and teeth
-                    moveTo(19.14f, 12.94f)
-                    curveToRelative(0.04f, -0.3f, 0.06f, -0.61f, 0.06f, -0.94f)
-                    curveToRelative(0.0f, -0.32f, -0.02f, -0.64f, -0.06f, -0.94f)
-                    lineToRelative(2.03f, -1.58f)
-                    curveToRelative(0.18f, -0.14f, 0.23f, -0.41f, 0.12f, -0.61f)
-                    lineToRelative(-1.92f, -3.32f)
-                    curveToRelative(-0.12f, -0.22f, -0.37f, -0.29f, -0.59f, -0.22f)
-                    lineToRelative(-2.39f, 0.96f)
-                    curveToRelative(-0.5f, -0.38f, -1.03f, -0.7f, -1.62f, -0.94f)
-                    lineToRelative(-0.36f, -2.54f)
-                    curveToRelative(-0.04f, -0.24f, -0.24f, -0.41f, -0.48f, -0.41f)
-                    horizontalLineToRelative(-3.84f)
-                    curveToRelative(-0.24f, 0.0f, -0.43f, 0.17f, -0.47f, 0.41f)
-                    lineToRelative(-0.36f, 2.54f)
-                    curveToRelative(-0.59f, 0.24f, -1.13f, 0.57f, -1.62f, 0.94f)
-                    lineToRelative(-2.39f, -0.96f)
-                    curveToRelative(-0.22f, -0.08f, -0.47f, 0.0f, -0.59f, 0.22f)
-                    lineTo(2.74f, 8.87f)
-                    curveToRelative(-0.12f, 0.21f, -0.08f, 0.47f, 0.12f, 0.61f)
-                    lineToRelative(2.03f, 1.58f)
-                    curveToRelative(-0.04f, 0.3f, -0.06f, 0.62f, -0.06f, 0.94f)
-                    reflectiveCurveToRelative(0.02f, 0.64f, 0.06f, 0.94f)
-                    lineToRelative(-2.03f, 1.58f)
-                    curveToRelative(-0.18f, 0.14f, -0.23f, 0.41f, -0.12f, 0.61f)
-                    lineToRelative(1.92f, 3.32f)
-                    curveToRelative(0.12f, 0.22f, 0.37f, 0.29f, 0.59f, 0.22f)
-                    lineToRelative(2.39f, -0.96f)
-                    curveToRelative(0.5f, 0.38f, 1.03f, 0.7f, 1.62f, 0.94f)
-                    lineToRelative(0.36f, 2.54f)
-                    curveToRelative(0.05f, 0.24f, 0.24f, 0.41f, 0.48f, 0.41f)
-                    horizontalLineToRelative(3.84f)
-                    curveToRelative(0.24f, 0.0f, 0.44f, -0.17f, 0.47f, -0.41f)
-                    lineToRelative(0.36f, -2.54f)
-                    curveToRelative(0.59f, -0.24f, 1.13f, -0.56f, 1.62f, -0.94f)
-                    lineToRelative(2.39f, 0.96f)
-                    curveToRelative(0.22f, 0.08f, 0.47f, 0.0f, 0.59f, -0.22f)
-                    lineToRelative(1.92f, -3.32f)
-                    curveToRelative(0.12f, -0.21f, 0.07f, -0.47f, -0.12f, -0.61f)
-                    lineToRelative(-2.01f, -1.58f)
+        get() =
+            _settings ?: buildIcon("Settings") {
+                // Sleek 8-tooth precision gear outline
+                strokePath(strokeWidth = 1.75f) {
+                    moveTo(12.22f, 2.0f)
+                    horizontalLineToRelative(-0.44f)
+                    arcToRelative(2.0f, 2.0f, 0.0f, false, false, -2.0f, 2.0f)
+                    verticalLineToRelative(0.18f)
+                    arcToRelative(2.0f, 2.0f, 0.0f, false, true, -1.0f, 1.73f)
+                    lineToRelative(-0.43f, 0.25f)
+                    arcToRelative(2.0f, 2.0f, 0.0f, false, true, -2.0f, 0.0f)
+                    lineToRelative(-0.15f, -0.08f)
+                    arcToRelative(2.0f, 2.0f, 0.0f, false, false, -2.73f, 0.73f)
+                    lineToRelative(-0.22f, 0.38f)
+                    arcToRelative(2.0f, 2.0f, 0.0f, false, false, 0.73f, 2.73f)
+                    lineToRelative(0.15f, 0.1f)
+                    arcToRelative(2.0f, 2.0f, 0.0f, false, true, 1.0f, 1.72f)
+                    verticalLineToRelative(0.51f)
+                    arcToRelative(2.0f, 2.0f, 0.0f, false, true, -1.0f, 1.74f)
+                    lineToRelative(-0.15f, 0.09f)
+                    arcToRelative(2.0f, 2.0f, 0.0f, false, false, -0.73f, 2.73f)
+                    lineToRelative(0.22f, 0.38f)
+                    arcToRelative(2.0f, 2.0f, 0.0f, false, false, 2.73f, 0.73f)
+                    lineToRelative(0.15f, -0.08f)
+                    arcToRelative(2.0f, 2.0f, 0.0f, false, true, 2.0f, 0.0f)
+                    lineToRelative(0.43f, 0.25f)
+                    arcToRelative(2.0f, 2.0f, 0.0f, false, true, 1.0f, 1.73f)
+                    verticalLineTo(20.0f)
+                    arcToRelative(2.0f, 2.0f, 0.0f, false, false, 2.0f, 2.0f)
+                    horizontalLineToRelative(0.44f)
+                    arcToRelative(2.0f, 2.0f, 0.0f, false, false, 2.0f, -2.0f)
+                    verticalLineToRelative(-0.18f)
+                    arcToRelative(2.0f, 2.0f, 0.0f, false, true, 1.0f, -1.73f)
+                    lineToRelative(0.43f, -0.25f)
+                    arcToRelative(2.0f, 2.0f, 0.0f, false, true, 2.0f, 0.0f)
+                    lineToRelative(0.15f, 0.08f)
+                    arcToRelative(2.0f, 2.0f, 0.0f, false, false, 2.73f, -0.73f)
+                    lineToRelative(0.22f, -0.39f)
+                    arcToRelative(2.0f, 2.0f, 0.0f, false, false, -0.73f, -2.73f)
+                    lineToRelative(-0.15f, -0.08f)
+                    arcToRelative(2.0f, 2.0f, 0.0f, false, true, -1.0f, -1.74f)
+                    verticalLineToRelative(-0.5f)
+                    arcToRelative(2.0f, 2.0f, 0.0f, false, true, 1.0f, -1.74f)
+                    lineToRelative(0.15f, -0.09f)
+                    arcToRelative(2.0f, 2.0f, 0.0f, false, false, 0.73f, -2.73f)
+                    lineToRelative(-0.22f, -0.38f)
+                    arcToRelative(2.0f, 2.0f, 0.0f, false, false, -2.73f, -0.73f)
+                    lineToRelative(-0.15f, 0.08f)
+                    arcToRelative(2.0f, 2.0f, 0.0f, false, true, -2.0f, 0.0f)
+                    lineToRelative(-0.43f, -0.25f)
+                    arcToRelative(2.0f, 2.0f, 0.0f, false, true, -1.0f, -1.73f)
+                    verticalLineTo(4.0f)
+                    arcToRelative(2.0f, 2.0f, 0.0f, false, false, -2.0f, -2.0f)
                     close()
-
-                    // The inner hole of the gear
-                    moveTo(12f, 15.5f)
-                    curveToRelative(-1.93f, 0.0f, -3.5f, -1.57f, -3.5f, -3.5f)
-                    reflectiveCurveToRelative(1.57f, -3.5f, 3.5f, -3.5f)
-                    reflectiveCurveToRelative(3.5f, 1.57f, 3.5f, 3.5f)
-                    reflectiveCurveToRelative(-1.57f, 3.5f, -3.5f, 3.5f)
-                    close()
-                }.build()
-                .also { _settings = it }
-        }
+                }
+                strokePath(strokeWidth = 1.75f) {
+                    circle(cx = 12.0f, cy = 12.0f, r = 3.0f)
+                }
+            }.also { _settings = it }
 
     private var _trophy: ImageVector? = null
     val Trophy: ImageVector
-        get() {
-            _trophy?.let { return it }
-            return ImageVector
-                .Builder(
-                    name = "Trophy",
-                    defaultWidth = 24.0.dp,
-                    defaultHeight = 24.0.dp,
-                    viewportWidth = 24.0f,
-                    viewportHeight = 24.0f,
-                ).path(
-                    fill = SolidColor(Color.Black),
-                    strokeLineWidth = 0f,
-                    strokeLineCap = StrokeCap.Butt,
-                    strokeLineJoin = StrokeJoin.Miter,
-                    pathFillType = PathFillType.NonZero,
-                ) {
-                    // The main cup body
-                    moveTo(19.0f, 5.0f)
-                    horizontalLineTo(5.0f)
-                    verticalLineTo(7.0f)
-                    curveTo(5.0f, 10.86f, 8.13f, 14.0f, 12.0f, 14.0f)
-                    reflectiveCurveTo(19.0f, 10.86f, 19.0f, 7.0f)
-                    verticalLineTo(5.0f)
+        get() =
+            _trophy ?: buildIcon("Trophy") {
+                // Main chalice cup
+                strokePath(strokeWidth = 1.8f) {
+                    moveTo(6.5f, 4.0f)
+                    horizontalLineTo(17.5f)
+                    verticalLineTo(9.8f)
+                    curveTo(17.5f, 13.1f, 15.05f, 15.6f, 12.0f, 15.6f)
+                    curveTo(8.95f, 15.6f, 6.5f, 13.1f, 6.5f, 9.8f)
                     close()
-
-                    // The stem and base
-                    moveTo(11.0f, 15.0f)
-                    horizontalLineTo(13.0f)
-                    verticalLineTo(18.0f)
-                    horizontalLineTo(16.0f)
-                    verticalLineTo(20.0f)
-                    horizontalLineTo(8.0f)
-                    verticalLineTo(18.0f)
-                    horizontalLineTo(11.0f)
-                    verticalLineTo(15.0f)
-                    close()
-
-                    // Right Handle
-                    moveTo(21.0f, 7.0f)
-                    curveTo(22.66f, 7.0f, 24.0f, 8.34f, 24.0f, 10.0f)
-                    curveTo(24.0f, 11.66f, 22.66f, 13.0f, 21.0f, 13.0f)
-                    verticalLineTo(11.0f)
-                    curveTo(21.55f, 11.0f, 22.0f, 10.55f, 22.0f, 10.0f)
-                    curveTo(22.0f, 9.45f, 21.55f, 9.0f, 21.0f, 9.0f)
-                    verticalLineTo(7.0f)
-                    close()
-
-                    // Left Handle (Mirrored)
-                    moveTo(3.0f, 7.0f)
-                    verticalLineTo(9.0f)
-                    curveTo(2.45f, 9.0f, 2.0f, 9.45f, 2.0f, 10.0f)
-                    curveTo(2.0f, 10.55f, 2.45f, 11.0f, 3.0f, 11.0f)
-                    verticalLineTo(13.0f)
-                    curveTo(1.34f, 13.0f, 0.0f, 11.66f, 0.0f, 10.0f)
-                    curveTo(0.0f, 8.34f, 1.34f, 7.0f, 3.0f, 7.0f)
-                    close()
-                }.build()
-                .also { _trophy = it }
-        }
+                }
+                // Left handle joined seamlessly to the cup wall
+                strokePath(strokeWidth = 1.8f) {
+                    moveTo(6.5f, 5.6f)
+                    horizontalLineTo(4.3f)
+                    curveTo(3.2f, 5.6f, 2.5f, 6.45f, 2.5f, 7.6f)
+                    curveTo(2.5f, 9.75f, 4.1f, 11.2f, 6.5f, 11.2f)
+                }
+                // Right handle joined seamlessly to the cup wall
+                strokePath(strokeWidth = 1.8f) {
+                    moveTo(17.5f, 5.6f)
+                    horizontalLineTo(19.7f)
+                    curveTo(20.8f, 5.6f, 21.5f, 6.45f, 21.5f, 7.6f)
+                    curveTo(21.5f, 9.75f, 19.9f, 11.2f, 17.5f, 11.2f)
+                }
+                // Stem & stepped pedestal base
+                strokePath(strokeWidth = 1.8f) {
+                    moveTo(12.0f, 15.6f)
+                    verticalLineTo(19.8f)
+                    moveTo(7.5f, 20.0f)
+                    horizontalLineTo(16.5f)
+                    moveTo(9.4f, 19.8f)
+                    curveTo(9.6f, 18.4f, 10.6f, 17.8f, 12.0f, 17.8f)
+                    curveTo(13.4f, 17.8f, 14.4f, 18.4f, 14.6f, 19.8f)
+                }
+            }.also { _trophy = it }
 
     private var _volumeUp: ImageVector? = null
     val VolumeUp: ImageVector
-        get() {
-            _volumeUp?.let { return it }
-            return ImageVector
-                .Builder(
-                    name = "VolumeUp",
-                    defaultWidth = 24.0.dp,
-                    defaultHeight = 24.0.dp,
-                    viewportWidth = 24.0f,
-                    viewportHeight = 24.0f,
-                ).apply {
-                    path(fill = SolidColor(Color.Black)) {
-                        moveTo(3.0f, 9.0f)
-                        verticalLineToRelative(6.0f)
-                        horizontalLineToRelative(4.0f)
-                        lineToRelative(5.0f, 5.0f)
-                        verticalLineTo(4.0f)
-                        lineToRelative(-5.0f, 5.0f)
-                        horizontalLineTo(3.0f)
-                        close()
-                        moveTo(16.5f, 12.0f)
-                        curveToRelative(0.0f, -1.77f, -1.02f, -3.29f, -2.5f, -4.03f)
-                        verticalLineToRelative(8.05f)
-                        curveToRelative(1.48f, -0.73f, 2.5f, -2.25f, 2.5f, -4.02f)
-                        close()
-                        moveTo(14.0f, 3.23f)
-                        verticalLineToRelative(2.06f)
-                        curveToRelative(2.89f, 0.86f, 5.0f, 3.54f, 5.0f, 6.71f)
-                        reflectiveCurveToRelative(-2.11f, 5.85f, -5.0f, 6.71f)
-                        verticalLineToRelative(2.06f)
-                        curveToRelative(4.01f, -0.91f, 7.0f, -4.49f, 7.0f, -8.77f)
-                        reflectiveCurveToRelative(-2.99f, -7.86f, -7.0f, -8.77f)
-                        close()
-                    }
-                }.build()
-                .also { _volumeUp = it }
-        }
+        get() =
+            _volumeUp ?: buildIcon("VolumeUp") {
+                speakerBody()
+                strokePath {
+                    moveTo(15.2f, 9.0f)
+                    curveTo(16.7f, 10.6f, 16.7f, 13.4f, 15.2f, 15.0f)
+                    moveTo(18.2f, 6.2f)
+                    curveTo(21.2f, 9.4f, 21.2f, 14.6f, 18.2f, 17.8f)
+                }
+            }.also { _volumeUp = it }
 
     private var _volumeDown: ImageVector? = null
     val VolumeDown: ImageVector
-        get() {
-            _volumeDown?.let { return it }
-            return ImageVector
-                .Builder(
-                    name = "VolumeDown",
-                    defaultWidth = 24.0.dp,
-                    defaultHeight = 24.0.dp,
-                    viewportWidth = 24.0f,
-                    viewportHeight = 24.0f,
-                ).apply {
-                    path(fill = SolidColor(Color.Black)) {
-                        moveTo(3.0f, 9.0f)
-                        verticalLineToRelative(6.0f)
-                        horizontalLineToRelative(4.0f)
-                        lineToRelative(5.0f, 5.0f)
-                        verticalLineTo(4.0f)
-                        lineToRelative(-5.0f, 5.0f)
-                        horizontalLineTo(3.0f)
-                        close()
-                        moveTo(16.5f, 12.0f)
-                        curveToRelative(0.0f, -1.77f, -1.02f, -3.29f, -2.5f, -4.03f)
-                        verticalLineToRelative(8.05f)
-                        curveToRelative(1.48f, -0.73f, 2.5f, -2.25f, 2.5f, -4.02f)
-                        close()
-                    }
-                }.build()
-                .also { _volumeDown = it }
-        }
+        get() =
+            _volumeDown ?: buildIcon("VolumeDown") {
+                speakerBody()
+                strokePath {
+                    moveTo(15.2f, 9.0f)
+                    curveTo(16.7f, 10.6f, 16.7f, 13.4f, 15.2f, 15.0f)
+                }
+            }.also { _volumeDown = it }
 
     private var _volumeOff: ImageVector? = null
     val VolumeOff: ImageVector
-        get() {
-            _volumeOff?.let { return it }
-            return ImageVector
-                .Builder(
-                    name = "VolumeOff",
-                    defaultWidth = 24.0.dp,
-                    defaultHeight = 24.0.dp,
-                    viewportWidth = 24.0f,
-                    viewportHeight = 24.0f,
-                ).apply {
-                    path(fill = SolidColor(Color.Black)) {
-                        moveTo(16.5f, 12.0f)
-                        curveToRelative(0.0f, -1.77f, -1.02f, -3.29f, -2.5f, -4.03f)
-                        verticalLineToRelative(2.21f)
-                        lineToRelative(2.45f, 2.45f)
-                        curveToRelative(0.03f, -0.2f, 0.05f, -0.41f, 0.05f, -0.63f)
-                        close()
-                        moveTo(19.0f, 12.0f)
-                        curveToRelative(0.0f, 0.94f, -0.2f, 1.82f, -0.54f, 2.64f)
-                        lineToRelative(1.51f, 1.51f)
-                        curveTo(20.63f, 14.91f, 21.0f, 13.5f, 21.0f, 12.0f)
-                        curveToRelative(0.0f, -4.28f, -2.99f, -7.86f, -7.0f, -8.77f)
-                        verticalLineToRelative(2.06f)
-                        curveToRelative(2.89f, 0.86f, 5.0f, 3.54f, 5.0f, 6.71f)
-                        close()
-                        moveTo(4.27f, 3.0f)
-                        lineTo(3.0f, 4.27f)
-                        lineTo(7.73f, 9.0f)
-                        horizontalLineTo(3.0f)
-                        verticalLineToRelative(6.0f)
-                        horizontalLineToRelative(4.0f)
-                        lineToRelative(5.0f, 5.0f)
-                        verticalLineToRelative(-6.73f)
-                        lineToRelative(4.25f, 4.25f)
-                        curveToRelative(-0.67f, 0.52f, -1.42f, 0.93f, -2.25f, 1.18f)
-                        verticalLineToRelative(2.06f)
-                        curveToRelative(1.38f, -0.31f, 2.63f, -0.95f, 3.69f, -1.81f)
-                        lineTo(19.73f, 21.0f)
-                        lineTo(21.0f, 19.73f)
-                        lineToRelative(-9.0f, -9.0f)
-                        lineTo(4.27f, 3.0f)
-                        close()
-                        moveTo(12.0f, 4.0f)
-                        lineTo(9.91f, 6.09f)
-                        lineTo(12.0f, 8.18f)
-                        verticalLineTo(4.0f)
-                        close()
-                    }
-                }.build()
-                .also { _volumeOff = it }
-        }
+        get() =
+            _volumeOff ?: buildIcon("VolumeOff") {
+                speakerBody()
+                strokePath {
+                    moveTo(15.6f, 9.4f)
+                    lineTo(20.6f, 14.4f)
+                    moveTo(20.6f, 9.4f)
+                    lineTo(15.6f, 14.4f)
+                }
+            }.also { _volumeOff = it }
 
     private var _dateRange: ImageVector? = null
     val DateRange: ImageVector
-        get() {
-            _dateRange?.let { return it }
-            return ImageVector
-                .Builder(
-                    name = "DateRange",
-                    defaultWidth = 24.0.dp,
-                    defaultHeight = 24.0.dp,
-                    viewportWidth = 24.0f,
-                    viewportHeight = 24.0f,
-                ).apply {
-                    path(fill = SolidColor(Color.Black)) {
-                        moveTo(9.0f, 11.0f)
-                        horizontalLineTo(7.0f)
-                        verticalLineToRelative(2.0f)
-                        horizontalLineToRelative(2.0f)
-                        verticalLineTo(11.0f)
-                        close()
-                        moveTo(13.0f, 11.0f)
-                        horizontalLineToRelative(-2.0f)
-                        verticalLineToRelative(2.0f)
-                        horizontalLineToRelative(2.0f)
-                        verticalLineTo(11.0f)
-                        close()
-                        moveTo(17.0f, 11.0f)
-                        horizontalLineToRelative(-2.0f)
-                        verticalLineToRelative(2.0f)
-                        horizontalLineToRelative(2.0f)
-                        verticalLineTo(11.0f)
-                        close()
-                        moveTo(19.0f, 4.0f)
-                        horizontalLineToRelative(-1.0f)
-                        verticalLineTo(2.0f)
-                        horizontalLineToRelative(-2.0f)
-                        verticalLineToRelative(2.0f)
-                        horizontalLineTo(8.0f)
-                        verticalLineTo(2.0f)
-                        horizontalLineTo(6.0f)
-                        verticalLineToRelative(2.0f)
-                        horizontalLineTo(5.0f)
-                        curveTo(3.89f, 4.0f, 3.01f, 4.9f, 3.01f, 6.0f)
-                        lineTo(3.0f, 20.0f)
-                        curveToRelative(0.0f, 1.1f, 0.89f, 2.0f, 2.0f, 2.0f)
-                        horizontalLineToRelative(14.0f)
-                        curveToRelative(1.1f, 0.0f, 2.0f, -0.9f, 2.0f, -2.0f)
-                        verticalLineTo(6.0f)
-                        curveTo(21.0f, 4.9f, 20.1f, 4.0f, 19.0f, 4.0f)
-                        close()
-                        moveTo(19.0f, 20.0f)
-                        horizontalLineTo(5.0f)
-                        verticalLineTo(9.0f)
-                        horizontalLineToRelative(14.0f)
-                        verticalLineTo(20.0f)
-                        close()
-                    }
-                }.build()
-                .also { _dateRange = it }
-        }
+        get() =
+            _dateRange ?: buildIcon("DateRange") {
+                strokePath {
+                    // Rounded calendar frame
+                    moveTo(5.8f, 4.5f)
+                    horizontalLineTo(18.2f)
+                    curveTo(19.47f, 4.5f, 20.5f, 5.53f, 20.5f, 6.8f)
+                    verticalLineTo(18.2f)
+                    curveTo(20.5f, 19.47f, 19.47f, 20.5f, 18.2f, 20.5f)
+                    horizontalLineTo(5.8f)
+                    curveTo(4.53f, 20.5f, 3.5f, 19.47f, 3.5f, 18.2f)
+                    verticalLineTo(6.8f)
+                    curveTo(3.5f, 5.53f, 4.53f, 4.5f, 5.8f, 4.5f)
+                    close()
+                    // Binding rings & header rule
+                    moveTo(8.0f, 2.5f)
+                    verticalLineTo(6.0f)
+                    moveTo(16.0f, 2.5f)
+                    verticalLineTo(6.0f)
+                    moveTo(3.5f, 9.5f)
+                    horizontalLineTo(20.5f)
+                }
+                fillPath {
+                    circle(cx = 8.2f, cy = 14.2f, r = 1.15f)
+                    circle(cx = 12.0f, cy = 14.2f, r = 1.15f)
+                    circle(cx = 15.8f, cy = 14.2f, r = 1.15f)
+                }
+            }.also { _dateRange = it }
 
     private var _share: ImageVector? = null
     val Share: ImageVector
-        get() {
-            _share?.let { return it }
-            return ImageVector
-                .Builder(
-                    name = "Share",
-                    defaultWidth = 24.0.dp,
-                    defaultHeight = 24.0.dp,
-                    viewportWidth = 24.0f,
-                    viewportHeight = 24.0f,
-                ).apply {
-                    path(fill = SolidColor(Color.Black)) {
-                        moveTo(18.0f, 16.08f)
-                        curveToRelative(-0.76f, 0.0f, -1.44f, 0.3f, -1.96f, 0.77f)
-                        lineTo(8.91f, 12.7f)
-                        curveToRelative(0.05f, -0.23f, 0.09f, -0.46f, 0.09f, -0.7f)
-                        reflectiveCurveToRelative(-0.04f, -0.47f, -0.09f, -0.7f)
-                        lineToRelative(7.05f, -4.11f)
-                        curveToRelative(0.54f, 0.5f, 1.25f, 0.81f, 2.04f, 0.81f)
-                        curveToRelative(1.66f, 0.0f, 3.0f, -1.34f, 3.0f, -3.0f)
-                        reflectiveCurveToRelative(-1.34f, -3.0f, -3.0f, -3.0f)
-                        reflectiveCurveToRelative(-3.0f, 1.34f, -3.0f, 3.0f)
-                        curveToRelative(0.0f, 0.24f, 0.04f, 0.47f, 0.09f, 0.7f)
-                        lineTo(8.04f, 9.81f)
-                        curveTo(7.5f, 9.31f, 6.79f, 9.0f, 6.0f, 9.0f)
-                        curveToRelative(-1.66f, 0.0f, -3.0f, 1.34f, -3.0f, 3.0f)
-                        reflectiveCurveToRelative(1.34f, 3.0f, 3.0f, 3.0f)
-                        curveToRelative(0.79f, 0.0f, 1.5f, -0.31f, 2.04f, -0.81f)
-                        lineToRelative(7.12f, 4.16f)
-                        curveToRelative(-0.05f, 0.21f, -0.08f, 0.43f, -0.08f, 0.65f)
-                        curveToRelative(0.0f, 1.61f, 1.31f, 2.92f, 2.92f, 2.92f)
-                        reflectiveCurveToRelative(2.92f, -1.31f, 2.92f, -2.92f)
-                        reflectiveCurveToRelative(-1.31f, -2.92f, -2.92f, -2.92f)
-                        close()
-                    }
-                }.build()
-                .also { _share = it }
-        }
+        get() =
+            _share ?: buildIcon("Share") {
+                strokePath {
+                    circle(cx = 17.5f, cy = 5.5f, r = 2.6f)
+                    circle(cx = 6.0f, cy = 12.0f, r = 2.6f)
+                    circle(cx = 17.5f, cy = 18.5f, r = 2.6f)
+                    moveTo(8.3f, 10.7f)
+                    lineTo(15.2f, 6.8f)
+                    moveTo(8.3f, 13.3f)
+                    lineTo(15.2f, 17.2f)
+                }
+            }.also { _share = it }
 
     private var _visibilityOff: ImageVector? = null
     val VisibilityOff: ImageVector
-        get() {
-            _visibilityOff?.let { return it }
-            return ImageVector
-                .Builder(
-                    name = "VisibilityOff",
-                    defaultWidth = 24.0.dp,
-                    defaultHeight = 24.0.dp,
-                    viewportWidth = 24.0f,
-                    viewportHeight = 24.0f,
-                ).apply {
-                    path(fill = SolidColor(Color.Black)) {
-                        moveTo(12.0f, 7.0f)
-                        curveToRelative(2.76f, 0.0f, 5.0f, 2.24f, 5.0f, 5.0f)
-                        curveToRelative(0.0f, 0.65f, -0.13f, 1.26f, -0.36f, 1.81f)
-                        lineToRelative(2.42f, 2.42f)
-                        curveTo(20.44f, 14.96f, 21.37f, 13.59f, 22.0f, 12.0f)
-                        curveToRelative(-1.73f, -4.39f, -6.0f, -7.5f, -11.0f, -7.5f)
-                        curveToRelative(-1.27f, 0.0f, -2.48f, 0.2f, -3.61f, 0.57f)
-                        lineToRelative(2.13f, 2.13f)
-                        curveTo(10.3f, 7.07f, 11.12f, 7.0f, 12.0f, 7.0f)
-                        close()
-                        moveTo(2.0f, 4.27f)
-                        lineToRelative(2.28f, 2.28f)
-                        lineToRelative(0.46f, 0.46f)
-                        curveTo(3.26f, 8.44f, 2.13f, 10.09f, 1.11f, 12.0f)
-                        curveToRelative(1.73f, 4.39f, 6.0f, 7.5f, 11.0f, 7.5f)
-                        curveToRelative(1.55f, 0.0f, 3.03f, -0.3f, 4.38f, -0.84f)
-                        lineToRelative(0.42f, 0.42f)
-                        lineTo(19.73f, 22.0f)
-                        lineTo(21.0f, 20.73f)
-                        lineTo(3.27f, 3.0f)
-                        lineTo(2.0f, 4.27f)
-                        close()
-                        moveTo(7.53f, 9.8f)
-                        lineToRelative(1.55f, 1.55f)
-                        curveTo(9.03f, 11.49f, 9.0f, 11.74f, 9.0f, 12.0f)
-                        curveToRelative(0.0f, 1.66f, 1.34f, 3.0f, 3.0f, 3.0f)
-                        curveToRelative(0.26f, 0.0f, 0.51f, -0.03f, 0.65f, -0.08f)
-                        lineToRelative(1.55f, 1.55f)
-                        curveToRelative(-0.67f, 0.33f, -1.41f, 0.53f, -2.2f, 0.53f)
-                        curveToRelative(-2.76f, 0.0f, -5.0f, -2.24f, -5.0f, -5.0f)
-                        curveToRelative(0.0f, -0.79f, 0.2f, -1.53f, 0.53f, -2.2f)
-                        close()
-                        moveTo(11.84f, 9.02f)
-                        lineToRelative(3.15f, 3.15f)
-                        lineToRelative(0.02f, -0.16f)
-                        curveToRelative(0.0f, -1.66f, -1.34f, -3.0f, -3.0f, -3.0f)
-                        lineToRelative(-0.17f, 0.01f)
-                        close()
-                    }
-                }.build()
-                .also { _visibilityOff = it }
-        }
+        get() =
+            _visibilityOff ?: buildIcon("VisibilityOff") {
+                strokePath {
+                    // Upper-right unbroken eyelid arc
+                    moveTo(10.2f, 5.4f)
+                    curveTo(10.8f, 5.25f, 11.4f, 5.2f, 12.0f, 5.2f)
+                    curveTo(15.9f, 5.2f, 19.4f, 7.2f, 21.8f, 12.0f)
+                    curveTo(21.05f, 13.5f, 20.1f, 14.75f, 19.0f, 15.75f)
+                    // Lower-left unbroken eyelid arc
+                    moveTo(15.8f, 17.95f)
+                    curveTo(14.6f, 18.52f, 13.35f, 18.8f, 12.0f, 18.8f)
+                    curveTo(8.1f, 18.8f, 4.6f, 16.8f, 2.2f, 12.0f)
+                    curveTo(3.25f, 9.9f, 4.65f, 8.25f, 6.3f, 7.1f)
+                    // Partial lower-left iris arc
+                    moveTo(9.85f, 9.9f)
+                    arcTo(3.0f, 3.0f, 0.0f, false, false, 14.1f, 14.15f)
+                    // Clean diagonal strike-through
+                    moveTo(3.0f, 3.0f)
+                    lineTo(21.0f, 21.0f)
+                }
+            }.also { _visibilityOff = it }
 
     private var _visibility: ImageVector? = null
     val Visibility: ImageVector
-        get() {
-            _visibility?.let { return it }
-            return ImageVector
-                .Builder(
-                    name = "Visibility",
-                    defaultWidth = 24.0.dp,
-                    defaultHeight = 24.0.dp,
-                    viewportWidth = 24.0f,
-                    viewportHeight = 24.0f,
-                ).apply {
-                    path(fill = SolidColor(Color.Black)) {
-                        moveTo(12.0f, 4.5f)
-                        curveTo(7.0f, 4.5f, 2.73f, 7.61f, 1.0f, 12.0f)
-                        curveToRelative(1.73f, 4.39f, 6.0f, 7.5f, 11.0f, 7.5f)
-                        reflectiveCurveToRelative(9.27f, -3.11f, 11.0f, -7.5f)
-                        curveToRelative(-1.73f, -4.39f, -6.0f, -7.5f, -11.0f, -7.5f)
-                        close()
-                        moveTo(12.0f, 17.0f)
-                        curveToRelative(-2.76f, 0.0f, -5.0f, -2.24f, -5.0f, -5.0f)
-                        reflectiveCurveToRelative(2.24f, -5.0f, 5.0f, -5.0f)
-                        reflectiveCurveToRelative(5.0f, 2.24f, 5.0f, 5.0f)
-                        reflectiveCurveToRelative(-2.24f, 5.0f, -5.0f, 5.0f)
-                        close()
-                        moveTo(12.0f, 9.0f)
-                        curveToRelative(-1.66f, 0.0f, -3.0f, 1.34f, -3.0f, 3.0f)
-                        reflectiveCurveToRelative(1.34f, 3.0f, 3.0f, 3.0f)
-                        reflectiveCurveToRelative(3.0f, -1.34f, 3.0f, -3.0f)
-                        reflectiveCurveToRelative(-1.34f, -3.0f, -3.0f, -3.0f)
-                        close()
-                    }
-                }.build()
-                .also { _visibility = it }
-        }
+        get() =
+            _visibility ?: buildIcon("Visibility") {
+                strokePath {
+                    moveTo(2.2f, 12.0f)
+                    curveTo(4.6f, 7.2f, 8.1f, 5.2f, 12.0f, 5.2f)
+                    curveTo(15.9f, 5.2f, 19.4f, 7.2f, 21.8f, 12.0f)
+                    curveTo(19.4f, 16.8f, 15.9f, 18.8f, 12.0f, 18.8f)
+                    curveTo(8.1f, 18.8f, 4.6f, 16.8f, 2.2f, 12.0f)
+                    close()
+                    circle(cx = 12.0f, cy = 12.0f, r = 3.1f)
+                }
+                fillPath {
+                    circle(cx = 12.0f, cy = 12.0f, r = 0.95f)
+                }
+            }.also { _visibility = it }
 
     private var _swapHoriz: ImageVector? = null
-
     val SwapHoriz: ImageVector
-        get() {
-            _swapHoriz?.let { return it }
-            return ImageVector
-                .Builder(
-                    name = "SwapHoriz",
-                    defaultWidth = 24.0.dp,
-                    defaultHeight = 24.0.dp,
-                    viewportWidth = 24.0f,
-                    viewportHeight = 24.0f,
-                ).apply {
-                    path(fill = SolidColor(Color.Black)) {
-                        moveTo(6.99f, 11.0f)
-                        lineTo(3.0f, 15.0f)
-                        lineToRelative(3.99f, 4.0f)
-                        verticalLineToRelative(-3.0f)
-                        horizontalLineTo(14.0f)
-                        verticalLineToRelative(-2.0f)
-                        horizontalLineTo(6.99f)
-                        verticalLineToRelative(-3.0f)
-                        close()
-                        moveTo(21.0f, 9.0f)
-                        lineToRelative(-3.99f, -4.0f)
-                        verticalLineToRelative(3.0f)
-                        horizontalLineTo(10.0f)
-                        verticalLineToRelative(2.0f)
-                        horizontalLineToRelative(7.01f)
-                        verticalLineToRelative(3.0f)
-                        lineTo(21.0f, 9.0f)
-                        close()
-                    }
-                }.build()
-                .also { _swapHoriz = it }
-        }
+        get() =
+            _swapHoriz ?: buildIcon("SwapHoriz") {
+                strokePath {
+                    // Upper right-pointing arrow
+                    moveTo(4.0f, 8.0f)
+                    horizontalLineTo(19.5f)
+                    moveTo(15.7f, 4.2f)
+                    lineTo(19.5f, 8.0f)
+                    lineTo(15.7f, 11.8f)
+                    // Lower left-pointing arrow
+                    moveTo(20.0f, 16.0f)
+                    horizontalLineTo(4.5f)
+                    moveTo(8.3f, 12.2f)
+                    lineTo(4.5f, 16.0f)
+                    lineTo(8.3f, 19.8f)
+                }
+            }.also { _swapHoriz = it }
 
     private var _shield: ImageVector? = null
     val Shield: ImageVector
-        get() {
-            _shield?.let { return it }
-            return ImageVector
-                .Builder(
-                    name = "Shield",
-                    defaultWidth = 24.0.dp,
-                    defaultHeight = 24.0.dp,
-                    viewportWidth = 24.0f,
-                    viewportHeight = 24.0f,
-                ).apply {
-                    path(fill = SolidColor(Color.Black)) {
-                        moveTo(12.0f, 1.0f)
-                        lineTo(3.0f, 5.0f)
-                        verticalLineToRelative(6.0f)
-                        curveToRelative(0.0f, 5.55f, 3.84f, 10.74f, 9.0f, 12.0f)
-                        curveToRelative(5.16f, -1.26f, 9.0f, -6.45f, 9.0f, -12.0f)
-                        verticalLineTo(5.0f)
-                        lineToRelative(-9.0f, -4.0f)
-                        close()
-                    }
-                }.build()
-                .also { _shield = it }
+        get() =
+            _shield ?: buildIcon("Shield") {
+                // Classic heraldic pointed shield
+                strokePath {
+                    moveTo(12.0f, 2.5f)
+                    lineTo(19.6f, 5.5f)
+                    verticalLineTo(11.2f)
+                    curveTo(19.6f, 16.1f, 16.3f, 19.85f, 12.0f, 21.5f)
+                    curveTo(7.7f, 19.85f, 4.4f, 16.1f, 4.4f, 11.2f)
+                    verticalLineTo(5.5f)
+                    close()
+                }
+                // Inner Card Room diamond crest
+                strokePath(strokeWidth = FINE_STROKE_WIDTH) {
+                    moveTo(12.0f, 8.2f)
+                    lineTo(14.6f, 11.5f)
+                    lineTo(12.0f, 14.8f)
+                    lineTo(9.4f, 11.5f)
+                    close()
+                }
+            }.also { _shield = it }
+
+    private fun ImageVector.Builder.speakerBody() {
+        strokePath {
+            moveTo(11.0f, 5.0f)
+            lineTo(6.2f, 9.0f)
+            horizontalLineTo(3.5f)
+            curveTo(2.95f, 9.0f, 2.5f, 9.45f, 2.5f, 10.0f)
+            verticalLineTo(14.0f)
+            curveTo(2.5f, 14.55f, 2.95f, 15.0f, 3.5f, 15.0f)
+            horizontalLineTo(6.2f)
+            lineTo(11.0f, 19.0f)
+            close()
         }
+    }
 }
 
+@Suppress("ktlint:standard:backing-property-naming", "MagicNumber", "LongMethod")
 object ShopIcons {
     private var _casinoChip: ImageVector? = null
     val CasinoChip: ImageVector
-        get() {
-            _casinoChip?.let { return it }
-            return ImageVector
-                .Builder(
-                    name = "CasinoChip",
-                    defaultWidth = 24.0.dp,
-                    defaultHeight = 24.0.dp,
-                    viewportWidth = 24.0f,
-                    viewportHeight = 24.0f,
-                ).apply {
-                    // 1. The Outer Ring (Rim)
-                    path(fill = SolidColor(Color.Black)) {
-                        moveTo(12.0f, 2.0f)
-                        curveTo(6.48f, 2.0f, 2.0f, 6.48f, 2.0f, 12.0f)
-                        reflectiveCurveToRelative(4.48f, 10.0f, 10.0f, 10.0f)
-                        reflectiveCurveToRelative(10.0f, -4.48f, 10.0f, -10.0f)
-                        reflectiveCurveTo(17.52f, 2.0f, 12.0f, 2.0f)
-                        close()
-                        // Create the "Ring" effect by cutting out the inner circle
-                        moveTo(12.0f, 20.0f)
-                        curveToRelative(-4.41f, 0.0f, -8.0f, -3.59f, -8.0f, -8.0f)
-                        reflectiveCurveToRelative(3.59f, -8.0f, 8.0f, -8.0f)
-                        reflectiveCurveToRelative(8.0f, 3.59f, 8.0f, 8.0f)
-                        reflectiveCurveToRelative(-3.59f, 8.0f, -8.0f, 8.0f)
-                        close()
-                    }
-
-                    // 2. The 4 Cardinal "Spots" (Classic Poker Chip Detail)
-                    path(fill = SolidColor(Color.Black)) {
-                        // Top Spot
-                        moveTo(11.0f, 2.0f)
-                        horizontalLineToRelative(2.0f)
-                        verticalLineToRelative(4.0f)
-                        horizontalLineToRelative(-2.0f)
-                        close()
-                        // Bottom Spot
-                        moveTo(11.0f, 18.0f)
-                        horizontalLineToRelative(2.0f)
-                        verticalLineToRelative(4.0f)
-                        horizontalLineToRelative(-2.0f)
-                        close()
-                        // Left Spot
-                        moveTo(2.0f, 11.0f)
-                        horizontalLineToRelative(4.0f)
-                        verticalLineToRelative(2.0f)
-                        horizontalLineTo(2.0f)
-                        close()
-                        // Right Spot
-                        moveTo(18.0f, 11.0f)
-                        horizontalLineToRelative(4.0f)
-                        verticalLineToRelative(2.0f)
-                        horizontalLineToRelative(-4.0f)
-                        close()
-                    }
-
-                    // 3. The Inner Face
-                    path(fill = SolidColor(Color.Black)) {
-                        moveTo(12.0f, 7.0f)
-                        curveToRelative(-2.76f, 0.0f, -5.0f, 2.24f, -5.0f, 5.0f)
-                        reflectiveCurveToRelative(2.24f, 5.0f, 5.0f, 5.0f)
-                        reflectiveCurveToRelative(5.0f, -2.24f, 5.0f, -5.0f)
-                        reflectiveCurveToRelative(-2.24f, -5.0f, -5.0f, -5.0f)
-                        close()
-                    }
-                }.build()
-                .also { _casinoChip = it }
-        }
+        get() =
+            _casinoChip ?: buildIcon("CasinoChip") {
+                // Outer chip rim
+                strokePath(strokeWidth = CHIP_OUTER_STROKE_WIDTH) {
+                    circle(cx = 12.0f, cy = 12.0f, r = 9.5f)
+                }
+                // Inner clay inlay ring
+                strokePath(strokeWidth = FINE_STROKE_WIDTH) {
+                    circle(cx = 12.0f, cy = 12.0f, r = 5.4f)
+                }
+                // 8 radial clay poker-chip edge spots (45-degree intervals, echoing PokerChip.kt)
+                strokePath(
+                    strokeWidth = CHIP_SPOT_STROKE_WIDTH,
+                    cap = StrokeCap.Butt,
+                ) {
+                    // Cardinal spots (N, S, W, E)
+                    moveTo(12.0f, 2.7f)
+                    verticalLineTo(6.4f)
+                    moveTo(12.0f, 17.6f)
+                    verticalLineTo(21.3f)
+                    moveTo(2.7f, 12.0f)
+                    horizontalLineTo(6.4f)
+                    moveTo(17.6f, 12.0f)
+                    horizontalLineTo(21.3f)
+                    // Intercardinal spots (NW, NE, SW, SE)
+                    moveTo(5.42f, 5.42f)
+                    lineTo(8.04f, 8.04f)
+                    moveTo(18.58f, 5.42f)
+                    lineTo(15.96f, 8.04f)
+                    moveTo(5.42f, 18.58f)
+                    lineTo(8.04f, 15.96f)
+                    moveTo(18.58f, 18.58f)
+                    lineTo(15.96f, 15.96f)
+                }
+                // Center Card Room diamond pip
+                fillPath {
+                    moveTo(12.0f, 9.4f)
+                    lineTo(14.1f, 12.0f)
+                    lineTo(12.0f, 14.6f)
+                    lineTo(9.9f, 12.0f)
+                    close()
+                }
+            }.also { _casinoChip = it }
 
     private var _shoppingCart: ImageVector? = null
     val ShoppingCart: ImageVector
-        get() {
-            _shoppingCart?.let { return it }
-            return ImageVector
-                .Builder(
-                    name = "ShoppingCart",
-                    defaultWidth = 24.0.dp,
-                    defaultHeight = 24.0.dp,
-                    viewportWidth = 24.0f,
-                    viewportHeight = 24.0f,
-                ).apply {
-                    path(fill = SolidColor(Color.Black)) {
-                        moveTo(7.0f, 18.0f)
-                        curveToRelative(-1.1f, 0.0f, -1.99f, 0.9f, -1.99f, 2.0f)
-                        reflectiveCurveTo(5.9f, 22.0f, 7.0f, 22.0f)
-                        reflectiveCurveToRelative(2.0f, -0.9f, 2.0f, -2.0f)
-                        reflectiveCurveToRelative(-0.9f, -2.0f, -1.0f, -2.0f)
-                        close()
-                        moveTo(1.0f, 2.0f)
-                        verticalLineToRelative(2.0f)
-                        horizontalLineToRelative(2.0f)
-                        lineToRelative(3.6f, 7.59f)
-                        lineToRelative(-1.35f, 2.45f)
-                        curveToRelative(-0.16f, 0.28f, -0.25f, 0.61f, -0.25f, 0.96f)
-                        curveToRelative(0.0f, 1.1f, 0.9f, 2.0f, 2.0f, 2.0f)
-                        horizontalLineToRelative(12.0f)
-                        verticalLineToRelative(-2.0f)
-                        horizontalLineTo(7.42f)
-                        curveToRelative(-0.14f, 0.0f, -0.25f, -0.11f, -0.25f, -0.25f)
-                        lineToRelative(0.03f, -0.12f)
-                        lineToRelative(0.9f, -1.63f)
-                        horizontalLineToRelative(7.45f)
-                        curveToRelative(0.75f, 0.0f, 1.41f, -0.41f, 1.75f, -1.03f)
-                        lineToRelative(3.58f, -6.49f)
-                        curveToRelative(0.08f, -0.14f, 0.12f, -0.31f, 0.12f, -0.48f)
-                        curveToRelative(0.0f, -0.55f, -0.45f, -1.0f, -1.0f, -1.0f)
-                        horizontalLineTo(4.21f)
-                        lineTo(3.52f, 2.0f)
-                        horizontalLineTo(1.0f)
-                        close()
-                        moveTo(17.0f, 18.0f)
-                        curveToRelative(-1.1f, 0.0f, -1.99f, 0.9f, -1.99f, 2.0f)
-                        reflectiveCurveToRelative(0.9f, 2.0f, 1.0f, 2.0f)
-                        reflectiveCurveToRelative(2.0f, -0.9f, 2.0f, -2.0f)
-                        reflectiveCurveToRelative(-0.9f, -2.0f, -1.0f, -2.0f)
-                        close()
-                    }
-                }.build()
-                .also { _shoppingCart = it }
-        }
+        get() =
+            _shoppingCart ?: buildIcon("ShoppingCart") {
+                strokePath {
+                    moveTo(2.5f, 4.2f)
+                    horizontalLineTo(5.1f)
+                    lineTo(7.4f, 14.5f)
+                    curveTo(7.6f, 15.38f, 8.38f, 16.0f, 9.28f, 16.0f)
+                    horizontalLineTo(17.5f)
+                    curveTo(18.35f, 16.0f, 19.08f, 15.42f, 19.3f, 14.6f)
+                    lineTo(20.9f, 8.0f)
+                    horizontalLineTo(6.0f)
+                }
+                strokePath {
+                    circle(cx = 9.2f, cy = 19.6f, r = 1.4f)
+                    circle(cx = 17.2f, cy = 19.6f, r = 1.4f)
+                }
+            }.also { _shoppingCart = it }
 
     private var _checkCircle: ImageVector? = null
     val CheckCircle: ImageVector
-        get() {
-            _checkCircle?.let { return it }
-            return ImageVector
-                .Builder(
-                    name = "CheckCircle",
-                    defaultWidth = 24.0.dp,
-                    defaultHeight = 24.0.dp,
-                    viewportWidth = 24.0f,
-                    viewportHeight = 24.0f,
-                ).apply {
-                    path(fill = SolidColor(Color.Black)) {
-                        moveTo(12.0f, 2.0f)
-                        curveTo(6.48f, 2.0f, 2.0f, 6.48f, 2.0f, 12.0f)
-                        reflectiveCurveToRelative(4.48f, 10.0f, 10.0f, 10.0f)
-                        reflectiveCurveToRelative(10.0f, -4.48f, 10.0f, -10.0f)
-                        reflectiveCurveTo(17.52f, 2.0f, 12.0f, 2.0f)
-                        close()
-                        // Inner checkmark
-                        moveTo(10.0f, 17.0f)
-                        lineToRelative(-5.0f, -5.0f)
-                        lineToRelative(1.41f, -1.41f)
-                        lineTo(10.0f, 14.17f)
-                        lineToRelative(7.59f, -7.59f)
-                        lineTo(19.0f, 8.0f)
-                        lineToRelative(-9.0f, 9.0f)
-                        close()
-                    }
-                }.build()
-                .also { _checkCircle = it }
-        }
+        get() =
+            _checkCircle ?: buildIcon("CheckCircle") {
+                // Solid disc with bold cutout checkmark (high-contrast for MatchedBadge)
+                fillPath(fillType = PathFillType.EvenOdd) {
+                    circle(cx = 12.0f, cy = 12.0f, r = 10.0f)
+                    moveTo(10.1f, 16.4f)
+                    lineTo(6.1f, 12.4f)
+                    curveTo(5.65f, 11.95f, 5.65f, 11.22f, 6.1f, 10.77f)
+                    curveTo(6.55f, 10.32f, 7.28f, 10.32f, 7.73f, 10.77f)
+                    lineTo(10.1f, 13.14f)
+                    lineTo(16.27f, 6.97f)
+                    curveTo(16.72f, 6.52f, 17.45f, 6.52f, 17.9f, 6.97f)
+                    curveTo(18.35f, 7.42f, 18.35f, 8.15f, 17.9f, 8.6f)
+                    close()
+                }
+            }.also { _checkCircle = it }
 }
