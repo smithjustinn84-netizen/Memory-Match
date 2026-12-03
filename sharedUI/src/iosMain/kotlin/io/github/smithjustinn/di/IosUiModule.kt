@@ -3,6 +3,7 @@ package io.github.smithjustinn.di
 import androidx.room.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import co.touchlab.kermit.Logger
+import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
@@ -22,11 +23,11 @@ import kotlinx.coroutines.SupervisorJob
 import platform.Foundation.NSHomeDirectory
 
 /**
- * iOS-specific providers for the Metro dependency graph.
- * Replaces the old iosUiModule.
+ * iOS-specific providers, contributed to the Metro dependency graph.
  */
+@BindingContainer
 @ContributesTo(AppScope::class)
-interface IosUiModule {
+object IosUiModule {
     @SingleIn(AppScope::class)
     @Provides
     fun provideApplicationScope(): CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)

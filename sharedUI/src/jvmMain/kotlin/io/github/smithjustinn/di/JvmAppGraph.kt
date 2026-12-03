@@ -5,15 +5,10 @@ import dev.zacsweers.metro.createGraphFactory
 
 /**
  * JVM/Desktop-specific concrete dependency graph.
- * Extends AppGraph (for accessor properties) and all provider interfaces
- * so Metro can discover their @Provides methods at compile time.
+ * The core, data and JVM binding containers are contributed to AppScope, so Metro merges them in.
  */
 @DependencyGraph(AppScope::class)
-interface JvmAppGraph :
-    AppGraph,
-    CoreProviders,
-    DataProviders,
-    JvmUiModule {
+interface JvmAppGraph : AppGraph {
     @DependencyGraph.Factory
     interface Factory {
         fun create(): JvmAppGraph

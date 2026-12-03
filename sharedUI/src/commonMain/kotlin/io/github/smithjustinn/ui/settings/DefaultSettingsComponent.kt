@@ -126,8 +126,11 @@ class DefaultSettingsComponent(
         type: ShopItemType,
     ) {
         scope.launch {
-            // The use case rejects items the player does not own; settings only lists owned ones.
-            runCatching { setActiveCosmeticUseCase(id, type) }
+            try {
+                setActiveCosmeticUseCase(id, type)
+            } catch (_: IllegalArgumentException) {
+                // The use case rejects items the player does not own; settings only lists owned ones.
+            }
         }
     }
 

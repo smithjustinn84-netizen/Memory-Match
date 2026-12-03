@@ -12,10 +12,10 @@ The project uses **Metro**, a compile-time dependency injection framework, with 
 2. **Classes you own** (repositories, use cases, services): annotate the class with `@Inject` and take dependencies through the constructor.
    - To bind an implementation to its interface, add `@ContributesBinding(AppScope::class)`.
    - Add `@SingleIn(AppScope::class)` when one shared instance is required.
-3. **Things you cannot annotate** (DAOs, `Json`, the logger, platform objects): add an `@Provides` function to a provider interface marked `@ContributesTo(AppScope::class)`.
+3. **Things you cannot annotate** (DAOs, `Json`, the logger, platform objects): add an `@Provides` function to a binding container: an `object` marked `@BindingContainer` and `@ContributesTo(AppScope::class)`.
    - Shared: `CoreProviders` (`shared/core`) and `DataProviders` (`shared/data`).
    - Per platform: `AndroidUiModule`, `IosUiModule`, `JvmUiModule` in `sharedUI/src/<platform>Main/.../di/`.
-4. **Graphs**: Each platform has one `@DependencyGraph(AppScope::class)` interface (`AndroidAppGraph`, `IosAppGraph`, `JvmAppGraph`) that extends `AppGraph` and the provider interfaces. Runtime inputs such as the Android `Context` enter through its `@DependencyGraph.Factory`.
+4. **Graphs**: Each platform has one `@DependencyGraph(AppScope::class)` interface (`AndroidAppGraph`, `IosAppGraph`, `JvmAppGraph`) that extends `AppGraph`; Metro merges in every binding container contributed to `AppScope`, so graphs do not list them. Runtime inputs such as the Android `Context` enter through its `@DependencyGraph.Factory`.
 5. **AppGraph**: A plain interface in `sharedUI/src/commonMain/.../di/AppGraph.kt` listing what the UI layer may use.
    - `RootComponent` is the only component that takes it. Other components get just what they use: plain constructor parameters, or an `@Inject` `XDependencies` class exposed on `AppGraph` when the list is long (see `GameDependencies`).
    - In Composables, read it from `LocalAppGraph`.

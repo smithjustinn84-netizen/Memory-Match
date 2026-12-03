@@ -1,10 +1,10 @@
 package io.github.smithjustinn.di
 
-import android.app.Activity
 import android.content.Context
 import androidx.room.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import co.touchlab.kermit.Logger
+import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
@@ -23,11 +23,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 
 /**
- * Android-specific providers for the Metro dependency graph.
- * Replaces the old androidUiModule.
+ * Android-specific providers, contributed to the Metro dependency graph.
  */
+@BindingContainer
 @ContributesTo(AppScope::class)
-interface AndroidUiModule {
+object AndroidUiModule {
     @SingleIn(AppScope::class)
     @Provides
     fun provideApplicationScope(): CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)

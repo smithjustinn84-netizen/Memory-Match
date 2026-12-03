@@ -1,5 +1,6 @@
 package io.github.smithjustinn.di
 
+import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
@@ -14,8 +15,9 @@ import kotlinx.serialization.json.Json
 /**
  * Provides data-layer dependencies (DAOs from AppDatabase, Json) to the Metro dependency graph.
  */
+@BindingContainer
 @ContributesTo(AppScope::class)
-interface DataProviders {
+object DataProviders {
     @SingleIn(AppScope::class)
     @Provides
     fun provideGameStatsDao(database: AppDatabase): GameStatsDao = database.gameStatsDao()

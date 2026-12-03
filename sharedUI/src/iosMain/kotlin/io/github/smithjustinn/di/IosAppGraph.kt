@@ -5,14 +5,10 @@ import dev.zacsweers.metro.createGraph
 
 /**
  * iOS-specific concrete dependency graph.
- * Extends AppGraph and all provider interfaces so Metro can compile the full graph.
+ * The core, data and iOS binding containers are contributed to AppScope, so Metro merges them in.
  */
 @DependencyGraph(AppScope::class)
-interface IosAppGraph :
-    AppGraph,
-    CoreProviders,
-    DataProviders,
-    IosUiModule
+interface IosAppGraph : AppGraph
 
 /**
  * Creates the iOS dependency graph using Metro's compile-time graph creator.

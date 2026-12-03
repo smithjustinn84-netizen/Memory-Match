@@ -2,6 +2,7 @@ package io.github.smithjustinn.di
 
 import androidx.room.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
@@ -20,8 +21,9 @@ import java.io.File
 /**
  * JVM/Desktop-specific providers for the development-only desktop harness.
  */
+@BindingContainer
 @ContributesTo(AppScope::class)
-interface JvmUiModule {
+object JvmUiModule {
     @SingleIn(AppScope::class)
     @Provides
     fun provideApplicationScope(): CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)

@@ -8,26 +8,18 @@ import io.github.smithjustinn.services.ActivityProvider
 
 /**
  * Android-specific concrete dependency graph.
- * Extends AppGraph and all provider interfaces so Metro can compile the full graph.
- * Uses a Factory to accept runtime inputs (Context and Activity).
+ * The core, data and Android binding containers are contributed to AppScope, so Metro merges them in.
+ * The current Activity reaches services through [ActivityProvider], not through the graph.
  */
 @DependencyGraph(AppScope::class)
-interface AndroidAppGraph :
-    AppGraph,
-    CoreProviders,
-    DataProviders,
-    AndroidUiModule {
+interface AndroidAppGraph : AppGraph {
     val activityProvider: ActivityProvider
 
-    /**
-     * Factory for creating the Android dependency graph with runtime inputs.
-     * Context is provided as a dependency that Android providers can use.
-     */
+    /** Takes the application [Context] as a runtime input for the Android providers. */
     @DependencyGraph.Factory
     fun interface Factory {
         fun create(
             @Provides context: Context,
-            @Provides activity: android.app.Activity?,
         ): AndroidAppGraph
     }
 }
@@ -36,8 +28,4 @@ interface AndroidAppGraph :
  * Creates the Android dependency graph using Metro's compile-time graph factory.
  */
 fun createAndroidGraph(application: android.app.Application): AppGraph =
-    createGraphFactory<AndroidAppGraph.Factory>()
-        .create(
-            context = application as Context,
-            activity = null,
-        )
+    createGraphFactory<AndroidAppGraph.Factory>().create(context = application)
