@@ -120,6 +120,22 @@ class BalanceDailyTest {
                 daily(700, 50),
                 "With D (700 per pair, 50/s)" to
                     A.copy(timeBonusPerPair = 700, timePenaltyPerSecond = 50, moveBonusMultiplier = 3400, comboBonusPoints = 100),
+                "With D + streak cap 5" to
+                    A.copy(
+                        timeBonusPerPair = 700,
+                        timePenaltyPerSecond = 50,
+                        moveBonusMultiplier = 3400,
+                        comboBonusPoints = 100,
+                        comboBonusMaxStreak = 5,
+                    ),
+                "With D + streak cap 4" to
+                    A.copy(
+                        timeBonusPerPair = 700,
+                        timePenaltyPerSecond = 50,
+                        moveBonusMultiplier = 3400,
+                        comboBonusPoints = 100,
+                        comboBonusMaxStreak = 4,
+                    ),
             )
 
         val INTRO =

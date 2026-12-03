@@ -58,6 +58,16 @@ Set before any candidate was run, and open to change. At 1.0 s per flip:
 | With D (700 per pair, 50/s) | AVERAGE | 26.1 | 9410 | 25.0 | 45.6 | 0.0 | 617 |
 | With D (700 per pair, 50/s) | STRONG | 20.5 | 11914 | 23.8 | 38.4 | 0.0 | 648 |
 | With D (700 per pair, 50/s) | PERFECT | 17.8 | 19282 | 16.5 | 24.4 | 0.0 | 741 |
+| With D + streak cap 5 | RANDOM | 166 | 1554 | 31.5 | 16.6 | 77.5 | 519 |
+| With D + streak cap 5 | WEAK | 36.0 | 7386 | 24.6 | 51.4 | 0.0 | 592 |
+| With D + streak cap 5 | AVERAGE | 26.1 | 9333 | 25.2 | 46.0 | 0.0 | 616 |
+| With D + streak cap 5 | STRONG | 20.5 | 11610 | 24.5 | 39.4 | 0.0 | 645 |
+| With D + streak cap 5 | PERFECT | 17.8 | 16863 | 18.9 | 27.9 | 0.0 | 710 |
+| With D + streak cap 4 | RANDOM | 166 | 1554 | 31.6 | 16.6 | 77.5 | 519 |
+| With D + streak cap 4 | WEAK | 36.0 | 7347 | 24.8 | 51.7 | 0.0 | 591 |
+| With D + streak cap 4 | AVERAGE | 26.1 | 9176 | 25.6 | 46.8 | 0.0 | 614 |
+| With D + streak cap 4 | STRONG | 20.5 | 11212 | 25.3 | 40.8 | 0.0 | 640 |
+| With D + streak cap 4 | PERFECT | 17.8 | 14943 | 21.3 | 31.5 | 0.0 | 686 |
 
 ## Score by flip speed, AVERAGE
 
@@ -71,3 +81,5 @@ Set before any candidate was run, and open to change. At 1.0 s per flip:
 | 600 per pair, 40/s | 8496 | 8107 | 7621 |
 | 700 per pair, 50/s | 9132 | 8646 | 8038 |
 | With D (700 per pair, 50/s) | 9896 | 9410 | 8802 |
+| With D + streak cap 5 | 9819 | 9333 | 8725 |
+| With D + streak cap 4 | 9662 | 9176 | 8568 |
