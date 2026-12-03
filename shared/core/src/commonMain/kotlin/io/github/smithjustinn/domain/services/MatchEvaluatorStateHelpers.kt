@@ -35,7 +35,7 @@ internal fun createMatchSuccessState(
         isGameWon = isWon,
         isGameOver = isWon,
         moves = moves,
-        score = scoringUpdate.scoreResult.finalScore,
+        score = scoringUpdate.finalScore,
         currentPot =
             if (scoringUpdate.isMilestone || isWon) 0 else scoringUpdate.potentialPot.toInt(),
         totalBasePoints = state.totalBasePoints + scoringUpdate.matchBasePoints,

@@ -74,6 +74,7 @@ import io.github.smithjustinn.ui.components.PokerButton
 import io.github.smithjustinn.ui.components.ShopIcons
 import io.github.smithjustinn.ui.extensions.pokerClickable
 import io.github.smithjustinn.utils.formatGrouped
+import io.github.smithjustinn.utils.formatTime
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt

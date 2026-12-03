@@ -17,6 +17,7 @@ import io.github.smithjustinn.domain.models.ShopItem
 import io.github.smithjustinn.resources.Res
 import io.github.smithjustinn.resources.ad_unit_id
 import io.github.smithjustinn.utils.Constants
+import io.github.smithjustinn.utils.TimeConstants
 import io.github.smithjustinn.utils.componentScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -557,7 +558,7 @@ class DefaultGameComponent(
     private suspend fun handleDailyChallenge(bonuses: MemoryGameState) {
         if (bonuses.mode == GameMode.DAILY_CHALLENGE) {
             dependencies.dailyChallengeRepository.saveChallengeResult(
-                Clock.System.now().toEpochMilliseconds() / GameConstants.MILLIS_IN_DAY,
+                Clock.System.now().toEpochMilliseconds() / TimeConstants.MILLIS_IN_DAY,
                 bonuses.score,
                 _state.value.elapsedTimeSeconds,
                 bonuses.moves,

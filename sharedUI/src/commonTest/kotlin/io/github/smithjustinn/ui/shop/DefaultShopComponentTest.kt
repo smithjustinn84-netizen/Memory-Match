@@ -50,7 +50,6 @@ class DefaultShopComponentTest {
     private val testDispatcher = StandardTestDispatcher()
     private val coroutineDispatchers =
         CoroutineDispatchers(
-            main = testDispatcher,
             mainImmediate = testDispatcher,
             io = testDispatcher,
             default = testDispatcher,

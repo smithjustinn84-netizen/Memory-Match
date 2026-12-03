@@ -1,6 +1,7 @@
 package io.github.smithjustinn.domain
 
 import io.github.smithjustinn.domain.models.DifficultyType
+import io.github.smithjustinn.domain.models.GameDomainEvent
 import io.github.smithjustinn.domain.models.GameMode
 import io.github.smithjustinn.domain.models.MemoryGameState
 import io.github.smithjustinn.domain.models.ScoringConfig
@@ -114,7 +115,7 @@ class ScoringCalculatorTest {
 
         val update = ScoringCalculator.calculateMatchUpdate(state, isWon = true, matchesFound = 8)
 
-        assertEquals(160, update.scoreResult.finalScore)
+        assertEquals(160, update.finalScore)
         assertEquals(60L, update.potentialPot) // Pot for this match
     }
 
@@ -142,6 +143,45 @@ class ScoringCalculatorTest {
 
         val update = ScoringCalculator.calculateMatchUpdate(state, isWon = false, matchesFound = 4)
 
-        assertEquals(360, update.scoreResult.finalScore)
+        assertEquals(360, update.finalScore)
+    }
+
+    @Test
+    fun `determineSuccessEvent returns GameWon when isWon is true`() {
+        val config = ScoringConfig()
+        val event =
+            ScoringCalculator.determineSuccessEvent(
+                isWon = true,
+                comboMultiplier = 1,
+                config = config,
+            )
+
+        assertEquals(GameDomainEvent.GameWon, event)
+    }
+
+    @Test
+    fun `determineSuccessEvent returns TheNutsAchieved when comboMultiplier is greater than threshold`() {
+        val config = ScoringConfig(theNutsThreshold = 3)
+        val event =
+            ScoringCalculator.determineSuccessEvent(
+                isWon = false,
+                comboMultiplier = 4,
+                config = config,
+            )
+
+        assertEquals(GameDomainEvent.TheNutsAchieved, event)
+    }
+
+    @Test
+    fun `determineSuccessEvent returns MatchSuccess when not won and below threshold`() {
+        val config = ScoringConfig(theNutsThreshold = 3)
+        val event =
+            ScoringCalculator.determineSuccessEvent(
+                isWon = false,
+                comboMultiplier = 2,
+                config = config,
+            )
+
+        assertEquals(GameDomainEvent.MatchSuccess, event)
     }
 }

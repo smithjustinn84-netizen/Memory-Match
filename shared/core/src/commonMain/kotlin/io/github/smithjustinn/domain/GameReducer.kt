@@ -4,9 +4,9 @@ import io.github.smithjustinn.domain.models.DailyChallengeMutator
 import io.github.smithjustinn.domain.models.GameDomainEvent
 import io.github.smithjustinn.domain.models.GameMode
 import io.github.smithjustinn.domain.models.MemoryGameState
+import io.github.smithjustinn.domain.services.MatchConstants
 import io.github.smithjustinn.domain.services.MatchEvaluator
 import io.github.smithjustinn.domain.services.MutatorEngine
-import io.github.smithjustinn.domain.services.ScoreKeeper
 import io.github.smithjustinn.utils.TimeConstants
 import kotlinx.collections.immutable.persistentListOf
 import kotlin.random.Random
@@ -52,7 +52,6 @@ data class GameTransition(
 object GameReducer {
     const val MISMATCH_DELAY_MS = TimeConstants.MILLIS_IN_SECOND
     private const val LOW_TIME_WARNING_THRESHOLD = 5L
-    private const val PAIR_SIZE = 2
 
     /**
      * Brings a freshly loaded game in line. A game saved mid-turn can hold cards that would otherwise
@@ -68,7 +67,7 @@ object GameReducer {
             val faceUp = cards.count { it.isFaceUp && !it.isMatched }
             when {
                 cards.any { it.isError } -> command(GameCommand.ScheduleMismatchReset(mismatchDelay(game)))
-                faceUp >= PAIR_SIZE -> game = MatchEvaluator.resetUnmatchedCards(game)
+                faceUp >= MatchConstants.PAIR_SIZE -> game = MatchEvaluator.resetUnmatchedCards(game)
             }
         }
 
@@ -149,7 +148,7 @@ object GameReducer {
         +GameEffect.VibrateMatch
         +GameEffect.PlayMatchSound(game.comboMultiplier)
         command(GameCommand.StopTimer)
-        game = ScoreKeeper.applyFinalBonuses(game, time)
+        game = ScoringCalculator.applyFinalBonuses(game, time)
         +GameEffect.EarnCurrency(game.scoreBreakdown.earnedCurrency.toLong())
         +GameEffect.PlayWinSound
         +GameEffect.VibrateMatch

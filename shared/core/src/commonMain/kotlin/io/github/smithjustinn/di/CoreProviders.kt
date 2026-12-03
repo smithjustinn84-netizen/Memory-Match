@@ -9,7 +9,6 @@ import io.github.smithjustinn.utils.LoggingContainer
 
 /**
  * Provides core dependencies to the Metro dependency graph.
- * Replaces the old Koin coreModule.
  */
 @ContributesTo(AppScope::class)
 interface CoreProviders {

@@ -23,7 +23,6 @@ class DailyChallengeRepositoryIntegrationTest {
         database = createTestDatabase()
         val dispatchers =
             CoroutineDispatchers(
-                main = testDispatcher,
                 mainImmediate = testDispatcher,
                 io = testDispatcher,
                 default = testDispatcher,

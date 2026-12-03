@@ -217,10 +217,9 @@ private fun ShopItemsGrid(
     onWatchAd: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val visibleItems = remember(state.items) { state.items.filter { it.isVisible } }
-    val cardFaces = remember(visibleItems) { visibleItems.filter { it.type == ShopItemType.CARD_SKIN } }
-    val cardBacks = remember(visibleItems) { visibleItems.filter { it.type == ShopItemType.THEME } }
-    val upgrades = remember(visibleItems) { visibleItems.filter { it.type == ShopItemType.FEATURE } }
+    val cardFaces = remember(state.items) { state.items.filter { it.type == ShopItemType.CARD_SKIN } }
+    val cardBacks = remember(state.items) { state.items.filter { it.type == ShopItemType.THEME } }
+    val upgrades = remember(state.items) { state.items.filter { it.type == ShopItemType.FEATURE } }
 
     val activeThemeId =
         remember(cardBacks, state.activeThemeId) {

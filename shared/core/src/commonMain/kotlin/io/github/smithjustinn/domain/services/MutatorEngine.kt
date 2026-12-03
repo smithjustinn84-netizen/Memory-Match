@@ -10,7 +10,6 @@ import kotlin.random.Random
  */
 object MutatorEngine {
     private const val MIRAGE_MOVE_INTERVAL = 5
-    private const val PAIR_SIZE = 2
 
     /**
      * Applies active mutators to the game state.
@@ -33,7 +32,7 @@ object MutatorEngine {
     ): MemoryGameState {
         val unmatchedIndices = state.cards.mapIndexedNotNull { index, card -> index.takeUnless { card.isMatched } }
         val size = unmatchedIndices.size
-        return if (size < PAIR_SIZE) {
+        return if (size < MatchConstants.PAIR_SIZE) {
             state
         } else {
             // Pick two distinct random indices

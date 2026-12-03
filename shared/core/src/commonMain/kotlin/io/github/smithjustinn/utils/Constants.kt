@@ -13,13 +13,6 @@ object Constants {
     const val QUERY_PARAM_PAIRS = "pairs"
     const val QUERY_PARAM_SEED = "seed"
 
-    // Animation Labels (Compose internal)
-    const val LABEL_GLIMMER = "glimmer"
-    const val LABEL_AURORA = "aurora"
-    const val LABEL_CHIP_ELEVATION = "chipElevation"
-    const val LABEL_CHIP_SCALE = "chipScale"
-    const val LABEL_CHIP_GLOW_ALPHA = "chipGlowAlpha"
-
     // Feature IDs
     const val FEATURE_FOUR_COLOR_SUITS = "feature_four_color_suits"
     const val FEATURE_THIRD_EYE = "feature_third_eye"

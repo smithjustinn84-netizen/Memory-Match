@@ -56,8 +56,7 @@ fun DealerSpeechBubble(
 
 @Composable
 private fun SpeechBubbleContent(matchComment: MatchComment) {
-    @Suppress("SpreadOperator")
-    val commentText = stringResource(matchComment.res, *matchComment.args.toTypedArray())
+    val commentText = stringResource(matchComment.res)
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,

@@ -14,7 +14,6 @@ import kotlinx.serialization.json.Json
 
 /**
  * Provides data-layer dependencies (DAOs from AppDatabase, Json) to the Metro dependency graph.
- * Replaces the old Koin dataModule.
  */
 @ContributesTo(AppScope::class)
 interface DataProviders {

@@ -11,23 +11,6 @@ enum class DifficultyType {
     CASUAL,
     MASTER,
     SHARK,
-    ;
-
-    val payoutMultiplier: Double
-        get() =
-            when (this) {
-                TOURIST -> MULTIPLIER_TOURIST
-                CASUAL -> MULTIPLIER_CASUAL
-                MASTER -> MULTIPLIER_MASTER
-                SHARK -> MULTIPLIER_SHARK
-            }
-
-    companion object {
-        const val MULTIPLIER_TOURIST = 0.4
-        const val MULTIPLIER_CASUAL = 1.0
-        const val MULTIPLIER_MASTER = 1.75
-        const val MULTIPLIER_SHARK = 2.75
-    }
 }
 
 /**

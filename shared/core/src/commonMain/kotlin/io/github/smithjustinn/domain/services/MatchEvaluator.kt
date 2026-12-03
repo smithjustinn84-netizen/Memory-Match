@@ -1,5 +1,6 @@
 package io.github.smithjustinn.domain.services
 
+import io.github.smithjustinn.domain.ScoringCalculator
 import io.github.smithjustinn.domain.models.CardState
 import io.github.smithjustinn.domain.models.GameDomainEvent
 import io.github.smithjustinn.domain.models.MemoryGameState
@@ -7,7 +8,7 @@ import kotlinx.collections.immutable.mutate
 import kotlinx.collections.immutable.persistentListOf
 import kotlin.random.Random
 
-private object MatchConstants {
+internal object MatchConstants {
     const val PAIR_SIZE = 2
     const val SINGLE_CARD = 1
 }
@@ -114,7 +115,7 @@ private fun handleMatchSuccess(
     val moves = state.moves + 1
 
     val scoringUpdate =
-        ScoreKeeper.calculateMatchUpdate(
+        ScoringCalculator.calculateMatchUpdate(
             state = state,
             isWon = isWon,
             matchesFound = matchesFound,
@@ -134,7 +135,7 @@ private fun handleMatchSuccess(
         )
 
     return newState to
-        ScoreKeeper.determineSuccessEvent(isWon, state.comboMultiplier, state.config)
+        ScoringCalculator.determineSuccessEvent(isWon, state.comboMultiplier, state.config)
 }
 
 private fun handleMatchFailure(

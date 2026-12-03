@@ -9,7 +9,6 @@ import io.github.smithjustinn.domain.models.ScoringConfig
 import io.github.smithjustinn.domain.services.GameFactory
 import io.github.smithjustinn.domain.services.MatchEvaluator
 import io.github.smithjustinn.domain.services.MutatorEngine
-import io.github.smithjustinn.domain.services.ScoreKeeper
 import io.github.smithjustinn.resources.Res
 import io.github.smithjustinn.resources.comment_bad_beat
 import io.github.smithjustinn.resources.comment_boom
@@ -192,7 +191,7 @@ class MemoryGameIntegrationTest {
             )
 
         // 10 seconds elapsed
-        val finalState = ScoreKeeper.applyFinalBonuses(state, 10)
+        val finalState = ScoringCalculator.applyFinalBonuses(state, 10)
 
         assertTrue(finalState.score > state.score)
         assertNotNull(finalState.scoreBreakdown)
@@ -216,7 +215,7 @@ class MemoryGameIntegrationTest {
             )
 
         val remainingTime = 15L
-        val finalState = ScoreKeeper.applyFinalBonuses(state, remainingTime)
+        val finalState = ScoringCalculator.applyFinalBonuses(state, remainingTime)
 
         assertEquals(40, finalState.scoreBreakdown.basePoints)
         assertEquals((remainingTime * 80).toInt(), finalState.scoreBreakdown.timeBonus)

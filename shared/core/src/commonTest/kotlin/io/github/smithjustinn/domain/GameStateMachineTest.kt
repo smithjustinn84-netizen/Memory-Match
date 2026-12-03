@@ -122,7 +122,7 @@ class GameStateMachineTest : BaseLogicTest() {
             runCurrent()
             assertEquals(2, stateMachine.faceUp(), "The mismatch should stay visible until its delay")
 
-            advanceTimeBy(GameStateMachine.MISMATCH_DELAY_MS + 10)
+            advanceTimeBy(GameReducer.MISMATCH_DELAY_MS + 10)
             runCurrent()
             stateMachine.stopTimer()
 
@@ -135,7 +135,7 @@ class GameStateMachineTest : BaseLogicTest() {
             var savedTime: Long? = null
             val stateMachine = machine(pendingMismatchCards(), isResumed = true) { savedTime = it }
 
-            advanceTimeBy(GameStateMachine.MISMATCH_DELAY_MS + 10)
+            advanceTimeBy(GameReducer.MISMATCH_DELAY_MS + 10)
             runCurrent()
             stateMachine.flush()
             stateMachine.stopTimer()
@@ -153,7 +153,7 @@ class GameStateMachineTest : BaseLogicTest() {
 
             assertEquals(0, stateMachine.faceUp(), "Cards should be hidden as soon as the game loads")
 
-            advanceTimeBy(GameStateMachine.MISMATCH_DELAY_MS + 10)
+            advanceTimeBy(GameReducer.MISMATCH_DELAY_MS + 10)
             runCurrent()
             stateMachine.flush()
             stateMachine.stopTimer()
@@ -210,7 +210,7 @@ class GameStateMachineTest : BaseLogicTest() {
             runCurrent()
 
             // Advance by half the delay
-            advanceTimeBy(GameStateMachine.MISMATCH_DELAY_MS / 2 + 10)
+            advanceTimeBy(GameReducer.MISMATCH_DELAY_MS / 2 + 10)
             runCurrent()
 
             val countAfterReset =
@@ -245,7 +245,7 @@ class GameStateMachineTest : BaseLogicTest() {
                 )
 
             runCurrent()
-            advanceTimeBy(GameStateMachine.MISMATCH_DELAY_MS + 10)
+            advanceTimeBy(GameReducer.MISMATCH_DELAY_MS + 10)
             runCurrent()
 
             val card =

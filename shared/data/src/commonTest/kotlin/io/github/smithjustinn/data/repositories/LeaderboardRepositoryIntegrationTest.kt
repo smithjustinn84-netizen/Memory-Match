@@ -33,7 +33,7 @@ class LeaderboardRepositoryIntegrationTest {
     }
 
     @Test
-    fun getTopEntries_emitsUpdates() =
+    fun getAllTopEntries_emitsUpdates() =
         runTest {
             val pairCount = 8
             val gameMode = GameMode.TIME_ATTACK
@@ -57,7 +57,7 @@ class LeaderboardRepositoryIntegrationTest {
                     gameMode = gameMode,
                 )
 
-            repository.getTopEntries(pairCount, gameMode).test {
+            repository.getAllTopEntries(gameMode).test {
                 assertEquals(emptyList(), awaitItem())
 
                 repository.addEntry(entry1)

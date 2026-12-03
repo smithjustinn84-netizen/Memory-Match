@@ -37,7 +37,6 @@ class PlayerEconomyRepositoryTest {
             logger = Logger.withTag("EconomyTest"),
             dispatchers =
                 CoroutineDispatchers(
-                    main = testDispatcher,
                     mainImmediate = testDispatcher,
                     io = testDispatcher,
                     default = testDispatcher,

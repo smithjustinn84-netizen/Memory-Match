@@ -97,7 +97,7 @@ class GameStateMachineCharacterizationTest : BaseLogicTest() {
             h.machine.dispatch(GameAction.FlipCard(state.pairIds()[2].first))
             runCurrent()
             out += h.trace("mismatch")
-            advanceTimeBy(GameStateMachine.MISMATCH_DELAY_MS + 10)
+            advanceTimeBy(GameReducer.MISMATCH_DELAY_MS + 10)
             runCurrent()
             out += h.trace("reset")
 
@@ -120,7 +120,7 @@ class GameStateMachineCharacterizationTest : BaseLogicTest() {
             h.machine.dispatch(GameAction.FlipCard(b.first))
             runCurrent()
             out += h.trace("mismatch")
-            advanceTimeBy(GameStateMachine.MISMATCH_DELAY_MS + 10)
+            advanceTimeBy(GameReducer.MISMATCH_DELAY_MS + 10)
             runCurrent()
             out += h.trace("reset")
             h.machine.stopTimer()
@@ -167,7 +167,7 @@ class GameStateMachineCharacterizationTest : BaseLogicTest() {
             h.machine.dispatch(GameAction.FlipCard(b.first))
             runCurrent()
             h.trace("mismatch")
-            advanceTimeBy(GameStateMachine.MISMATCH_DELAY_MS + 10)
+            advanceTimeBy(GameReducer.MISMATCH_DELAY_MS + 10)
             runCurrent()
             val out = h.trace("penalty")
 
@@ -184,7 +184,7 @@ class GameStateMachineCharacterizationTest : BaseLogicTest() {
             h.machine.dispatch(GameAction.FlipCard(b.first))
             runCurrent()
             val out = mutableListOf(h.trace("shield"))
-            advanceTimeBy(GameStateMachine.MISMATCH_DELAY_MS + 10)
+            advanceTimeBy(GameReducer.MISMATCH_DELAY_MS + 10)
             runCurrent()
             out += h.trace("reset")
 

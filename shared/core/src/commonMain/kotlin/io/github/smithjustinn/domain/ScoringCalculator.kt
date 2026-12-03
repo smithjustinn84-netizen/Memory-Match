@@ -2,7 +2,6 @@ package io.github.smithjustinn.domain
 
 import io.github.smithjustinn.domain.models.GameDomainEvent
 import io.github.smithjustinn.domain.models.GameMode
-import io.github.smithjustinn.domain.models.MatchScoreResult
 import io.github.smithjustinn.domain.models.MatchScoringUpdate
 import io.github.smithjustinn.domain.models.MemoryGameState
 import io.github.smithjustinn.domain.models.ScoreBreakdown
@@ -37,10 +36,7 @@ object ScoringCalculator {
             matchComboBonus = points.bonus.toInt(),
             potentialPot = potentialPot,
             isMilestone = isMilestone,
-            scoreResult =
-                MatchScoreResult(
-                    finalScore = scoreWithPot.coerceIn(0, MAX_SCORE).toInt(),
-                ),
+            finalScore = scoreWithPot.coerceIn(0, MAX_SCORE).toInt(),
         )
     }
 
@@ -155,7 +151,9 @@ object ScoringCalculator {
         return if (state.mode == GameMode.DAILY_CHALLENGE) {
             chips + config.dailyChallengeChips
         } else {
-            val multiplier = config.payoutMultipliers[state.difficulty] ?: state.difficulty.payoutMultiplier
+            val multiplier =
+                config.payoutMultipliers[state.difficulty]
+                    ?: ScoringConfig.DEFAULT_PAYOUT_MULTIPLIERS.getValue(state.difficulty)
             (chips * multiplier).toInt()
         }
     }

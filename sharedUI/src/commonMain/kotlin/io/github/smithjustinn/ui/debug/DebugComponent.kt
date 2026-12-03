@@ -61,7 +61,6 @@ class DefaultDebugComponent(
     private val _state = MutableStateFlow(DebugState())
     override val state: StateFlow<DebugState> = _state.asStateFlow()
 
-    // Use lifecycle.componentScope extension
     private val scope = lifecycle.componentScope(dispatchers.mainImmediate)
 
     init {

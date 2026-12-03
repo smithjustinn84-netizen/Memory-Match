@@ -10,7 +10,6 @@ import dev.mokkery.mock
 import io.github.smithjustinn.di.AppGraph
 import io.github.smithjustinn.domain.models.CardBackTheme
 import io.github.smithjustinn.domain.models.CardSymbolTheme
-import io.github.smithjustinn.domain.models.DifficultyLevel
 import io.github.smithjustinn.domain.repositories.DailyChallengeRepository
 import io.github.smithjustinn.domain.repositories.GameStateRepository
 import io.github.smithjustinn.domain.repositories.GameStatsRepository
@@ -63,7 +62,6 @@ class MokkeryTestContext(
 
     val coroutineDispatchers =
         CoroutineDispatchers(
-            main = testDispatcher,
             mainImmediate = testDispatcher,
             io = testDispatcher,
             default = testDispatcher,
@@ -131,7 +129,7 @@ class MokkeryTestContext(
         every { appGraph.adService } returns adService
         every { appGraph.logger } returns logger
         every { appGraph.coroutineDispatchers } returns coroutineDispatchers
-        every { appGraph.applicationScope } returns TestScope(coroutineDispatchers.main)
+        every { appGraph.applicationScope } returns TestScope(coroutineDispatchers.mainImmediate)
 
         every { appGraph.setActiveCosmeticUseCase } returns SetActiveCosmeticUseCase(playerEconomyRepository)
 
@@ -173,10 +171,6 @@ class MokkeryTestContext(
         everySuspend { adService.showRewardedAd(any()) } returns Unit
 
         // Leaderboard defaults
-        DifficultyLevel.defaultLevels.forEach { level ->
-            every { leaderboardRepository.getTopEntries(level.pairs, any()) } returns
-                MutableStateFlow(emptyList())
-        }
         every { leaderboardRepository.getAllTopEntries(any()) } returns MutableStateFlow(emptyList())
 
         everySuspend { dailyChallengeRepository.isChallengeCompleted(any()) } returns MutableStateFlow(false)

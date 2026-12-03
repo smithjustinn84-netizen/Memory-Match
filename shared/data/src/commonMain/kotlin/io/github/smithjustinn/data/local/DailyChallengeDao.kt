@@ -11,9 +11,6 @@ interface DailyChallengeDao {
     @Query("SELECT * FROM daily_challenges WHERE date = :date")
     fun getDailyChallenge(date: Long): Flow<DailyChallengeEntity?>
 
-    @Query("SELECT * FROM daily_challenges WHERE date = :date")
-    suspend fun getDailyChallengeSync(date: Long): DailyChallengeEntity?
-
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertOrUpdate(dailyChallenge: DailyChallengeEntity)
 }

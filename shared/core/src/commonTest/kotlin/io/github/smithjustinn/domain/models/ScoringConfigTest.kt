@@ -47,7 +47,7 @@ class ScoringConfigTest {
             ScoringConfig(heatModeThreshold = 0)
         }
         assertFailsWith<IllegalArgumentException> {
-            ScoringConfig(highRollerThreshold = 10, theNutsThreshold = 5)
+            ScoringConfig(theNutsThreshold = 0)
         }
     }
 
@@ -88,6 +88,5 @@ class ScoringConfigTest {
         assertFailsWith<IllegalArgumentException> { ScoringConfig(timeBonusPerPair = -1) }
         assertFailsWith<IllegalArgumentException> { ScoringConfig(timeAttackBaseGain = -1) }
         assertFailsWith<IllegalArgumentException> { ScoringConfig(timeAttackComboBonusMultiplier = -1) }
-        assertFailsWith<IllegalArgumentException> { ScoringConfig(highRollerThreshold = 0) }
     }
 }

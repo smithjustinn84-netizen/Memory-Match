@@ -23,7 +23,6 @@ abstract class BaseLogicTest {
 
     protected val testDispatchers =
         CoroutineDispatchers(
-            main = testDispatcher,
             mainImmediate = testDispatcher,
             io = testDispatcher,
             default = testDispatcher,

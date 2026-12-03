@@ -57,7 +57,6 @@ private const val RULE_GAP_DP = 4f
 private const val RECEIPT_TOOTH_WIDTH_DP = 14
 private const val RECEIPT_TOOTH_HEIGHT_DP = 7
 private const val LINE_ITEM_GAP_DP = 12
-private const val SECONDS_PER_MINUTE = 60
 private const val SCORE_TICK_DURATION_MS = 1500
 private const val HIGH_SCORE_THRESHOLD = 100
 private const val HIGH_SCORE_STEP = 10
@@ -140,12 +139,6 @@ fun ReceiptCaption(
         color = ReceiptMutedInkColor,
         modifier = modifier,
     )
-}
-
-fun formatTime(seconds: Long): String {
-    val m = seconds / SECONDS_PER_MINUTE
-    val s = seconds % SECONDS_PER_MINUTE
-    return "${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}"
 }
 
 @Composable

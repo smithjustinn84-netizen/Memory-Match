@@ -21,8 +21,6 @@ data class ScoringConfig(
     val moveBonusMultiplier: Int = DEFAULT_MOVE_BONUS_MULTIPLIER,
     /** Combo streak required to activate heat mode visual effects. */
     val heatModeThreshold: Int = DEFAULT_HEAT_MODE_THRESHOLD,
-    /** Minimum combo streak for the "High Roller" achievement. */
-    val highRollerThreshold: Int = DEFAULT_HIGH_ROLLER_THRESHOLD,
     /** Combo streak required for "The Nuts" achievement (very difficult). */
     val theNutsThreshold: Int = DEFAULT_THE_NUTS_THRESHOLD,
     /** Map of pair counts to initial time bank in Time Attack mode. */
@@ -41,8 +39,6 @@ data class ScoringConfig(
     val timeAttackMismatchPenalty: Long = DEFAULT_TIME_ATTACK_MISMATCH_PENALTY,
     /** Divisor used to determine "Pot Odds" comment timing. */
     val commentPotOddsDivisor: Int = DEFAULT_COMMENT_POT_ODDS_DIVISOR,
-    /** Threshold for "Photographic" memory comment (moves per match). */
-    val commentMovesPerMatchThreshold: Int = DEFAULT_COMMENT_MOVES_PER_MATCH_THRESHOLD,
     /** Number of matches required to bank the current pot. */
     val matchMilestoneInterval: Int = DEFAULT_MATCH_MILESTONE_INTERVAL,
     /** Percentage of the current pot lost on a mismatch (0.0 to 1.0). */
@@ -54,16 +50,14 @@ data class ScoringConfig(
     /** Points that earn one chip. */
     val pointsPerChip: Int = DEFAULT_POINTS_PER_CHIP,
     /** Chip multiplier for each difficulty in Time Attack. */
-    val payoutMultipliers: Map<DifficultyType, Double> = DifficultyType.entries.associateWith { it.payoutMultiplier },
+    val payoutMultipliers: Map<DifficultyType, Double> = DEFAULT_PAYOUT_MULTIPLIERS,
     /** Flat chips for winning a Daily Challenge. */
     val dailyChallengeChips: Int = DEFAULT_DAILY_CHALLENGE_CHIPS,
 ) {
     init {
         require(baseMatchPoints > 0) { "Base match points must be positive" }
         require(heatModeThreshold > 0) { "Heat mode threshold must be positive" }
-        require(theNutsThreshold >= highRollerThreshold) {
-            "The Nuts threshold must be >= High Roller threshold"
-        }
+        require(theNutsThreshold > 0) { "The Nuts threshold must be positive" }
         require(potMismatchPenalty in 0.0..1.0) { "Pot mismatch penalty must be between 0.0 and 1.0" }
         require(timePenaltyPerSecond >= 0) { "Time penalty cannot be negative" }
         require(timeAttackMismatchPenalty >= 0) { "Time attack mismatch penalty cannot be negative" }
@@ -79,7 +73,6 @@ data class ScoringConfig(
         require(pointsPerChip > 0) { "Points per chip must be positive" }
         require(payoutMultipliers.values.all { it >= 0 }) { "Payout multipliers cannot be negative" }
         require(dailyChallengeChips >= 0) { "Daily challenge chips cannot be negative" }
-        require(highRollerThreshold > 0) { "High roller threshold must be positive" }
     }
 
     companion object {
@@ -89,7 +82,6 @@ data class ScoringConfig(
         const val DEFAULT_TIME_PENALTY_PER_SECOND = 50
         const val DEFAULT_MOVE_BONUS_MULTIPLIER = 3800
         const val DEFAULT_HEAT_MODE_THRESHOLD = 3
-        const val DEFAULT_HIGH_ROLLER_THRESHOLD = 1
         const val DEFAULT_THE_NUTS_THRESHOLD = 6
 
         const val PAIR_COUNT_6 = 6
@@ -106,7 +98,6 @@ data class ScoringConfig(
         const val DEFAULT_TIME_ATTACK_COMBO_BONUS_MULTIPLIER = 2
         const val DEFAULT_TIME_ATTACK_MISMATCH_PENALTY = 2L
         const val DEFAULT_COMMENT_POT_ODDS_DIVISOR = 2
-        const val DEFAULT_COMMENT_MOVES_PER_MATCH_THRESHOLD = 2
 
         const val DEFAULT_MATCH_MILESTONE_INTERVAL = 4
         const val DEFAULT_POT_MISMATCH_PENALTY = 0.25
@@ -114,5 +105,13 @@ data class ScoringConfig(
         const val DEFAULT_TIME_ATTACK_POINTS_PER_SECOND = 80
         const val DEFAULT_POINTS_PER_CHIP = 80
         const val DEFAULT_DAILY_CHALLENGE_CHIPS = 500
+
+        val DEFAULT_PAYOUT_MULTIPLIERS: Map<DifficultyType, Double> =
+            mapOf(
+                DifficultyType.TOURIST to 0.4,
+                DifficultyType.CASUAL to 1.0,
+                DifficultyType.MASTER to 1.75,
+                DifficultyType.SHARK to 2.75,
+            )
     }
 }

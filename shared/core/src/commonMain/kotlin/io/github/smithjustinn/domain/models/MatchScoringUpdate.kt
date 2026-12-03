@@ -5,5 +5,5 @@ data class MatchScoringUpdate(
     val matchComboBonus: Int,
     val potentialPot: Long,
     val isMilestone: Boolean,
-    val scoreResult: MatchScoreResult,
+    val finalScore: Int,
 )

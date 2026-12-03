@@ -57,7 +57,7 @@ class GameStateMachine(
         if (scope.isActive) actions.trySend(action)
     }
 
-    fun startTimer() = gameTimer.start()
+    private fun startTimer() = gameTimer.start()
 
     fun stopTimer() = gameTimer.stop()
 
@@ -106,9 +106,5 @@ class GameStateMachine(
             delay(delayMs)
             dispatch(action)
         }
-    }
-
-    companion object {
-        const val MISMATCH_DELAY_MS = GameReducer.MISMATCH_DELAY_MS
     }
 }

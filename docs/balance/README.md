@@ -21,7 +21,7 @@ Ranges cover WEAK to STRONG, at 1.0 s per flip with the peek on, unless stated.
 5. **The Nuts cannot happen on Tourist or Casual**, and is about 1% for AVERAGE on Master and Shark. The winning match never counts.
 6. **Daily Challenge pay barely depends on play.** 500 of the 522 to 681 chips are flat.
 7. **The peek is free and strong.** Without it AVERAGE drops from 98.5-100% to 84-87% wins.
-8. **Unused settings:** `doubleDownPenalty`, `highRollerThreshold` and `commentMovesPerMatchThreshold` are never read.
+8. **Unused settings** (`doubleDownPenalty`, `highRollerThreshold`, `commentMovesPerMatchThreshold`) have since been removed.
 
 ## Tuning candidates
 

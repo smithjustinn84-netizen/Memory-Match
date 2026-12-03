@@ -17,7 +17,6 @@ data class ShopItem(
     val price: Long,
     val type: ShopItemType,
     val hexColor: String? = null,
-    val isVisible: Boolean = true,
 ) {
     init {
         require(price >= 0) { "Price cannot be negative" }

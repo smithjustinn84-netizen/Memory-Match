@@ -22,19 +22,6 @@ class LeaderboardRepositoryImpl(
     private val dao: LeaderboardDao,
     private val logger: Logger,
 ) : LeaderboardRepository {
-    override fun getTopEntries(
-        pairCount: Int,
-        gameMode: GameMode,
-    ): Flow<List<LeaderboardEntry>> =
-        dao
-            .getTopEntries(pairCount, gameMode)
-            .mapList { it.toDomain() }
-            .catch { e ->
-                if (e is CancellationException) throw e
-                logger.e(e) { "Error fetching leaderboard for difficulty: $pairCount, mode: $gameMode" }
-                emit(emptyList())
-            }
-
     override fun getAllTopEntries(gameMode: GameMode): Flow<List<LeaderboardEntry>> =
         dao
             .getAllTopEntries(gameMode)
