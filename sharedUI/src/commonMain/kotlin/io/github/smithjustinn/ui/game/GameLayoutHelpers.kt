@@ -32,8 +32,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.unit.dp
 import io.github.smithjustinn.di.LocalAppGraph
 import io.github.smithjustinn.services.AudioService
@@ -229,7 +228,7 @@ private fun BoxScope.GameResultsOverlay(
     val graph = LocalAppGraph.current
     val audioService = graph.audioService
     val hapticsService = graph.hapticsService
-    val clipboardManager = LocalClipboardManager.current
+    val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
 
     ResultsCard(
@@ -253,7 +252,7 @@ private fun BoxScope.GameResultsOverlay(
                     "${Constants.QUERY_PARAM_PAIRS}=${state.game.pairCount}&" +
                     "${Constants.QUERY_PARAM_SEED}=$seed"
             scope.launch {
-                clipboardManager.setText(AnnotatedString(link))
+                clipboard.setClipEntry(plainTextClipEntry(link))
             }
             hapticsService.vibrateMatch()
         },
