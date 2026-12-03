@@ -2,6 +2,7 @@ package io.github.smithjustinn.ui.game.components.cards
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -187,6 +188,132 @@ class CardArtRenderTest {
             }
         }
 
+    @Test
+    fun pokerAndElegantReworkRenderCrisply() =
+        runComposeUiTest {
+            val pokerRow =
+                listOf(
+                    CardSpec("poker_ace_s", Rank.Ace, Suit.Spades, CardSymbolTheme.POKER, multiColor = false),
+                    CardSpec("poker_ace_h", Rank.Ace, Suit.Hearts, CardSymbolTheme.POKER, multiColor = false),
+                    CardSpec("poker_ten_d", Rank.Ten, Suit.Diamonds, CardSymbolTheme.POKER, multiColor = false),
+                    CardSpec("poker_king_h", Rank.King, Suit.Hearts, CardSymbolTheme.POKER, multiColor = false),
+                    CardSpec("poker_queen_s", Rank.Queen, Suit.Spades, CardSymbolTheme.POKER, multiColor = false),
+                    CardSpec("poker_jack_d", Rank.Jack, Suit.Diamonds, CardSymbolTheme.POKER, multiColor = false),
+                )
+            val elegantRow =
+                listOf(
+                    CardSpec("elegant_ace_s", Rank.Ace, Suit.Spades, CardSymbolTheme.ELEGANT, multiColor = false),
+                    CardSpec("elegant_ace_h", Rank.Ace, Suit.Hearts, CardSymbolTheme.ELEGANT, multiColor = false),
+                    CardSpec("elegant_seven_d", Rank.Seven, Suit.Diamonds, CardSymbolTheme.ELEGANT, multiColor = true),
+                    CardSpec("elegant_king_h", Rank.King, Suit.Hearts, CardSymbolTheme.ELEGANT, multiColor = false),
+                    CardSpec("elegant_queen_s", Rank.Queen, Suit.Spades, CardSymbolTheme.ELEGANT, multiColor = false),
+                    CardSpec("elegant_jack_c", Rank.Jack, Suit.Clubs, CardSymbolTheme.ELEGANT, multiColor = true),
+                )
+            val allSpecs = pokerRow + elegantRow
+
+            setContent {
+                AppTheme {
+                    val paperBrush = PokerTheme.textures.cardPaperBrush
+                    Box(
+                        modifier =
+                            Modifier
+                                .testTag("poker_elegant_specimen")
+                                .pokerBackground()
+                                .padding(SHEET_PADDING_DP.dp),
+                    ) {
+                        Column(verticalArrangement = Arrangement.spacedBy(CARD_GAP_DP.dp)) {
+                            listOf(pokerRow, elegantRow).forEach { rowSpecs ->
+                                Row(horizontalArrangement = Arrangement.spacedBy(REWORK_CARD_GAP_DP.dp)) {
+                                    rowSpecs.forEach { spec ->
+                                        val suitColor = calculateSuitColor(spec.suit, spec.multiColor, spec.skin)
+                                        Card(
+                                            modifier =
+                                                Modifier
+                                                    .width(REWORK_CARD_WIDTH_DP.dp)
+                                                    .aspectRatio(CARD_ASPECT_RATIO)
+                                                    .testTag(spec.tag),
+                                            shape = RoundedCornerShape(CARD_CORNER_RADIUS_DP.dp),
+                                            colors =
+                                                CardDefaults.cardColors(
+                                                    containerColor = PokerTheme.colors.cardStock,
+                                                ),
+                                        ) {
+                                            Box(
+                                                modifier =
+                                                    Modifier
+                                                        .fillMaxSize()
+                                                        .drawBehind {
+                                                            if (paperBrush != null) {
+                                                                drawRect(
+                                                                    brush = paperBrush,
+                                                                    alpha = CARD_PAPER_TEXTURE_ALPHA,
+                                                                )
+                                                            }
+                                                        },
+                                            ) {
+                                                CardFace(
+                                                    rank = spec.rank,
+                                                    suit = spec.suit,
+                                                    suitColor = suitColor,
+                                                    theme = spec.skin,
+                                                    cardWidth = REWORK_CARD_WIDTH_DP.dp,
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            Row(horizontalArrangement = Arrangement.spacedBy(PHONE_CARD_GAP_DP.dp)) {
+                                (pokerRow.take(4) + elegantRow.take(4)).forEach { spec ->
+                                    val suitColor = calculateSuitColor(spec.suit, spec.multiColor, spec.skin)
+                                    Card(
+                                        modifier =
+                                            Modifier
+                                                .width(PHONE_CARD_WIDTH_DP.dp)
+                                                .aspectRatio(CARD_ASPECT_RATIO),
+                                        shape = RoundedCornerShape(CARD_CORNER_RADIUS_DP.dp),
+                                        colors =
+                                            CardDefaults.cardColors(
+                                                containerColor = PokerTheme.colors.cardStock,
+                                            ),
+                                    ) {
+                                        CardFace(
+                                            rank = spec.rank,
+                                            suit = spec.suit,
+                                            suitColor = suitColor,
+                                            theme = spec.skin,
+                                            cardWidth = PHONE_CARD_WIDTH_DP.dp,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            waitForIdle()
+            allSpecs.forEach { spec ->
+                val pixels = onNodeWithTag(spec.tag).captureToImage().toPixelMap()
+                val distinctColors =
+                    (0 until pixels.width step SAMPLE_STRIDE)
+                        .flatMap { x -> (0 until pixels.height step SAMPLE_STRIDE).map { y -> pixels[x, y] } }
+                        .distinct()
+                        .size
+                assertTrue(
+                    distinctColors > MIN_DISTINCT_COLORS,
+                    "${spec.tag} rendered too few distinct colors ($distinctColors)",
+                )
+            }
+
+            val previewPath = System.getenv("MM_POKER_ELEGANT_PREVIEW_PATH")
+            if (!previewPath.isNullOrBlank()) {
+                val file = File(previewPath)
+                file.parentFile?.mkdirs()
+                ImageIO.write(onNodeWithTag("poker_elegant_specimen").captureToImage().toAwtImage(), "png", file)
+            }
+        }
+
     private data class BackSpec(
         val tag: String,
         val theme: CardBackTheme,
@@ -204,6 +331,10 @@ class CardArtRenderTest {
     private companion object {
         const val CARD_WIDTH_DP = 160
         const val CARD_GAP_DP = 16
+        const val REWORK_CARD_WIDTH_DP = 140
+        const val REWORK_CARD_GAP_DP = 12
+        const val PHONE_CARD_WIDTH_DP = 76
+        const val PHONE_CARD_GAP_DP = 10
         const val SHEET_PADDING_DP = 24
         const val SAMPLE_STRIDE = 4
         const val MIN_DISTINCT_COLORS = 12

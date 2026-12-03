@@ -1,11 +1,9 @@
 package io.github.smithjustinn.ui.game.components.cards
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
@@ -16,14 +14,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shadow
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
@@ -208,62 +201,6 @@ private fun CardFaceSymbols(
 }
 
 @Composable
-internal fun ElegantCardFace(
-    rank: Rank,
-    suit: Suit,
-    suitColor: Color,
-    getFontSize: (Float) -> TextUnit,
-) {
-    val elegantStyle =
-        MaterialTheme.typography.bodyMedium.copy(
-            fontFamily = PokerTheme.fonts.display,
-            fontStyle = FontStyle.Italic,
-        )
-
-    // Decorative border
-    Canvas(modifier = Modifier.fillMaxSize()) {
-        val strokeWidth = 2.dp.toPx()
-        drawRect(
-            color = suitColor.copy(alpha = 0.3f),
-            topLeft = Offset(strokeWidth * 3, strokeWidth * 3),
-            size =
-                size.copy(
-                    width = size.width - strokeWidth * 6,
-                    height = size.height - strokeWidth * 6,
-                ),
-            style = Stroke(width = strokeWidth),
-        )
-    }
-
-    Box(modifier = Modifier.fillMaxSize().padding(12.dp)) {
-        // Centered Rank only, very stylish
-        Text(
-            text = rank.symbol,
-            color = suitColor,
-            style = elegantStyle.copy(fontSize = getFontSize(FONT_SIZE_HERO * rank.fontScale)),
-            modifier = Modifier.align(Alignment.Center),
-        )
-
-        // Suit at top center and bottom center
-        SuitPip(
-            suit = suit,
-            color = suitColor,
-            style = elegantStyle.copy(fontSize = getFontSize(FONT_SIZE_LARGE)),
-            modifier = Modifier.align(Alignment.TopCenter),
-        )
-        SuitPip(
-            suit = suit,
-            color = suitColor,
-            style = elegantStyle.copy(fontSize = getFontSize(FONT_SIZE_LARGE)),
-            modifier =
-                Modifier
-                    .align(Alignment.BottomCenter)
-                    .graphicsLayer { rotationZ = FULL_ROTATION },
-        )
-    }
-}
-
-@Composable
 internal fun ClassicCardFace(
     rank: Rank,
     suit: Suit,
@@ -366,144 +303,6 @@ internal fun MinimalCardFace(
                     .align(Alignment.BottomEnd)
                     .padding(PokerTheme.spacing.extraSmall)
                     .graphicsLayer { rotationZ = FULL_ROTATION },
-        )
-    }
-}
-
-@Composable
-internal fun PokerCardFace(
-    rank: Rank,
-    suit: Suit,
-    suitColor: Color,
-    getFontSize: (Float) -> TextUnit,
-) {
-    PokerCardBorder()
-
-    // Serif Typography for Premium Look
-    val serifTypography =
-        MaterialTheme.typography.displaySmall.copy(
-            fontFamily = PokerTheme.fonts.display,
-            fontWeight = FontWeight.Bold,
-        )
-
-    val labelTypography =
-        MaterialTheme.typography.labelMedium.copy(
-            fontFamily = PokerTheme.fonts.display,
-            fontWeight = FontWeight.SemiBold,
-        )
-
-    Box(modifier = Modifier.fillMaxSize().padding(PokerTheme.spacing.small)) {
-        // Top Left Jumbo Index
-        PokerCardCornerIndex(
-            rank = rank,
-            suit = suit,
-            suitColor = suitColor,
-            serifStyle = serifTypography,
-            labelStyle = labelTypography,
-            getFontSize = getFontSize,
-            modifier = Modifier.align(Alignment.TopStart),
-        )
-
-        // Center Elegant Element
-        PokerCardCenterContent(
-            rank = rank,
-            suit = suit,
-            suitColor = suitColor,
-            serifStyle = serifTypography,
-            getFontSize = getFontSize,
-            modifier = Modifier.align(Alignment.Center),
-        )
-
-        // Bottom Right Jumbo Index (Inverted)
-        PokerCardCornerIndex(
-            rank = rank,
-            suit = suit,
-            suitColor = suitColor,
-            serifStyle = serifTypography,
-            labelStyle = labelTypography,
-            getFontSize = getFontSize,
-            modifier = Modifier.align(Alignment.BottomEnd).graphicsLayer { rotationZ = FULL_ROTATION },
-        )
-    }
-}
-
-@Composable
-private fun PokerCardBorder() {
-    val density = LocalDensity.current
-    val strokeWidth = with(density) { 2.dp.toPx() }
-    val borderColor = PokerTheme.colors.goldenYellow
-
-    Canvas(modifier = Modifier.fillMaxSize()) {
-        drawRect(
-            color = borderColor,
-            style = Stroke(width = strokeWidth),
-        )
-        // Inner thin border
-        drawRect(
-            color = borderColor.copy(alpha = 0.5f),
-            topLeft = Offset(strokeWidth * 2, strokeWidth * 2),
-            size = size.copy(width = size.width - strokeWidth * 4, height = size.height - strokeWidth * 4),
-            style = Stroke(width = strokeWidth / 2),
-        )
-    }
-}
-
-@Composable
-private fun PokerCardCornerIndex(
-    rank: Rank,
-    suit: Suit,
-    suitColor: Color,
-    serifStyle: TextStyle,
-    labelStyle: TextStyle,
-    getFontSize: (Float) -> TextUnit,
-    modifier: Modifier = Modifier,
-) {
-    Column(modifier = modifier) {
-        Text(
-            text = rank.symbol,
-            color = suitColor,
-            style = serifStyle.copy(fontSize = getFontSize(FONT_SIZE_TITLE * rank.fontScale)),
-            lineHeight = getFontSize(FONT_SIZE_TITLE * rank.fontScale),
-        )
-        SuitPip(
-            suit = suit,
-            color = suitColor,
-            style = labelStyle.copy(fontSize = getFontSize(FONT_SIZE_MEDIUM)),
-            modifier = Modifier.align(Alignment.CenterHorizontally).offset(y = (-4).dp),
-        )
-    }
-}
-
-@Composable
-private fun PokerCardCenterContent(
-    rank: Rank,
-    suit: Suit,
-    suitColor: Color,
-    serifStyle: TextStyle,
-    getFontSize: (Float) -> TextUnit,
-    modifier: Modifier = Modifier,
-) {
-    Box(modifier = modifier) {
-        SuitPip(
-            suit = suit,
-            color = suitColor.copy(alpha = 0.15f),
-            style = serifStyle.copy(fontSize = getFontSize(FONT_SIZE_HUGE)),
-        )
-        Text(
-            text = rank.symbol,
-            color = suitColor.copy(alpha = 0.8f),
-            style =
-                serifStyle.copy(
-                    fontSize = getFontSize(FONT_SIZE_DISPLAY * rank.fontScale),
-                    shadow =
-                        Shadow(
-                            color =
-                                PokerTheme.colors.goldenYellow
-                                    .copy(alpha = 0.5f),
-                            blurRadius = 4f,
-                        ),
-                ),
-            modifier = Modifier.align(Alignment.Center),
         )
     }
 }

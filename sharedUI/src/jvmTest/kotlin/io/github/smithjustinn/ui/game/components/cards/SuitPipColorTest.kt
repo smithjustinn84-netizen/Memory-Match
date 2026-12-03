@@ -51,8 +51,7 @@ class SuitPipColorTest {
         }
     }
 
-    // Poker overlays a gold glow beside the mark.
-    private fun facesWithPips() = CardSymbolTheme.entries - setOf(CardSymbolTheme.POKER)
+    private fun facesWithPips() = CardSymbolTheme.entries
 
     private companion object {
         val TINT = Color(0xFF00FF00)

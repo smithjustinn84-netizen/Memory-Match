@@ -118,14 +118,14 @@
   {
     "id": "skin_poker",
     "name": "Poker Face",
-    "description": "Jumbo serif indices with gilded casino borders.",
+    "description": "Jumbo casino indices, chamfered gold frame, and heraldic royal crests.",
     "price": 800,
     "type": "CARD_SKIN"
   },
   {
     "id": "skin_elegant",
     "name": "Elegant Face",
-    "description": "Refined italic serif face with a fine inner frame.",
+    "description": "Gilded filigree corners, italic serif numerals, and oval royal cameos.",
     "price": 1200,
     "type": "CARD_SKIN"
   },
