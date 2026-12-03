@@ -237,7 +237,7 @@ private fun ShopItemsGrid(
         )
 
     LazyVerticalGrid(
-        columns = GridCells.Adaptive(minSize = 160.dp),
+        columns = GridCells.Adaptive(minSize = SHOP_ITEM_MIN_WIDTH_DP.dp),
         contentPadding =
             PaddingValues(
                 start = 16.dp,
@@ -565,6 +565,8 @@ private fun ShopAdRewardCard(
     }
 }
 
+// Two columns fit a 360dp phone (328dp of content less the gap).
+private const val SHOP_ITEM_MIN_WIDTH_DP = 148
 private const val HEADER_TITLE_SP = 26
 private const val HEADER_TITLE_LINE_HEIGHT_SP = 32
 private const val HEADER_START_PADDING_DP = 10

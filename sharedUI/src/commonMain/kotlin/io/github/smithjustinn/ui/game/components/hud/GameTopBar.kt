@@ -38,12 +38,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import io.github.smithjustinn.domain.models.GameMode
 import io.github.smithjustinn.resources.Res
@@ -147,6 +149,7 @@ private fun HudStats(
             dense = state.compact || state.isHeatMode || narrow,
             // Four stats do not fit a phone; the combo pill below still shows the multiplier.
             showHeat = state.isHeatMode && !narrow,
+            modifier = Modifier.shrinkToFitWidth(),
         )
     }
 }
@@ -158,9 +161,11 @@ private fun HudStatsRow(
     onScorePositioned: (Offset) -> Unit,
     dense: Boolean,
     showHeat: Boolean,
+    modifier: Modifier = Modifier,
 ) {
     val tableOrigin = LocalTableOrigin.current
     Row(
+        modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(if (dense) STAT_GAP_DENSE_DP.dp else STAT_GAP_DP.dp),
     ) {
@@ -223,6 +228,25 @@ private fun HudStatsRow(
         }
     }
 }
+
+/**
+ * Scales the stats down together when they are wider than the space between the buttons, so a
+ * five-digit score on a narrow phone shrinks instead of being clipped.
+ */
+private fun Modifier.shrinkToFitWidth(): Modifier =
+    layout { measurable, constraints ->
+        val placeable = measurable.measure(constraints.copy(minWidth = 0, maxWidth = Constraints.Infinity))
+        val overflows = constraints.hasBoundedWidth && placeable.width > constraints.maxWidth
+        val scale = if (overflows) constraints.maxWidth.toFloat() / placeable.width else 1f
+        val width = if (overflows) constraints.maxWidth else placeable.width
+        layout(width, placeable.height) {
+            placeable.placeWithLayer(0, 0) {
+                scaleX = scale
+                scaleY = scale
+                transformOrigin = TransformOrigin(pivotFractionX = 0f, pivotFractionY = 0.5f)
+            }
+        }
+    }
 
 @Composable
 private fun HudStat(

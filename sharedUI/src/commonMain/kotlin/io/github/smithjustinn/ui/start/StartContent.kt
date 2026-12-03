@@ -100,6 +100,8 @@ private const val CARD_WIDTH_HEIGHT_FACTOR = 0.145f
 private const val CARD_WIDTH_WIDTH_FACTOR = 0.27f
 private const val CARD_LANDSCAPE_HEIGHT_FACTOR = 0.25f
 private const val CARD_MIN_WIDTH_DP = 78
+private const val CARD_WIDTH_HEIGHT_FACTOR_RESUME = 0.11f
+private const val CARD_MIN_WIDTH_RESUME_DP = 64
 private const val CARD_MAX_WIDTH_DP = 114
 private const val SPLASH_SCALE_PORTRAIT = 1.16f
 private const val SPLASH_SCALE_LANDSCAPE = 1.10f
@@ -336,7 +338,7 @@ private fun StartStage(
     ) {
         val isLandscape = maxWidth > maxHeight && maxHeight < LANDSCAPE_MAX_HEIGHT_DP.dp
         val isCompact = isLandscape || maxHeight < COMPACT_PORTRAIT_HEIGHT_DP.dp || state.hasSavedGame
-        val cardWidth = computeHeroCardWidth(maxWidth, maxHeight, isLandscape)
+        val cardWidth = computeHeroCardWidth(maxWidth, maxHeight, isLandscape, state.hasSavedGame)
         val splashScale = if (isLandscape) SPLASH_SCALE_LANDSCAPE else SPLASH_SCALE_PORTRAIT
 
         val backdropState =
@@ -399,14 +401,19 @@ private fun computeHeroCardWidth(
     maxWidth: Dp,
     maxHeight: Dp,
     isLandscape: Boolean,
+    hasSavedGame: Boolean,
 ): Dp {
+    // On a short phone the resume button needs the room, so the hero gives some back.
+    val shortWithResume = !isLandscape && hasSavedGame && maxHeight < COMPACT_PORTRAIT_HEIGHT_DP.dp
+    val heightFactor = if (shortWithResume) CARD_WIDTH_HEIGHT_FACTOR_RESUME else CARD_WIDTH_HEIGHT_FACTOR
+    val minWidth = if (shortWithResume) CARD_MIN_WIDTH_RESUME_DP else CARD_MIN_WIDTH_DP
     val raw =
         if (isLandscape) {
             minOf(maxHeight * CARD_LANDSCAPE_HEIGHT_FACTOR, maxWidth * CARD_WIDTH_HEIGHT_FACTOR)
         } else {
-            minOf(maxHeight * CARD_WIDTH_HEIGHT_FACTOR, maxWidth * CARD_WIDTH_WIDTH_FACTOR)
+            minOf(maxHeight * heightFactor, maxWidth * CARD_WIDTH_WIDTH_FACTOR)
         }
-    return raw.coerceIn(CARD_MIN_WIDTH_DP.dp, CARD_MAX_WIDTH_DP.dp)
+    return raw.coerceIn(minWidth.dp, CARD_MAX_WIDTH_DP.dp)
 }
 
 @Composable

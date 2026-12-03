@@ -36,7 +36,7 @@ private const val COMPACT_COLS_SMALL = 6
 private const val COMPACT_COLS_MEDIUM = 7
 private const val COMPACT_COLS_LARGE = 8
 private const val COMPACT_COLS_DEFAULT = 10
-private const val MIN_CARD_WIDTH_DP = 60
+private const val MIN_CARD_WIDTH_DP = 48
 
 private const val PORTRAIT_COLS_SMALL = 3
 private const val PORTRAIT_COLS_MEDIUM = 4

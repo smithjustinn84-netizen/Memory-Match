@@ -42,6 +42,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -138,10 +139,17 @@ fun ResultsCard(
         contentAlignment = Alignment.Center,
     ) {
         // Pin the actions to the bottom when there is room; otherwise scroll everything together.
-        val pinActions = constraints.hasBoundedHeight && maxHeight >= COMPACT_HEIGHT_THRESHOLD_DP.dp
+        val viewport =
+            if (constraints.hasBoundedHeight &&
+                maxHeight >= COMPACT_HEIGHT_THRESHOLD_DP.dp
+            ) {
+                maxHeight
+            } else {
+                null
+            }
 
         ResultsLayout(
-            pinActions = pinActions,
+            viewport = viewport,
             receipt = {
                 Receipt(scale = { scale.value }) {
                     CasinoHeader(titleRes, isWon)
@@ -165,54 +173,53 @@ fun ResultsCard(
     }
 }
 
+/**
+ * Places the receipt above the actions. With a [viewport] the actions sit at its bottom and the
+ * receipt shrinks uniformly (down to [MIN_FIT_SCALE]) to fit the space above them; when even that
+ * is too tall, or there is no viewport, the two stack and scroll together instead of overlapping.
+ */
 @Composable
 private fun ResultsLayout(
-    pinActions: Boolean,
+    viewport: Dp?,
     receipt: @Composable () -> Unit,
     actions: @Composable () -> Unit,
 ) {
     val spacing = PokerTheme.spacing
-    val scrollState = rememberScrollState()
 
-    Column(
+    Layout(
+        contents = listOf(receipt, actions),
         modifier =
             Modifier
                 .widthIn(max = RECEIPT_MAX_WIDTH_DP.dp)
-                .then(if (pinActions) Modifier.fillMaxHeight() else Modifier.verticalScroll(scrollState))
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = spacing.large),
-    ) {
+    ) { (receiptMeasurables, actionMeasurables), constraints ->
+        val width = constraints.maxWidth
+        val childConstraints = Constraints(minWidth = width, maxWidth = width)
+        val actionsPlaceable = actionMeasurables.first().measure(childConstraints)
+        val receiptPlaceable = receiptMeasurables.first().measure(childConstraints)
+
         // Vertical padding leaves room for the tilt, the torn edge and the drop shadow.
-        Box(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .then(if (pinActions) Modifier.weight(1f) else Modifier)
-                    .padding(top = spacing.large, bottom = spacing.extraLarge),
-        ) {
-            if (pinActions) ScaleToFitHeight(content = receipt) else receipt()
-        }
-        actions()
-    }
-}
+        val top = spacing.large.roundToPx()
+        val bottom = spacing.extraLarge.roundToPx()
+        val viewportHeight = viewport?.roundToPx()
+        val room = viewportHeight?.let { it - top - bottom - actionsPlaceable.height } ?: Int.MAX_VALUE
+        val fitScale =
+            if (receiptPlaceable.height > room) {
+                (room.toFloat() / receiptPlaceable.height).coerceAtLeast(MIN_FIT_SCALE)
+            } else {
+                1f
+            }
+        val stackedHeight = top + (receiptPlaceable.height * fitScale).roundToInt() + bottom + actionsPlaceable.height
+        val height = maxOf(stackedHeight, viewportHeight ?: 0)
 
-/**
- * Shrinks [content] uniformly when it is taller than the space left above the pinned actions
- * (more line items, or an extra action button), so the whole receipt stays visible.
- */
-@Composable
-private fun ScaleToFitHeight(content: @Composable () -> Unit) {
-    Layout(content = content, modifier = Modifier.fillMaxWidth()) { measurables, constraints ->
-        val placeable = measurables.first().measure(constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity))
-        val available = constraints.maxHeight
-        val overflows = constraints.hasBoundedHeight && placeable.height > available
-        val fitScale = if (overflows) (available.toFloat() / placeable.height).coerceAtLeast(MIN_FIT_SCALE) else 1f
-
-        layout(placeable.width, if (overflows) available else placeable.height) {
-            placeable.placeWithLayer(0, 0) {
+        layout(width, height) {
+            receiptPlaceable.placeWithLayer(0, top) {
                 scaleX = fitScale
                 scaleY = fitScale
                 transformOrigin = TransformOrigin(pivotFractionX = 0.5f, pivotFractionY = 0f)
             }
+            actionsPlaceable.place(0, height - actionsPlaceable.height)
         }
     }
 }
