@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.unit.dp
 import io.github.smithjustinn.domain.models.ScoreBreakdown
 import io.github.smithjustinn.resources.Res
@@ -16,6 +18,7 @@ import io.github.smithjustinn.resources.score_double_down_caps
 import io.github.smithjustinn.resources.score_match_points
 import io.github.smithjustinn.resources.score_move_bonus
 import io.github.smithjustinn.resources.score_time_bonus
+import io.github.smithjustinn.theme.CARD_PAPER_TEXTURE_ALPHA
 import io.github.smithjustinn.theme.PokerTheme
 import org.jetbrains.compose.resources.stringResource
 
@@ -27,12 +30,18 @@ fun ScoreBreakdownSection(
     scoreBreakdown: ScoreBreakdown,
     modifier: Modifier = Modifier,
 ) {
+    val cardPaperBrush = PokerTheme.textures.cardPaperBrush
     Column(
         modifier =
             modifier
                 .fillMaxWidth()
-                .background(PokerTheme.colors.cardStock, PokerTheme.shapes.small)
-                .padding(PokerTheme.spacing.medium),
+                .clip(PokerTheme.shapes.small)
+                .background(PokerTheme.colors.cardStock)
+                .drawBehind {
+                    if (cardPaperBrush != null) {
+                        drawRect(brush = cardPaperBrush, alpha = CARD_PAPER_TEXTURE_ALPHA)
+                    }
+                }.padding(PokerTheme.spacing.medium),
         verticalArrangement = Arrangement.spacedBy(BREAKDOWN_ROW_GAP_DP.dp),
     ) {
         ReceiptCaption(

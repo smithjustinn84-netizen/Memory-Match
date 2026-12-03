@@ -69,6 +69,11 @@ object PokerTheme {
         @ReadOnlyComposable
         get() = LocalAppFonts.current
 
+    val textures: AppTextures
+        @Composable
+        @ReadOnlyComposable
+        get() = LocalAppTextures.current
+
     val cardTheme: CardTheme
         @Composable
         @ReadOnlyComposable
@@ -86,6 +91,7 @@ fun AppTheme(
     val spacing = AppSpacing()
     val shapes = AppShapes()
     val fonts = rememberAppFonts()
+    val textures = rememberAppTextures()
     val typography = remember(fonts) { appTypography(fonts) }
 
     CompositionLocalProvider(
@@ -94,6 +100,7 @@ fun AppTheme(
         LocalAppSpacing provides spacing,
         LocalAppShapes provides shapes,
         LocalAppFonts provides fonts,
+        LocalAppTextures provides textures,
         LocalAppTypography provides typography,
     ) {
         val isDark by isDarkState

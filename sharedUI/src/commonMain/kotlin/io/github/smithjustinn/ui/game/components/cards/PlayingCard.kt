@@ -31,6 +31,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -66,6 +67,7 @@ import io.github.smithjustinn.resources.suit_clubs
 import io.github.smithjustinn.resources.suit_diamonds
 import io.github.smithjustinn.resources.suit_hearts
 import io.github.smithjustinn.resources.suit_spades
+import io.github.smithjustinn.theme.CARD_PAPER_TEXTURE_ALPHA
 import io.github.smithjustinn.theme.CoalBack
 import io.github.smithjustinn.theme.PokerTheme
 import io.github.smithjustinn.ui.components.AppIcons
@@ -257,8 +259,18 @@ private fun CardContentSelectors(
     cardWidth: Dp,
 ) {
     val showFace by remember { derivedStateOf { rotation.value <= HALF_ROTATION } }
+    val cardPaperBrush = PokerTheme.textures.cardPaperBrush
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    Box(
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .drawBehind {
+                    if (showFace && cardPaperBrush != null) {
+                        drawRect(brush = cardPaperBrush, alpha = CARD_PAPER_TEXTURE_ALPHA)
+                    }
+                },
+    ) {
         if (showFace) {
             CardFace(
                 rank = content.rank,

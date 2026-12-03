@@ -15,6 +15,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
@@ -33,6 +34,7 @@ import io.github.smithjustinn.domain.models.CardSymbolTheme
 import io.github.smithjustinn.domain.models.CardTheme
 import io.github.smithjustinn.domain.models.Rank
 import io.github.smithjustinn.domain.models.Suit
+import io.github.smithjustinn.theme.CARD_PAPER_TEXTURE_ALPHA
 import io.github.smithjustinn.theme.PokerTheme
 
 // Corner rank of the classic face, relative to BASE_CARD_WIDTH
@@ -132,6 +134,7 @@ object CardFaces {
         modifier: Modifier = Modifier,
         content: @Composable () -> Unit,
     ) {
+        val cardPaperBrush = PokerTheme.textures.cardPaperBrush
         Card(
             modifier = modifier.fillMaxSize(),
             shape = RoundedCornerShape(CARD_CORNER_RADIUS_DP.dp),
@@ -140,7 +143,16 @@ object CardFaces {
                     containerColor = PokerTheme.colors.cardStock,
                 ),
         ) {
-            Box(modifier = Modifier.fillMaxSize().padding(PokerTheme.spacing.extraSmall)) {
+            Box(
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .drawBehind {
+                            if (cardPaperBrush != null) {
+                                drawRect(brush = cardPaperBrush, alpha = CARD_PAPER_TEXTURE_ALPHA)
+                            }
+                        }.padding(PokerTheme.spacing.extraSmall),
+            ) {
                 content()
             }
         }

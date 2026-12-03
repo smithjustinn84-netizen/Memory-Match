@@ -20,17 +20,12 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.PointMode
-import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
+import io.github.smithjustinn.theme.FELT_TEXTURE_ALPHA
 import io.github.smithjustinn.theme.PokerTheme
 import io.github.smithjustinn.ui.game.components.effects.FELT_BURN_DURATION_MS
 import kotlinx.coroutines.delay
-import kotlin.random.Random
-
-private const val FELT_TEXTURE_SEED = 42
-private const val FELT_TEXTURE_POINT_COUNT = 1000
 
 private const val SPOTLIGHT_X_START = 0.2f
 private const val SPOTLIGHT_X_END = 0.8f
@@ -41,17 +36,15 @@ private const val SPOTLIGHT_IN_MS = 400
 private const val SPOTLIGHT_ALPHA = 0.35f
 private const val SPOTLIGHT_RADIUS_MULTIPLIER = 0.9f
 
-private const val NOISE_ALPHA = 0.03f
-private const val NOISE_STROKE_WIDTH = 2f
-
 /**
- * Felt texture for the table: a slow drifting spotlight and a fine grain. It is transparent, so
- * the screen-wide felt gradient painted by GameBackground shows through and the HUD panels,
- * the cards and the table all sit on one continuous surface.
+ * Felt texture for the table: a slow drifting spotlight and a seamless woven wool baize grain. It
+ * is transparent, so the screen-wide felt gradient painted by GameBackground shows through and the
+ * HUD panels, the cards and the table all sit on one continuous surface.
  */
 @Composable
 internal fun GridBackground(modifier: Modifier = Modifier) {
     val targetColor = PokerTheme.colors.feltGreenCenter
+    val feltBrush = PokerTheme.textures.feltBrush
 
     // The wrong colour of light greys the felt, so while the felt burns to another palette the
     // spotlight goes out and comes back in the new colour once the burn is over.
@@ -113,30 +106,19 @@ internal fun GridBackground(modifier: Modifier = Modifier) {
                     },
         )
 
-        // The grain is static: its layer is recorded once per size, not once per spotlight frame.
-        Spacer(
-            modifier =
-                Modifier
-                    .matchParentSize()
-                    .graphicsLayer()
-                    .drawWithCache {
-                        // Bolt: Generate noise points only when size changes, avoiding allocation on every frame
-                        val random = Random(FELT_TEXTURE_SEED)
-                        val points =
-                            List(FELT_TEXTURE_POINT_COUNT) {
-                                Offset(random.nextFloat() * size.width, random.nextFloat() * size.height)
+        // The woven baize grain is static: its layer is recorded once per size, not once per spotlight frame.
+        if (feltBrush != null) {
+            Spacer(
+                modifier =
+                    Modifier
+                        .matchParentSize()
+                        .graphicsLayer()
+                        .drawWithCache {
+                            onDrawBehind {
+                                drawRect(brush = feltBrush, alpha = FELT_TEXTURE_ALPHA)
                             }
-                        onDrawBehind { drawNoiseTexture(points) }
-                    },
-        )
+                        },
+            )
+        }
     }
-}
-
-private fun DrawScope.drawNoiseTexture(points: List<Offset>) {
-    drawPoints(
-        points = points,
-        pointMode = PointMode.Points,
-        color = Color.White.copy(alpha = NOISE_ALPHA),
-        strokeWidth = NOISE_STROKE_WIDTH,
-    )
 }
