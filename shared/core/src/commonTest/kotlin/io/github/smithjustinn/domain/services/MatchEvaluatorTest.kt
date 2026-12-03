@@ -3,6 +3,7 @@ package io.github.smithjustinn.domain.services
 import io.github.smithjustinn.domain.models.CardState
 import io.github.smithjustinn.domain.models.MemoryGameState
 import io.github.smithjustinn.domain.models.Rank
+import io.github.smithjustinn.domain.models.ScoringConfig
 import io.github.smithjustinn.domain.models.Suit
 import kotlinx.collections.immutable.persistentListOf
 import kotlin.test.Test
@@ -27,6 +28,8 @@ class MatchEvaluatorTest {
                 currentPot = 100,
                 score = 1000,
                 pairCount = 2,
+                // Uncapped, so the streak squared overflows an Int.
+                config = ScoringConfig(comboBonusMaxStreak = Int.MAX_VALUE),
             )
 
         val (newState, _) = MatchEvaluator.flipCard(initialState, card2.id)

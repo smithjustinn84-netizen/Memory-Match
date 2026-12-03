@@ -10,6 +10,7 @@ class ScoringConfigTest {
         val config = ScoringConfig()
         assertEquals(100, config.baseMatchPoints)
         assertEquals(100, config.comboBonusPoints)
+        assertEquals(5, config.comboBonusMaxStreak)
         assertEquals(700, config.timeBonusPerPair)
         assertEquals(50, config.timePenaltyPerSecond)
         assertEquals(3400, config.moveBonusMultiplier)
