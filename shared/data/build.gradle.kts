@@ -1,7 +1,6 @@
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.android.kmp.library)
-    alias(libs.plugins.kotlinx.serialization)
     // Packs :shared:core composeResources (e.g. shop_items.json) into iOS test binaries
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.compose.multiplatform)
@@ -17,6 +16,10 @@ val buildJvm = project.findProperty("target") == "jvm" || project.findProperty("
 val buildIos = project.findProperty("target") == "ios" || project.findProperty("target") == null
 
 kotlin {
+    compilerOptions {
+        // AppDatabaseConstructor is an expect object that Room generates the actuals for.
+        freeCompilerArgs.addAll("-Xexpect-actual-classes")
+    }
 
     if (buildAndroid) {
         android {

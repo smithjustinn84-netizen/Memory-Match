@@ -56,7 +56,6 @@ kotlin {
             api(libs.kotlinx.coroutines.core)
             api(libs.kotlinx.collections.immutable)
             api(libs.kotlinx.serialization.json)
-            implementation(libs.kotlinx.datetime)
             api(libs.kermit)
             api(libs.decompose)
             implementation(libs.compose.runtime)

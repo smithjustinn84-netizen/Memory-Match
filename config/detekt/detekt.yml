@@ -36,14 +36,13 @@ naming:
     constantPattern: '[A-Z][_a-zA-Z0-9]*|_?[a-z][a-zA-Z0-9]*'
   InvalidPackageDeclaration:
     active: true
-    excludes: ['**/Benchmark.kt']
 
 style:
   active: true
   # Allow "MagicNumbers" in Compose for things like Dp, Sp, and Color hex codes
   MagicNumber:
     active: true
-    excludes: ['**/test/**', '**/commonTest/**', '**/androidTest/**', '**/iosTest/**', '**/jvmTest/**', '**/ui/**', '**/*Screen.kt', '**/theme/**', '**/Benchmark.kt']
+    excludes: ['**/test/**', '**/commonTest/**', '**/androidTest/**', '**/iosTest/**', '**/jvmTest/**', '**/ui/**', '**/*Screen.kt', '**/theme/**']
     ignoreEnums: true
     ignoreNumbers: ['-1', '0', '1', '2'] 
     ignorePropertyDeclaration: true 
@@ -58,13 +57,12 @@ style:
   UnusedPrivateMember:
     active: true
     ignoreAnnotated: ['Preview']
-    excludes: ['**/test/**', '**/commonTest/**', '**/androidTest/**', '**/iosTest/**', '**/jvmTest/**', '**/Benchmark.kt']
+    excludes: ['**/test/**', '**/commonTest/**', '**/androidTest/**', '**/iosTest/**', '**/jvmTest/**']
   UnusedPrivateProperty:
     active: true
-    excludes: ['**/test/**', '**/commonTest/**', '**/androidTest/**', '**/iosTest/**', '**/jvmTest/**', '**/Benchmark.kt']
+    excludes: ['**/test/**', '**/commonTest/**', '**/androidTest/**', '**/iosTest/**', '**/jvmTest/**']
   WildcardImport:
     active: true
-    excludes: ['**/Benchmark.kt']
 
 performance:
   active: true
@@ -73,7 +71,7 @@ performance:
     active: true
   SpreadOperator:
     active: true
-    excludes: ['**/test/**', '**/commonTest/**', '**/androidTest/**', '**/iosTest/**', '**/jvmTest/**', '**/Benchmark.kt']
+    excludes: ['**/test/**', '**/commonTest/**', '**/androidTest/**', '**/iosTest/**', '**/jvmTest/**']
 
 exceptions:
   active: true

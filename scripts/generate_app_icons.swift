@@ -808,12 +808,13 @@ savePNG(playStoreImg, to: repoRoot.appendingPathComponent("androidApp/src/main/i
 
 // 3. Android Mipmaps (Adaptive Foreground + Legacy Square/Round)
 let androidRes = repoRoot.appendingPathComponent("androidApp/src/main/res")
-let densities: [(name: String, legacyPx: Int, adaptivePx: Int)] = [
-    ("mdpi", 48, 108),
-    ("hdpi", 72, 162),
-    ("xhdpi", 96, 216),
-    ("xxhdpi", 144, 324),
-    ("xxxhdpi", 192, 432),
+// minSdk is 26, so the adaptive icon in mipmap-anydpi-v26 is always used and no legacy bitmaps are needed.
+let densities: [(name: String, adaptivePx: Int)] = [
+    ("mdpi", 108),
+    ("hdpi", 162),
+    ("xhdpi", 216),
+    ("xxhdpi", 324),
+    ("xxxhdpi", 432),
 ]
 
 for d in densities {
@@ -822,24 +823,6 @@ for d in densities {
     // Transparent adaptive foreground
     let fg = renderAdaptiveForeground(size: d.adaptivePx)
     saveWebP(fg, to: dir.appendingPathComponent("ic_launcher_foreground.webp"), tempDir: tempDir)
-
-    // Legacy rounded-square icon
-    let legacySquare = renderMaskedIcon(
-        size: d.legacyPx,
-        clipPath: { s in createRoundedRectPath(rect: CGRect(x: 0, y: 0, width: s, height: s), radius: s * 0.22) },
-        plateInsetRatio: 0.04,
-        dropShadow: true
-    )
-    saveWebP(legacySquare, to: dir.appendingPathComponent("ic_launcher.webp"), tempDir: tempDir)
-
-    // Legacy round icon
-    let legacyRound = renderMaskedIcon(
-        size: d.legacyPx,
-        clipPath: { s in CGPath(ellipseIn: CGRect(x: 0, y: 0, width: s, height: s), transform: nil) },
-        plateInsetRatio: 0.04,
-        dropShadow: true
-    )
-    saveWebP(legacyRound, to: dir.appendingPathComponent("ic_launcher_round.webp"), tempDir: tempDir)
 }
 
 // 4. Desktop Dev Window Runtime Icon (256x256 PNG)

@@ -31,7 +31,6 @@ decompose = "3.6.2"
 room = "2.8.5"
 sqlite = "2.7.1"
 kotlinx-serialization = "1.13.0"
-kotlinx-datetime = "0.8.0"
 
 # Coroutines & Utils
 kotlinx-coroutines = "1.11.0"
@@ -53,7 +52,6 @@ google-play-services-ads = { module = "com.google.android.gms:play-services-ads"
 # Compose Multiplatform
 compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "compose-multiplatform" }
 compose-material3 = { module = "org.jetbrains.compose.material3:material3", version.ref = "material3" }
-# Note: Using components-resources as 'resources' artifact is missing for 1.10.0 in this env
 compose-resources = { module = "org.jetbrains.compose.components:components-resources", version.ref = "compose-multiplatform" }
 compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "compose-multiplatform" }
 compose-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "compose-multiplatform" }
@@ -71,7 +69,6 @@ kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-t
 room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
 room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
 sqlite-bundled = { module = "androidx.sqlite:sqlite-bundled", version.ref = "sqlite" }
-room-testing = { module = "androidx.room:room-testing", version.ref = "room" }
 
 # Decompose
 decompose = { module = "com.arkivanov.decompose:decompose", version.ref = "decompose" }
@@ -80,14 +77,12 @@ decompose-extensions-compose = { module = "com.arkivanov.decompose:extensions-co
 # Utils
 kermit = { module = "co.touchlab:kermit", version.ref = "kermit" }
 kotlinx-collections-immutable = { module = "org.jetbrains.kotlinx:kotlinx-collections-immutable", version.ref = "kotlinx-collections-immutable" }
-kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinx-datetime" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinx-serialization" }
 
 # Testing
 turbine = { module = "app.cash.turbine:turbine", version.ref = "turbine" }
 
 # Linting
-ktlint = { module = "com.pinterest:ktlint", version.ref = "ktlint" }
 compose-rules = { module = "io.nlopez.compose.rules:ktlint", version.ref = "compose-rules" }
 detekt-compose-rules = { module = "io.nlopez.compose.rules:detekt", version.ref = "compose-rules" }
 

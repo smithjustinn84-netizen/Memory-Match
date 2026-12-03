@@ -18,10 +18,6 @@ val buildJvm = project.findProperty("target") == "jvm" || project.findProperty("
 val buildIos = project.findProperty("target") == "ios" || project.findProperty("target") == null
 
 kotlin {
-    compilerOptions {
-        freeCompilerArgs.addAll("-Xexpect-actual-classes")
-    }
-
     if (buildAndroid) {
         android {
             namespace = "io.github.smithjustinn"
@@ -77,7 +73,6 @@ kotlin {
             api(libs.decompose)
             api(libs.decompose.extensions.compose)
             implementation(libs.kotlinx.collections.immutable)
-            implementation(libs.kotlinx.datetime)
         }
 
         commonTest.dependencies {

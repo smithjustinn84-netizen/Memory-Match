@@ -37,8 +37,8 @@ kover {
                     "io.github.smithjustinn.di",        // DI code - generated
                     "io.github.smithjustinn.di.*",
                     "io.github.smithjustinn.di.**",
-                    "memory_match.*",                   // Generated resources
-                    "memory_match.**"
+                    "io.github.smithjustinn.resources",  // Generated resources
+                    "io.github.smithjustinn.resources.*"
                 )
                 
                 annotatedBy(
@@ -56,8 +56,6 @@ kover {
                     
                     // DI patterns
                     "*.di.*",
-                    "*Koin*",
-                    "*KoinComponent*",
                     
                     // Resource classes
                     "Res",
@@ -100,7 +98,7 @@ kover {
             }
             verify {
                 rule("Minimum coverage") {
-                    minBound(60)  // Temporarily lowered because UI layer additions dropped overall average below 85%
+                    minBound(60)
                 }
             }
         }

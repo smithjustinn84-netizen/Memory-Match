@@ -12,7 +12,7 @@ from datetime import datetime
 
 # --- Configuration ---
 APP_VERSION = "1.4.0"
-CONFIG_FILES = ["local.properties", ".env", "google-services.json"]
+CONFIG_FILES = ["local.properties", ".env"]
 ANDROID_PACKAGE = "io.github.smithjustinn.androidApp"
 ANDROID_ACTIVITY = ".AppActivity"
 
@@ -196,10 +196,7 @@ def safe_path_join(base, *paths):
 def handle_build(args):
     target = args.target
     gradle_args = args.params or []
-    
-    if args.release:
-        gradle_args.append("-Prelease=true")
-    
+
     tasks = []
     if args.clean:
         tasks.append("clean")
@@ -263,16 +260,12 @@ def handle_android_logs(args):
 
 def handle_test(args):
     log(f"Running tests for module: {args.module}...")
-    tasks = []
-    if args.module == "all":
-        tasks = [":sharedUI:allTests", ":androidApp:testDebugUnitTest", ":desktopApp:test"]
-    elif args.module == "shared":
-        tasks = [":sharedUI:allTests"]
-    elif args.module == "android":
-        tasks = [":androidApp:testDebugUnitTest"]
-    elif args.module == "desktop":
-        tasks = [":desktopApp:test"]
-    
+    # Every test lives in the three shared modules; the app modules have none.
+    modules = [":shared:core", ":shared:data", ":sharedUI"]
+    # "all" also runs the iOS simulator tests; "jvm" is the quick check.
+    suffix = "allTests" if args.module == "all" else "jvmTest"
+    tasks = [f"{m}:{suffix}" for m in modules]
+
     run_gradle(tasks, msg=f"Executing {len(tasks)} test suites...")
     success("Tests completed successfully.")
 
@@ -412,7 +405,7 @@ def handle_context(args):
     print(f"\n{Colors.CYAN}{Colors.BOLD}Impacted Modules:{Colors.NC}")
     mapping = {
         "shared/core/": f"{Colors.BLUE}[CORE]{Colors.NC} Business Logic & Models",
-        "shared/data/": f"{Colors.BLUE}[DATA]{Colors.NC} Persistence & Network",
+        "shared/data/": f"{Colors.BLUE}[DATA]{Colors.NC} Persistence",
         "sharedUI/": f"{Colors.BLUE}[UI]{Colors.NC} Compose Components",
         "androidApp/": f"{Colors.BLUE}[PLATFORM]{Colors.NC} Android",
         "desktopApp/": f"{Colors.BLUE}[DEV]{Colors.NC} Desktop Harness",
@@ -589,8 +582,8 @@ def main():
     
     # Test
     test_p = subparsers.add_parser("test", help="Run project unit tests")
-    test_p.add_argument("module", choices=["all", "shared", "android", "desktop"], default="all", nargs="?", 
-                        help="Module to test (default: all)")
+    test_p.add_argument("module", choices=["all", "jvm"], default="all", nargs="?",
+                        help="all: every test, iOS simulator included (default); jvm: JVM tests only")
     
     # Task (jj workspace)
     task_p = subparsers.add_parser("task", help="Manage development tasks using jj workspaces")
