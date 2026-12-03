@@ -30,6 +30,7 @@ Memory-Match follows **Progressive Disclosure** to keep context lean.
 
 -   **DI**: Metro 1.5+ (`@Inject`, `@Provides`, `@SingleIn(AppScope::class)`); dependencies reach UI through `AppGraph`.
 -   **UI**: Compose Multiplatform + Decompose (persistent collections).
+-   **Platforms**: Android and iOS are the shipped end-user targets. `:desktopApp` is a **development-only** harness (always debug, no native packaging, no-op audio/haptics/ads) used for fast compilation checks, Compose Hot Reload, `hotMcpServer`, and JVM tests.
 -   **Checklist**: **[Feature Creation (.agent/rules/feature-creation.md)](.agent/rules/feature-creation.md)**.
 
 ---

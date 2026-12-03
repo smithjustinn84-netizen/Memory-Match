@@ -11,16 +11,16 @@ Welcome to the **Memory-Match** engineering team! This document is your comprehe
 *   **Compose Multiplatform** for shared UI
 *   **Decompose** for robust state management
 
-Our goal is to demonstrate how to build premium, production-quality apps that share 95%+ of code across Android, iOS, and Desktop.
+Our goal is to demonstrate how to build premium, production-quality apps that share 95%+ of code across Android and iOS (with Desktop maintained as an internal development harness).
 
 ## 🚀 Platform Matrix
 
-| Platform       | Tier   | Implementation                          | Stability |
-| :------------- | :----- | :-------------------------------------- | :-------- |
-| **Android**    | Tier 1 | Native via Jetpack Compose & Material 3 | Stable    |
-| **iOS**        | Tier 1 | Compose Multiplatform (UIKit Interop)   | Beta      |
-| **Desktop**    | Tier 2 | Compose for Desktop (JVM)               | Stable    |
-| **Web (Wasm)** | Tier 3 | Compose for Web (Experimental)          | Planned   |
+| Platform       | Tier     | Implementation                          | Stability              |
+| :------------- | :------- | :-------------------------------------- | :--------------------- |
+| **Android**    | Tier 1   | Native via Jetpack Compose & Material 3 | Stable                 |
+| **iOS**        | Tier 1   | Compose Multiplatform (UIKit Interop)   | Beta                   |
+| **Desktop**    | Dev Only | Compose for Desktop (JVM)               | Internal (Dev Harness) |
+| **Web (Wasm)** | Tier 3   | Compose for Web (Experimental)          | Planned                |
 
 ---
 
@@ -49,7 +49,7 @@ Before you begin, ensure your development environment meets these requirements:
 
 3.  **Run the App**:
     *   **Android**: Select `androidApp` configuration in AS or run `./gradlew :androidApp:installDebug`
-    *   **Desktop**: `./gradlew :desktopApp:run`
+    *   **Desktop (Dev Harness)**: `./gradlew :desktopApp:run` (or `./mm.py build desktop --hot`)
     *   **iOS**: Open `iosApp/iosApp.xcworkspace` in Xcode and run.
 
 ---
@@ -120,7 +120,7 @@ To maintain high quality and velocity, please strictly adhere to these protocols
 *   **Preferred Commands**:
     *   Check compilation: `./gradlew :sharedUI:compileCommonMainKotlinMetadata` (Fast)
     *   Run Android: `./gradlew :androidApp:installDebug`
-    *   Run Desktop: `./gradlew :desktopApp:run`
+    *   Run Desktop (Dev Harness): `./gradlew :desktopApp:run`
 
 ### 3. Static Analysis
 We use **Spotless** for formatting and **Detekt** for code quality.

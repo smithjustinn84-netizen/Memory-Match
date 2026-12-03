@@ -36,7 +36,6 @@ kotlinx-datetime = "0.8.0"
 kotlinx-coroutines = "1.11.0"
 kotlinx-collections-immutable = "0.5.2"
 kermit = "2.2.0"
-javafx = "21.0.13"
 play-services-ads = "25.5.0"
 
 # Testing
@@ -90,13 +89,6 @@ turbine = { module = "app.cash.turbine:turbine", version.ref = "turbine" }
 ktlint = { module = "com.pinterest:ktlint", version.ref = "ktlint" }
 compose-rules = { module = "io.nlopez.compose.rules:ktlint", version.ref = "compose-rules" }
 detekt-compose-rules = { module = "io.nlopez.compose.rules:detekt", version.ref = "compose-rules" }
-
-# JavaFX
-javafx-media = { group = "org.openjfx", name = "javafx-media", version.ref = "javafx" }
-javafx-graphics = { group = "org.openjfx", name = "javafx-graphics", version.ref = "javafx" }
-javafx-base = { group = "org.openjfx", name = "javafx-base", version.ref = "javafx" }
-javafx-controls = { group = "org.openjfx", name = "javafx-controls", version.ref = "javafx" }
-javafx-swing = { group = "org.openjfx", name = "javafx-swing", version.ref = "javafx" }
 
 [bundles]
 compose-ui = [

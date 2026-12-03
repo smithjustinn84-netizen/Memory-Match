@@ -87,16 +87,6 @@ kotlin {
             jvmMain.dependencies {
                 implementation(compose.desktop.currentOs)
                 implementation(libs.kotlinx.coroutines.swing)
-
-                // JavaFX Media for .m4a support on Desktop
-                val jfxVersion = libs.versions.javafx.get()
-                val classifier = getJavafxClassifier()
-
-                val jfxModules = listOf("media", "graphics", "base", "controls", "swing")
-                jfxModules.forEach { module ->
-                    implementation("org.openjfx:javafx-$module:$jfxVersion")
-                    implementation("org.openjfx:javafx-$module:$jfxVersion:$classifier")
-                }
             }
         }
     }
@@ -117,18 +107,6 @@ kotlin {
 compose.resources {
     packageOfResClass = "io.github.smithjustinn.ui.resources"
     publicResClass = true
-}
-
-fun getJavafxClassifier(): String {
-    val osName = System.getProperty("os.name").lowercase()
-    val osArch = System.getProperty("os.arch").lowercase()
-
-    return when {
-        osName.contains("mac") -> if (osArch.contains("aarch64") || osArch.contains("arm64")) "mac-aarch64" else "mac"
-        osName.contains("win") -> "win"
-        osName.contains("linux") -> "linux"
-        else -> "mac"
-    }
 }
 
 dependencies {

@@ -1,5 +1,5 @@
-import org.jetbrains.compose.desktop.application.dsl.TargetFormat
-
+// Development-only desktop harness (Compose Hot Reload, hotMcpServer, quick UI preview).
+// Not packaged or supported for end users.
 plugins {
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.compose.multiplatform)
@@ -13,27 +13,5 @@ dependencies {
 compose.desktop {
     application {
         mainClass = "MainKt"
-
-        nativeDistributions {
-            targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
-            packageName = "Memory Match"
-            packageVersion = "1.0.0"
-
-            linux {
-                iconFile.set(project.file("appIcons/LinuxIcon.png"))
-            }
-            windows {
-                iconFile.set(project.file("appIcons/WindowsIcon.ico"))
-            }
-            macOS {
-                iconFile.set(project.file("appIcons/MacosIcon.icns"))
-                bundleID = "io.github.smithjustinn.desktopApp"
-            }
-        }
     }
-}
-
-// Development runs only (not release runs or packaged apps): shows the debug menu.
-tasks.withType<JavaExec>().configureEach {
-    if (!name.contains("Release")) systemProperty("memorymatch.debug", "true")
 }

@@ -20,7 +20,7 @@ Memory-Match is not just a game; it's a reference implementation for **Clean Arc
 | :------------- | :----- | :-------------------------------------- | :-------- |
 | **Android**    | Tier 1 | Native via Jetpack Compose & Material 3 | Stable    |
 | **iOS**        | Tier 1 | Compose Multiplatform (UIKit Interop)   | Beta      |
-| **Desktop**    | Tier 2 | Compose for Desktop (JVM)               | Stable    |
+| **Desktop**    | Dev Only | Compose for Desktop (JVM)               | Internal (Dev Harness) |
 | **Web (Wasm)** | Tier 3 | Compose for Web (Experimental)          | Planned   |
 
 ---
@@ -102,7 +102,7 @@ graph TD
     subgraph Platforms [App Modules]
         Android[androidApp]
         iOS[iosApp]
-        Desktop[desktopApp]
+        Desktop["desktopApp (Dev Only)"]
     end
 
     UI --> C
@@ -155,7 +155,7 @@ We use a **Component-Based MVI** pattern powered by **Decompose**, ensuring stri
 | `:sharedUI`      | The "Body". All `Compose` UI, `Decompose` components, and platform abstractions.|
 | `:androidApp`    | Android entry point, `AndroidManifest`, and specific platform initialization. |
 | `:iosApp`        | iOS Swift entry point (UIKit wrapper) and Xcode project configuration.         |
-| `:desktopApp`    | Desktop JVM entry point and JavaFX-powered audio support.                      |
+| `:desktopApp`    | Development-only JVM harness (Compose Hot Reload & UI inspection; no-op audio/haptics/ads). |
 
 ---
 
@@ -279,10 +279,10 @@ git clone https://github.com/smithjustinn/Memory-Match.git
 # Run the Android app
 ./gradlew :androidApp:installDebug
 
-# Run the Desktop app
+# Run the Desktop dev harness (no-op sound/haptics/ads)
 ./gradlew :desktopApp:run
 
-# Run the Desktop app with Compose Hot Reload (UI edits apply live)
+# Run the Desktop dev harness with Compose Hot Reload (UI edits apply live)
 ./mm.py build desktop --hot
 
 # Build for Android or the iOS simulator

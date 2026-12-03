@@ -27,8 +27,8 @@ fun main() {
             DefaultRootComponent(
                 componentContext = DefaultComponentContext(lifecycle = lifecycle),
                 appGraph = appGraph,
-                // Set by the Gradle run tasks; packaged apps never have it.
-                isDebugBuild = System.getProperty("memorymatch.debug").toBoolean(),
+                // Desktop is a development-only harness; debug tools are always enabled.
+                isDebugBuild = true,
             )
     }
 
@@ -41,7 +41,7 @@ fun main() {
             )
 
         Window(
-            title = "Memory Match",
+            title = "Memory Match (Dev)",
             state = windowState,
             onCloseRequest = ::exitApplication,
         ) {
@@ -57,5 +57,5 @@ fun main() {
 
 private const val WINDOW_WIDTH = 1100
 private const val WINDOW_HEIGHT = 850
-private const val MIN_WINDOW_WIDTH = 900
-private const val MIN_WINDOW_HEIGHT = 700
+private const val MIN_WINDOW_WIDTH = 360
+private const val MIN_WINDOW_HEIGHT = 640

@@ -234,6 +234,8 @@ def handle_build(args):
         ], show_spinner=True, spinner_msg=f"Building iOS ({config})...")
         
     elif target == "desktop":
+        if args.release:
+            error("Desktop is development-only; release builds are not supported.")
         if args.hot:
             # Compose Hot Reload: recompiles and reloads the running app when sources change.
             tasks.extend([":desktopApp:hotRun", "--auto"])
@@ -413,7 +415,7 @@ def handle_context(args):
         "shared/data/": f"{Colors.BLUE}[DATA]{Colors.NC} Persistence & Network",
         "sharedUI/": f"{Colors.BLUE}[UI]{Colors.NC} Compose Components",
         "androidApp/": f"{Colors.BLUE}[PLATFORM]{Colors.NC} Android",
-        "desktopApp/": f"{Colors.BLUE}[PLATFORM]{Colors.NC} Desktop",
+        "desktopApp/": f"{Colors.BLUE}[DEV]{Colors.NC} Desktop Harness",
         "mm.py": f"{Colors.BLUE}[TOOLING]{Colors.NC} CLI Manager"
     }
     impacted = set()

@@ -165,6 +165,7 @@ player would hear.
 - ~~On iOS, an effect requested before its pool had loaded was skipped silently.~~ Fixed: it
   waits up to 250 ms for that effect's preload, then plays it or logs why not.
 - The loudness targets were set offline. Check them on real phone speakers and headphones.
+- **Desktop (2026-12-02 update):** Desktop was downgraded to a development-only harness; `JvmAudioServiceImpl` is now a no-op and JavaFX audio dependencies were removed. Audio playback is supported on Android and iOS only.
 
 ## Action items
 
