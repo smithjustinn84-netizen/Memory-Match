@@ -43,7 +43,6 @@ class LeaderboardRepositoryIntegrationTest {
                     score = 1000,
                     timeSeconds = 60,
                     moves = 20,
-                    timestamp = Clock.System.now(),
                     gameMode = gameMode,
                 )
 
@@ -53,7 +52,6 @@ class LeaderboardRepositoryIntegrationTest {
                     score = 800,
                     timeSeconds = 70,
                     moves = 25,
-                    timestamp = Clock.System.now(),
                     gameMode = gameMode,
                 )
 

@@ -522,7 +522,6 @@ class DefaultGameComponent(
                 )
             }
 
-            handleDailyChallenge(wonState)
             dependencies.clearSavedGameUseCase()
         }
     }
@@ -532,17 +531,6 @@ class DefaultGameComponent(
         // Helper to clear save
         scope.launch {
             dependencies.clearSavedGameUseCase()
-        }
-    }
-
-    private suspend fun handleDailyChallenge(bonuses: MemoryGameState) {
-        if (bonuses.mode == GameMode.DAILY_CHALLENGE) {
-            dependencies.dailyChallengeRepository.saveChallengeResult(
-                Clock.System.now().toEpochMilliseconds() / TimeConstants.MILLIS_IN_DAY,
-                bonuses.score,
-                _state.value.elapsedTimeSeconds,
-                bonuses.moves,
-            )
         }
     }
 

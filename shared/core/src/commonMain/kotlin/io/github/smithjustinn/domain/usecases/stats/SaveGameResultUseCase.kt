@@ -8,7 +8,6 @@ import io.github.smithjustinn.domain.models.LeaderboardEntry
 import io.github.smithjustinn.domain.repositories.GameStatsRepository
 import io.github.smithjustinn.domain.repositories.LeaderboardRepository
 import kotlinx.coroutines.flow.firstOrNull
-import kotlin.time.Clock
 
 /**
  * Use case to save the result of a completed game.
@@ -44,7 +43,6 @@ open class SaveGameResultUseCase(
                     score = score,
                     timeSeconds = timeSeconds,
                     moves = moves,
-                    timestamp = Clock.System.now(),
                     gameMode = gameMode,
                 ),
             )

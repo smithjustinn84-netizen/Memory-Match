@@ -23,7 +23,6 @@ class ModelClassesTest {
                 score = 100,
                 timeSeconds = 60,
                 moves = 20,
-                timestamp = Instant.DISTANT_PAST,
             )
         assertEquals(8, entry.pairCount)
         assertEquals(100, entry.score)

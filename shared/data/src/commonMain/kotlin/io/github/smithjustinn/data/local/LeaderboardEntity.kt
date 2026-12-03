@@ -3,7 +3,6 @@ package io.github.smithjustinn.data.local
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import io.github.smithjustinn.domain.models.GameMode
-import kotlin.time.Instant
 
 @Entity(tableName = "leaderboard")
 data class LeaderboardEntity(
@@ -12,6 +11,5 @@ data class LeaderboardEntity(
     val score: Int,
     val timeSeconds: Long,
     val moves: Int,
-    val timestamp: Instant,
     val gameMode: GameMode = GameMode.TIME_ATTACK,
 )

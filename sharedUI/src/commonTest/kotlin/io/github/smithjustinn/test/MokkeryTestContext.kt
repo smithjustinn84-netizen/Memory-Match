@@ -10,7 +10,6 @@ import dev.mokkery.mock
 import io.github.smithjustinn.di.AppGraph
 import io.github.smithjustinn.domain.models.CardBackTheme
 import io.github.smithjustinn.domain.models.CardSymbolTheme
-import io.github.smithjustinn.domain.repositories.DailyChallengeRepository
 import io.github.smithjustinn.domain.repositories.GameStateRepository
 import io.github.smithjustinn.domain.repositories.GameStatsRepository
 import io.github.smithjustinn.domain.repositories.LeaderboardRepository
@@ -50,7 +49,6 @@ class MokkeryTestContext(
     val settingsRepository: SettingsRepository = mock()
     val gameStatsRepository: GameStatsRepository = mock()
     val leaderboardRepository: LeaderboardRepository = mock()
-    val dailyChallengeRepository: DailyChallengeRepository = mock()
     val playerEconomyRepository: PlayerEconomyRepository = mock()
     val shopItemRepository: ShopItemRepository = mock()
     val audioService: AudioService = mock()
@@ -87,7 +85,6 @@ class MokkeryTestContext(
             playerEconomyRepository = playerEconomyRepository,
             shopItemRepository = shopItemRepository,
             gameStatsRepository = gameStatsRepository,
-            dailyChallengeRepository = dailyChallengeRepository,
             adService = adService,
             startNewGameUseCase = StartNewGameUseCase(),
             getGameStatsUseCase = GetGameStatsUseCase(gameStatsRepository),
@@ -171,7 +168,5 @@ class MokkeryTestContext(
 
         // Leaderboard defaults
         every { leaderboardRepository.getAllTopEntries(any()) } returns MutableStateFlow(emptyList())
-
-        everySuspend { dailyChallengeRepository.isChallengeCompleted(any()) } returns MutableStateFlow(false)
     }
 }

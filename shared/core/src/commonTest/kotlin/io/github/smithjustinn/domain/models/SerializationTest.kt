@@ -23,7 +23,6 @@ class SerializationTest {
                 score = 2500,
                 timeSeconds = 120,
                 moves = 25,
-                timestamp = Instant.fromEpochMilliseconds(123456789),
                 gameMode = GameMode.DAILY_CHALLENGE,
             )
         val json = Json.encodeToString(LeaderboardEntry.serializer(), entry)

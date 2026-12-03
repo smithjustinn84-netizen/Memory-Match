@@ -1,12 +1,12 @@
 {
   "formatVersion": 1,
   "database": {
-    "version": 6,
-    "identityHash": "f4bf53441b65217281d533e29a6ba5fa",
+    "version": 8,
+    "identityHash": "16f4b3ae514c169c28b812c37313163d",
     "entities": [
       {
         "tableName": "game_stats",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`pairCount` INTEGER NOT NULL, `bestScore` INTEGER NOT NULL, `bestTimeSeconds` INTEGER NOT NULL, PRIMARY KEY(`pairCount`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`pairCount` INTEGER NOT NULL, `bestScore` INTEGER NOT NULL, `bestTimeSeconds` INTEGER NOT NULL, `gamesPlayed` INTEGER NOT NULL, PRIMARY KEY(`pairCount`))",
         "fields": [
           {
             "fieldPath": "pairCount",
@@ -25,6 +25,12 @@
             "columnName": "bestTimeSeconds",
             "affinity": "INTEGER",
             "notNull": true
+          },
+          {
+            "fieldPath": "gamesPlayed",
+            "columnName": "gamesPlayed",
+            "affinity": "INTEGER",
+            "notNull": true
           }
         ],
         "primaryKey": {
@@ -36,7 +42,7 @@
       },
       {
         "tableName": "leaderboard",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `pairCount` INTEGER NOT NULL, `score` INTEGER NOT NULL, `timeSeconds` INTEGER NOT NULL, `moves` INTEGER NOT NULL, `timestamp` INTEGER NOT NULL, `gameMode` TEXT NOT NULL)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `pairCount` INTEGER NOT NULL, `score` INTEGER NOT NULL, `timeSeconds` INTEGER NOT NULL, `moves` INTEGER NOT NULL, `gameMode` TEXT NOT NULL)",
         "fields": [
           {
             "fieldPath": "id",
@@ -65,12 +71,6 @@
           {
             "fieldPath": "moves",
             "columnName": "moves",
-            "affinity": "INTEGER",
-            "notNull": true
-          },
-          {
-            "fieldPath": "timestamp",
-            "columnName": "timestamp",
             "affinity": "INTEGER",
             "notNull": true
           },
@@ -120,7 +120,7 @@
       },
       {
         "tableName": "settings",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `isPeekEnabled` INTEGER NOT NULL, `isSoundEnabled` INTEGER NOT NULL, `isMusicEnabled` INTEGER NOT NULL, `isWalkthroughCompleted` INTEGER NOT NULL, `soundVolume` REAL NOT NULL, `musicVolume` REAL NOT NULL, `areSuitsMultiColored` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `isPeekEnabled` INTEGER NOT NULL, `isSoundEnabled` INTEGER NOT NULL, `isMusicEnabled` INTEGER NOT NULL, `isWalkthroughCompleted` INTEGER NOT NULL, `soundVolume` REAL NOT NULL, `musicVolume` REAL NOT NULL, `areSuitsMultiColored` INTEGER NOT NULL, `isThirdEyeEnabled` INTEGER NOT NULL, `isHeatShieldEnabled` INTEGER NOT NULL, PRIMARY KEY(`id`))",
         "fields": [
           {
             "fieldPath": "id",
@@ -169,6 +169,18 @@
             "columnName": "areSuitsMultiColored",
             "affinity": "INTEGER",
             "notNull": true
+          },
+          {
+            "fieldPath": "isThirdEyeEnabled",
+            "columnName": "isThirdEyeEnabled",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "isHeatShieldEnabled",
+            "columnName": "isHeatShieldEnabled",
+            "affinity": "INTEGER",
+            "notNull": true
           }
         ],
         "primaryKey": {
@@ -179,50 +191,8 @@
         }
       },
       {
-        "tableName": "daily_challenges",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`date` INTEGER NOT NULL, `isCompleted` INTEGER NOT NULL, `score` INTEGER NOT NULL, `timeSeconds` INTEGER NOT NULL, `moves` INTEGER NOT NULL, PRIMARY KEY(`date`))",
-        "fields": [
-          {
-            "fieldPath": "date",
-            "columnName": "date",
-            "affinity": "INTEGER",
-            "notNull": true
-          },
-          {
-            "fieldPath": "isCompleted",
-            "columnName": "isCompleted",
-            "affinity": "INTEGER",
-            "notNull": true
-          },
-          {
-            "fieldPath": "score",
-            "columnName": "score",
-            "affinity": "INTEGER",
-            "notNull": true
-          },
-          {
-            "fieldPath": "timeSeconds",
-            "columnName": "timeSeconds",
-            "affinity": "INTEGER",
-            "notNull": true
-          },
-          {
-            "fieldPath": "moves",
-            "columnName": "moves",
-            "affinity": "INTEGER",
-            "notNull": true
-          }
-        ],
-        "primaryKey": {
-          "autoGenerate": false,
-          "columnNames": [
-            "date"
-          ]
-        }
-      },
-      {
         "tableName": "player_economy",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `balance` INTEGER NOT NULL, `owned_items` TEXT NOT NULL, `active_theme` TEXT NOT NULL, `active_skin` TEXT NOT NULL, `active_music` TEXT NOT NULL, `active_powerup` TEXT NOT NULL, PRIMARY KEY(`id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `balance` INTEGER NOT NULL, `owned_items` TEXT NOT NULL, `active_theme` TEXT NOT NULL, `active_skin` TEXT NOT NULL, PRIMARY KEY(`id`))",
         "fields": [
           {
             "fieldPath": "id",
@@ -253,18 +223,6 @@
             "columnName": "active_skin",
             "affinity": "TEXT",
             "notNull": true
-          },
-          {
-            "fieldPath": "selectedMusicId",
-            "columnName": "active_music",
-            "affinity": "TEXT",
-            "notNull": true
-          },
-          {
-            "fieldPath": "selectedPowerUpId",
-            "columnName": "active_powerup",
-            "affinity": "TEXT",
-            "notNull": true
           }
         ],
         "primaryKey": {
@@ -277,7 +235,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'f4bf53441b65217281d533e29a6ba5fa')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '16f4b3ae514c169c28b812c37313163d')"
     ]
   }
 }

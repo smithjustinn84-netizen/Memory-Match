@@ -4,7 +4,6 @@ import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 import io.github.smithjustinn.data.local.AppDatabase
-import io.github.smithjustinn.data.local.DailyChallengeDao
 import io.github.smithjustinn.data.local.GameStateDao
 import io.github.smithjustinn.data.local.GameStatsDao
 import io.github.smithjustinn.data.local.LeaderboardDao
@@ -32,10 +31,6 @@ interface DataProviders {
     @SingleIn(AppScope::class)
     @Provides
     fun provideSettingsDao(database: AppDatabase): SettingsDao = database.settingsDao()
-
-    @SingleIn(AppScope::class)
-    @Provides
-    fun provideDailyChallengeDao(database: AppDatabase): DailyChallengeDao = database.dailyChallengeDao()
 
     @SingleIn(AppScope::class)
     @Provides

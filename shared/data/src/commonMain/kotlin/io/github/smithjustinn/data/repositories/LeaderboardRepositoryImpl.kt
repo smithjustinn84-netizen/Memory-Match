@@ -44,8 +44,8 @@ class LeaderboardRepositoryImpl(
     }
 
     private fun LeaderboardEntity.toDomain(): LeaderboardEntry =
-        LeaderboardEntry(id, pairCount, score, timeSeconds, moves, timestamp, gameMode)
+        LeaderboardEntry(id, pairCount, score, timeSeconds, moves, gameMode)
 
     private fun LeaderboardEntry.toEntity(): LeaderboardEntity =
-        LeaderboardEntity(id, pairCount, score, timeSeconds, moves, timestamp, gameMode)
+        LeaderboardEntity(id, pairCount, score, timeSeconds, moves, gameMode)
 }

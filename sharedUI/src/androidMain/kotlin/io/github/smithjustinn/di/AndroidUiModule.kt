@@ -9,6 +9,7 @@ import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 import io.github.smithjustinn.data.local.AppDatabase
+import io.github.smithjustinn.data.local.addAppMigrations
 import io.github.smithjustinn.domain.repositories.SettingsRepository
 import io.github.smithjustinn.domain.services.AdService
 import io.github.smithjustinn.services.ActivityProvider
@@ -62,10 +63,7 @@ interface AndroidUiModule {
                 name = dbFile.absolutePath,
             ).setDriver(BundledSQLiteDriver())
             .setQueryCoroutineContext(Dispatchers.IO)
-            .addMigrations(AppDatabase.MIGRATION_3_4)
-            // Version numbers were reset in Feb 2026, so databases from before that (v5-v7)
-            // are "newer" than the current schema and cannot be migrated: start them fresh.
-            .fallbackToDestructiveMigrationOnDowngrade(dropAllTables = true)
+            .addAppMigrations()
             .build()
     }
 }

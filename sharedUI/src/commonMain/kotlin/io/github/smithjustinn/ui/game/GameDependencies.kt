@@ -2,7 +2,6 @@ package io.github.smithjustinn.ui.game
 
 import co.touchlab.kermit.Logger
 import dev.zacsweers.metro.Inject
-import io.github.smithjustinn.domain.repositories.DailyChallengeRepository
 import io.github.smithjustinn.domain.repositories.GameStatsRepository
 import io.github.smithjustinn.domain.repositories.PlayerEconomyRepository
 import io.github.smithjustinn.domain.repositories.SettingsRepository
@@ -30,7 +29,6 @@ class GameDependencies(
     val playerEconomyRepository: PlayerEconomyRepository,
     val shopItemRepository: ShopItemRepository,
     val gameStatsRepository: GameStatsRepository,
-    val dailyChallengeRepository: DailyChallengeRepository,
     val adService: AdService,
     val startNewGameUseCase: StartNewGameUseCase,
     val getGameStatsUseCase: GetGameStatsUseCase,
