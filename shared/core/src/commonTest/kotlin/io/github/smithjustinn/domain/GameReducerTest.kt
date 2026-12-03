@@ -83,7 +83,7 @@ class GameReducerTest {
     @Test
     fun `actions after game over are ignored`() {
         val over = GameSnapshot(game().copy(isGameOver = true), 5)
-        val actions = listOf(GameAction.Tick, GameAction.AddTime(10), GameAction.FlipCard(0), GameAction.DoubleDown)
+        val actions = listOf(GameAction.Tick, GameAction.AddTime(10), GameAction.FlipCard(0))
         for (action in actions) {
             val t = over.reduce(action)
             assertSame(over, t.snapshot, "$action changed a finished game")
@@ -103,27 +103,6 @@ class GameReducerTest {
         val blackout = state.copy(activeMutators = setOf(DailyChallengeMutator.BLACKOUT))
         val fast = GameSnapshot(blackout, 30).reduce(*mismatch)
         assertEquals(GameCommand.ScheduleMismatchReset(GameReducer.MISMATCH_DELAY_MS / 2), fast.commands.single())
-    }
-
-    @Test
-    fun `double down reveals the cards in the same transition and schedules the scan end`() {
-        val base = game()
-        val state = base.copy(comboMultiplier = base.config.heatModeThreshold)
-        val t = GameSnapshot(state, 30).reduce(GameAction.DoubleDown)
-
-        assertTrue(t.snapshot.game.isDoubleDownActive)
-        assertEquals(state.cards.size, t.snapshot.game.faceUpUnmatched())
-        assertEquals(listOf<GameEffect>(GameEffect.VibrateHeat), t.effects)
-        val scanEnd = GameCommand.ScheduleScanEnd(t.snapshot.scanId, GameReducer.DOUBLE_DOWN_SCAN_DURATION_MS)
-        assertEquals(scanEnd, t.commands.single())
-    }
-
-    @Test
-    fun `an ineligible double down does nothing`() {
-        val start = GameSnapshot(game(), 30)
-        val t = start.reduce(GameAction.DoubleDown)
-        assertSame(start, t.snapshot)
-        assertTrue(t.effects.isEmpty() && t.commands.isEmpty())
     }
 
     @Test

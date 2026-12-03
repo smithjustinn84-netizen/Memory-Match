@@ -17,7 +17,6 @@ class ScoreKeeperTest {
                 score = 100,
                 currentPot = 0,
                 comboMultiplier = 1,
-                isDoubleDownActive = true,
                 config = config,
                 pairCount = 8,
             )
@@ -25,8 +24,7 @@ class ScoreKeeperTest {
         val update = ScoreKeeper.calculateMatchUpdate(state, isWon = true, matchesFound = 8)
 
         // Verifying it delegates to ScoringCalculator properly
-        assertEquals(320, update.scoreResult.finalScore)
-        assertEquals(160, update.scoreResult.ddBonus)
+        assertEquals(160, update.scoreResult.finalScore)
         assertEquals(60L, update.potentialPot)
         assertEquals(50, update.matchBasePoints)
         assertEquals(10, update.matchComboBonus)

@@ -37,7 +37,6 @@ The `MemoryGameState` is an immutable data class. Key properties include:
 *   **`mode`**: `TIME_ATTACK` or `DAILY_CHALLENGE`.
 *   **`score`**: Current score.
 *   **`comboMultiplier`**: Multiplier for consecutive matches (Heat Mode).
-*   **`isDoubleDownActive`**: Flag for the high-risk/high-reward mode.
 *   **`isGameOver` / `isGameWon`**: End-game flags.
 *   **`config`**: `ScoringConfig` (points per match, penalties, etc.).
 
@@ -112,29 +111,6 @@ graph TD
     I --> J[Update State]
 ```
 
-### 3.3 Double Down Flow
-
-A risk/reward mechanic where the player can double their points but risks instant loss on mismatch.
-
-```mermaid
-graph TD
-    UI[UI: Double Down Button] -->|Action: DoubleDown| GSM[GameStateMachine]
-    GSM -->|Logic: activateDoubleDown| Check{Eligible?}
-    
-    Check -- Yes --> Active[State: isDoubleDownActive = true]
-    Active --> Effect[Effect: VibrateHeat]
-    Effect --> Reveal[Reveal All Cards, same transition]
-    Reveal --> Cmd[Command: ScheduleScanEnd]
-    Cmd --> Hide[Action: EndScan hides them]
-    
-    Check -- No --> Ignore[No Change]
-
-    subgraph "During Double Down"
-        Match[Match] -->|Success| Keep[Keep Active / Score++]
-        Mismatch[Mismatch] -->|Failure| GameOver[BUSTED: Game Over (Score 0)]
-    end
-```
-
 ---
 
 ## 4. Reducer and Host
@@ -174,4 +150,3 @@ Mapping of internal Domain Events to resulting Side Effects.
 | `TheNutsAchieved` | `PlayTheNutsSound`, `VibrateMatch`, `TimerUpdate`             |
 | `MatchFailure`    | `PlayMismatch`, `VibrateMismatch`                             |
 | `GameWon`         | `PlayWinSound`, `VibrateMatch`, `GameWon`                     |
-| `GameOver`        | `PlayLoseSound`, `GameOver`                                   |

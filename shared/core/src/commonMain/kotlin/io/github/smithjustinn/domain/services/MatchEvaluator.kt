@@ -16,8 +16,6 @@ private object MatchConstants {
  * Domain service responsible for card flipping and match evaluation logic.
  */
 object MatchEvaluator {
-    const val MIN_PAIRS_FOR_DOUBLE_DOWN = 3
-
     /**
      * Attempts to flip a card and returns the new state and any resulting event.
      */
@@ -55,19 +53,6 @@ object MatchEvaluator {
             }
 
         return if (newCards !== state.cards) state.copy(cards = newCards) else state
-    }
-
-    /**
-     * Activates Double Down mode if eligible.
-     */
-    fun activateDoubleDown(state: MemoryGameState): MemoryGameState {
-        val unmatchedPairs = state.cards.count { !it.isMatched } / MatchConstants.PAIR_SIZE
-        val isEligible =
-            state.comboMultiplier >= state.config.heatModeThreshold &&
-                !state.isDoubleDownActive &&
-                unmatchedPairs >= MIN_PAIRS_FOR_DOUBLE_DOWN
-
-        return if (isEligible) state.copy(isDoubleDownActive = true) else state
     }
 }
 
@@ -162,10 +147,6 @@ private fun handleMatchFailure(
     return when {
         state.isHeatShieldAvailable && state.comboMultiplier > 0 -> {
             createHeatShieldUsedState(state, errorCards) to GameDomainEvent.HeatShieldUsed
-        }
-        state.isDoubleDownActive -> {
-            createBustedState(state, errorCards, first.id, second.id) to
-                GameDomainEvent.GameOver
         }
         else -> {
             createStandardFailureState(state, errorCards) to GameDomainEvent.MatchFailure

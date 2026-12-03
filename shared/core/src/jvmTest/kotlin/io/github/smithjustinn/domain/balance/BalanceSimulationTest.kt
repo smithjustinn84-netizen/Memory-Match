@@ -62,7 +62,7 @@ class BalanceSimulationTest : BaseLogicTest() {
         mode: GameMode = GameMode.TIME_ATTACK,
     ) = GameFactory.createInitialState(pairs, mode = mode, random = Random(SEED))
 
-    /** Random flips at uneven times, with Double Down tried along the way; long enough to end most games. */
+    /** Random flips at uneven times; long enough to end most games. */
     private fun randomScript(
         state: MemoryGameState,
         seed: Int,
@@ -71,8 +71,7 @@ class BalanceSimulationTest : BaseLogicTest() {
         return listOf(0L to GameAction.StartGame) +
             List(SCRIPT_LENGTH) {
                 val flip = GameAction.FlipCard(random.nextInt(state.cards.size))
-                val action = if (it % 9 == 8) GameAction.DoubleDown else flip
-                random.nextLong(100, 1300) to action
+                random.nextLong(100, 1300) to flip
             }
     }
 
@@ -89,7 +88,7 @@ class BalanceSimulationTest : BaseLogicTest() {
     }
 
     @Test
-    fun `host matches the real machine when a game is won after a double down`() {
+    fun `host matches the real machine when a game is won`() {
         val state = game(5).copy(comboMultiplier = 3)
         val flips =
             state.cards
@@ -97,7 +96,7 @@ class BalanceSimulationTest : BaseLogicTest() {
                 .values
                 .flatten()
                 .map { 450L to GameAction.FlipCard(it.id) }
-        val script = listOf(0L to GameAction.StartGame, 300L to GameAction.DoubleDown, 2100L to GameAction.ClearComment)
+        val script = listOf(0L to GameAction.StartGame, 2100L to GameAction.ClearComment)
         assertMatchesRealMachine(state, 30L, script + flips, expectWin = true)
     }
 
@@ -114,7 +113,7 @@ class BalanceSimulationTest : BaseLogicTest() {
 
     @Test
     fun `the same seed gives the same result`() {
-        val profile = PlayerProfile(Skill.AVERAGE, 1.0, doubleDown = DoubleDownPolicy.ALWAYS)
+        val profile = PlayerProfile(Skill.AVERAGE, 1.0)
         assertEquals(play(profile, 5), play(profile, 5))
     }
 

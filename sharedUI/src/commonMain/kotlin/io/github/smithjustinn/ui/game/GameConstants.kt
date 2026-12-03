@@ -1,7 +1,6 @@
 package io.github.smithjustinn.ui.game
 
 internal object GameConstants {
-    const val DOUBLE_DOWN_DURATION = 1
     const val MILLIS_IN_DAY = 86400000L
     const val SETTINGS_COLLECTION_DELAY = 50L
     const val PEEK_DURATION_SECONDS = 3

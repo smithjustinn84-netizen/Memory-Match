@@ -1,6 +1,6 @@
 # Balance simulation
 
-Simulated players play seeded games through the real `GameReducer`; `BalanceSimulationTest` checks the simulated host against `GameStateMachine`. [baseline.md](baseline.md) holds the numbers before December 2026's tuning and is kept as history. [current.md](current.md) holds what ships now: candidate A and the Daily Challenge time bonus. To regenerate it:
+Simulated players play seeded games through the real `GameReducer`; `BalanceSimulationTest` checks the simulated host against `GameStateMachine`. [baseline.md](baseline.md) holds the numbers before December 2026's tuning and is kept as history. [current.md](current.md) holds what ships now: candidate A and the Daily Challenge time bonus. Double Down was removed on 3 December 2026; the baseline findings below still mention it. To regenerate it:
 
 `./gradlew :shared:core:jvmTest --tests '*BalanceReportTest*' -PbalanceReport=docs/balance/current.md`
 

@@ -53,7 +53,6 @@ import io.github.smithjustinn.domain.models.GameMode
 import io.github.smithjustinn.domain.models.MatchComment
 import io.github.smithjustinn.resources.Res
 import io.github.smithjustinn.resources.hud_pairs_found_format
-import io.github.smithjustinn.resources.score_double_down
 import io.github.smithjustinn.services.AudioService
 import io.github.smithjustinn.theme.HeatAppColors
 import io.github.smithjustinn.theme.LocalAppColors
@@ -84,7 +83,7 @@ private object LayoutConstants {
     const val COMPACT_HEIGHT_THRESHOLD_DP = 500
     const val SPEECH_BUBBLE_TOP_PADDING_DP = 80
     const val MUTATOR_INDICATORS_TOP_OFFSET_DP = 60
-    const val DOUBLE_DOWN_HEIGHT_DP = 52
+    const val BOTTOM_PANEL_MIN_HEIGHT_DP = 52
     const val BOTTOM_PANEL_MAX_WIDTH_DP = 600
     const val PIP_WIDTH_DP = 18
     const val PIP_HEIGHT_DP = 6
@@ -97,7 +96,6 @@ private data class GameHUDState(
     val isMegaBonus: Boolean,
     val isHeatMode: Boolean,
     val activeMutators: Set<DailyChallengeMutator>,
-    val isDoubleDownAvailable: Boolean,
     val matchComment: MatchComment?,
     val matchedPairs: Int,
     val totalPairs: Int,
@@ -349,7 +347,6 @@ private fun rememberGameHUDState(state: GameUIState) =
         state.isMegaBonus,
         state.isHeatMode,
         state.game.activeMutators,
-        state.isDoubleDownAvailable,
         state.game.matchComment,
         state.game.cards,
     ) {
@@ -358,7 +355,6 @@ private fun rememberGameHUDState(state: GameUIState) =
             isMegaBonus = state.isMegaBonus,
             isHeatMode = state.isHeatMode,
             activeMutators = state.game.activeMutators,
-            isDoubleDownAvailable = state.isDoubleDownAvailable,
             matchComment = state.game.matchComment,
             matchedPairs = state.game.cards.count { it.isMatched } / 2,
             totalPairs = state.game.cards.size / 2,
@@ -379,7 +375,6 @@ private fun GameMainContent(
                 component.onFlipCard(cardId)
             }
         }
-    val onDoubleDown = remember(component) { { component.onDoubleDown() } }
 
     val gridCardState = rememberGridCardState(state)
     val gridSettings = rememberGridSettings(state)
@@ -413,13 +408,11 @@ private fun GameMainContent(
         GameHUD(
             state = hudState,
             useCompactUI = useCompactUI,
-            onDoubleDown = onDoubleDown,
         )
 
         if (showBottomPanel) {
             GameBottomPanel(
                 state = hudState,
-                onDoubleDown = onDoubleDown,
                 modifier =
                     Modifier
                         .align(Alignment.BottomCenter)
@@ -441,7 +434,6 @@ private fun GameMainContent(
 private fun BoxScope.GameHUD(
     state: GameHUDState,
     useCompactUI: Boolean,
-    onDoubleDown: () -> Unit,
 ) {
     // Compact landscape has no height to spare for the bottom panel, so its contents float instead.
     if (useCompactUI && state.comboMultiplier > 1) {
@@ -458,16 +450,6 @@ private fun BoxScope.GameHUD(
                     .align(Alignment.TopEnd)
                     .padding(top = PokerTheme.spacing.medium, end = PokerTheme.spacing.large),
             compact = true,
-        )
-    }
-
-    if (useCompactUI && state.isDoubleDownAvailable) {
-        DoubleDownButton(
-            onDoubleDown = onDoubleDown,
-            modifier =
-                Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(PokerTheme.spacing.medium),
         )
     }
 
@@ -502,13 +484,11 @@ private fun BoxScope.GameHUD(
 }
 
 /**
- * Bottom HUD panel: pairs progress on the left; on the right the combo pill, or the
- * "Double or nothing" call to action while it is on offer in heat mode.
+ * Bottom HUD panel: pairs progress on the left, the combo pill on the right.
  */
 @Composable
 private fun GameBottomPanel(
     state: GameHUDState,
-    onDoubleDown: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val spacing = PokerTheme.spacing
@@ -526,8 +506,8 @@ private fun GameBottomPanel(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    // Tall enough for the button, so the table does not resize when it appears
-                    .heightIn(min = LayoutConstants.DOUBLE_DOWN_HEIGHT_DP.dp)
+                    // Tall enough for the combo pill, so the table does not resize when it appears
+                    .heightIn(min = LayoutConstants.BOTTOM_PANEL_MIN_HEIGHT_DP.dp)
                     .padding(start = spacing.small),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(spacing.medium),
@@ -538,9 +518,7 @@ private fun GameBottomPanel(
                 modifier = Modifier.weight(1f),
             )
 
-            if (state.isDoubleDownAvailable) {
-                DoubleDownButton(onDoubleDown = onDoubleDown)
-            } else if (state.comboMultiplier > 1) {
+            if (state.comboMultiplier > 1) {
                 ComboBadge(
                     state =
                         ComboBadgeState(
@@ -598,24 +576,6 @@ private fun PairsProgress(
             }
         }
     }
-}
-
-@Composable
-private fun DoubleDownButton(
-    onDoubleDown: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val audioService = LocalAppGraph.current.audioService
-
-    PokerButton(
-        text = stringResource(Res.string.score_double_down),
-        onClick = {
-            audioService.playEffect(AudioService.SoundEffect.CLICK)
-            onDoubleDown()
-        },
-        isPrimary = true,
-        modifier = modifier.height(LayoutConstants.DOUBLE_DOWN_HEIGHT_DP.dp),
-    )
 }
 
 @Composable

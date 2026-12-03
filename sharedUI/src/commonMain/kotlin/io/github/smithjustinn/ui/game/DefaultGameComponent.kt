@@ -14,7 +14,6 @@ import io.github.smithjustinn.domain.models.GameMode
 import io.github.smithjustinn.domain.models.MemoryGameState
 import io.github.smithjustinn.domain.models.SavedGame
 import io.github.smithjustinn.domain.models.ShopItem
-import io.github.smithjustinn.domain.services.MatchEvaluator
 import io.github.smithjustinn.resources.Res
 import io.github.smithjustinn.resources.ad_unit_id
 import io.github.smithjustinn.utils.Constants
@@ -457,21 +456,6 @@ class DefaultGameComponent(
         val currentState = _state.value
         if (currentState.isPeeking || currentState.game.isGameOver || currentState.showWalkthrough) return
         gameStateMachine?.dispatch(GameAction.FlipCard(cardId))
-    }
-
-    override fun onDoubleDown() {
-        if (!_state.value.isHeatMode) return
-
-        // UI Check for eligibility to avoid unnecessary dispatch?
-        val game = _state.value.game
-        val unmatchedPairs = game.cards.count { !it.isMatched } / 2
-        if (unmatchedPairs < MatchEvaluator.MIN_PAIRS_FOR_DOUBLE_DOWN) return
-
-        if (!game.isDoubleDownActive && !_state.value.hasUsedDoubleDownPeek) {
-            _state.update { it.copy(hasUsedDoubleDownPeek = true) }
-        }
-
-        gameStateMachine?.dispatch(GameAction.DoubleDown)
     }
 
     override fun onShowRewardedAd() {

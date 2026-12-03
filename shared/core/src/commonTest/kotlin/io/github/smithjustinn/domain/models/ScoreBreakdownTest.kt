@@ -42,12 +42,6 @@ class ScoreBreakdownTest {
             }.exceptionOrNull()
         assertEquals("Combo bonus cannot be negative", exception2?.message)
 
-        val exception3 =
-            runCatching {
-                ScoreBreakdown(doubleDownBonus = -1)
-            }.exceptionOrNull()
-        assertEquals("Double down bonus cannot be negative", exception3?.message)
-
         val exception4 =
             runCatching {
                 ScoreBreakdown(timeBonus = -1)

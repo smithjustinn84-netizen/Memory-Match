@@ -13,7 +13,6 @@ import io.github.smithjustinn.domain.models.ScoringConfig
  */
 @Suppress("TooManyFunctions")
 object ScoringCalculator {
-    private const val DOUBLE_DOWN_MULTIPLIER = 2L
     private val MAX_SCORE = Int.MAX_VALUE.toLong()
 
     /**
@@ -32,7 +31,6 @@ object ScoringCalculator {
         val isMilestone = matchesFound > 0 && matchesFound % state.config.matchMilestoneInterval == 0
 
         val scoreWithPot = calculateScoreWithPot(state, potentialPot, isWon, isMilestone)
-        val doubleDownResult = calculateDoubleDown(isWon, state, scoreWithPot)
 
         return MatchScoringUpdate(
             matchBasePoints = points.base.toInt(),
@@ -41,8 +39,7 @@ object ScoringCalculator {
             isMilestone = isMilestone,
             scoreResult =
                 MatchScoreResult(
-                    finalScore = doubleDownResult.finalScore.coerceIn(0, MAX_SCORE).toInt(),
-                    ddBonus = doubleDownResult.bonus.coerceIn(0, MAX_SCORE).toInt(),
+                    finalScore = scoreWithPot.coerceIn(0, MAX_SCORE).toInt(),
                 ),
         )
     }
@@ -69,7 +66,6 @@ object ScoringCalculator {
                     ScoreBreakdown(
                         basePoints = state.totalBasePoints,
                         comboBonus = state.totalComboBonus,
-                        doubleDownBonus = state.totalDoubleDownBonus,
                         timeBonus = timeBonus,
                         moveBonus = moveBonus,
                         dailyChallengeBonus = dailyChallengeBonus,
@@ -125,24 +121,6 @@ object ScoringCalculator {
             state.score.toLong()
         }
 
-    private fun calculateDoubleDown(
-        isWon: Boolean,
-        state: MemoryGameState,
-        scoreWithPot: Long,
-    ): DoubleDownResult =
-        if (isWon && state.isDoubleDownActive) {
-            val doubledScore = scoreWithPot * DOUBLE_DOWN_MULTIPLIER
-            DoubleDownResult(
-                finalScore = doubledScore,
-                bonus = scoreWithPot,
-            )
-        } else {
-            DoubleDownResult(
-                finalScore = scoreWithPot,
-                bonus = 0L,
-            )
-        }
-
     private fun calculateMoveBonus(
         state: MemoryGameState,
         config: ScoringConfig,
@@ -184,11 +162,6 @@ object ScoringCalculator {
 
     private data class MatchPoints(
         val base: Long,
-        val bonus: Long,
-    )
-
-    private data class DoubleDownResult(
-        val finalScore: Long,
         val bonus: Long,
     )
 }

@@ -20,10 +20,7 @@ data class MemoryGameState(
     val currentPot: Int = 0,
     val totalBasePoints: Int = 0,
     val totalComboBonus: Int = 0,
-    val totalDoubleDownBonus: Int = 0,
     val comboMultiplier: Int = 0,
-    val isDoubleDownActive: Boolean = false,
-    val isBusted: Boolean = false,
     @Transient val matchComment: MatchComment? = null,
     val config: ScoringConfig = ScoringConfig(),
     val scoreBreakdown: ScoreBreakdown = ScoreBreakdown(),
@@ -43,6 +40,5 @@ data class MemoryGameState(
         require(currentPot >= 0) { "Current pot cannot be negative" }
         require(totalBasePoints >= 0) { "Total base points cannot be negative" }
         require(totalComboBonus >= 0) { "Total combo bonus cannot be negative" }
-        require(totalDoubleDownBonus >= 0) { "Total double down bonus cannot be negative" }
     }
 }

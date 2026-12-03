@@ -9,9 +9,7 @@ import io.github.smithjustinn.domain.models.MemoryGameState
 import io.github.smithjustinn.domain.models.Rank
 import io.github.smithjustinn.domain.models.ScoreBreakdown
 import io.github.smithjustinn.domain.models.Suit
-import io.github.smithjustinn.domain.services.MatchEvaluator
 import kotlin.math.exp
-import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 import kotlin.random.Random
 import kotlin.random.asJavaRandom
@@ -35,20 +33,14 @@ enum class Skill(
     PERFECT(1.0, 0.0, Int.MAX_VALUE),
 }
 
-/** When the player presses Double Down, given that the game allows it. */
-enum class DoubleDownPolicy { NEVER, ALWAYS, LAST_THREE_PAIRS }
-
 data class PlayerProfile(
     val skill: Skill,
     val secondsPerFlip: Double,
     val peek: Boolean = true,
-    val doubleDown: DoubleDownPolicy = DoubleDownPolicy.NEVER,
 )
 
 data class GameResult(
     val won: Boolean,
-    val busted: Boolean,
-    val usedDoubleDown: Boolean,
     val moves: Int,
     val score: Int,
     val breakdown: ScoreBreakdown,
@@ -77,20 +69,11 @@ class SimulatedPlayer(
         if (profile.peek) study(game, profile.skill.peekCards)
         game.dispatch(GameAction.StartGame)
 
-        var usedDoubleDown = false
         while (!game.game.isGameOver && game.game.moves < MAX_MOVES) {
-            if (shouldDoubleDown(game.game)) {
-                usedDoubleDown = true
-                game.dispatch(GameAction.DoubleDown)
-                // A two-second look instead of three.
-                study(game, (profile.skill.peekCards * SCAN_SHARE_OF_PEEK).coerceAtMost(MAX_STUDY).roundToInt())
-                while (game.snapshot.isScanning && game.advanceToNextEvent()) Unit
-            } else {
-                takeTurn(game)
-            }
+            takeTurn(game)
             bestCombo = maxOf(bestCombo, game.game.comboMultiplier)
         }
-        return result(game, usedDoubleDown)
+        return result(game)
     }
 
     private fun startTime(state: MemoryGameState) =
@@ -171,29 +154,18 @@ class SimulatedPlayer(
             .forEach { memory[it] = game.game.cards[it].let { card -> card.suit to card.rank } }
     }
 
-    private fun shouldDoubleDown(state: MemoryGameState): Boolean {
-        if (profile.doubleDown == DoubleDownPolicy.NEVER) return false
-        if (MatchEvaluator.activateDoubleDown(state) === state) return false
-        val pairsLeft = state.cards.count { !it.isMatched } / PAIR_SIZE
-        return profile.doubleDown == DoubleDownPolicy.ALWAYS || pairsLeft == MatchEvaluator.MIN_PAIRS_FOR_DOUBLE_DOWN
-    }
-
-    private fun result(
-        game: SimulatedGame,
-        usedDoubleDown: Boolean,
-    ) = GameResult(
-        won = game.game.isGameWon,
-        busted = game.game.isBusted,
-        usedDoubleDown = usedDoubleDown,
-        moves = game.game.moves,
-        score = game.game.score,
-        breakdown = game.game.scoreBreakdown,
-        chips = game.effects.filterIsInstance<GameEffect.EarnCurrency>().sumOf { it.amount },
-        clockSeconds = game.snapshot.timeSeconds,
-        playSeconds = game.now / MILLIS + if (profile.peek) PEEK_SECONDS else 0.0,
-        bestCombo = bestCombo,
-        reachedTheNuts = GameEffect.PlayTheNutsSound in game.effects,
-    )
+    private fun result(game: SimulatedGame) =
+        GameResult(
+            won = game.game.isGameWon,
+            moves = game.game.moves,
+            score = game.game.score,
+            breakdown = game.game.scoreBreakdown,
+            chips = game.effects.filterIsInstance<GameEffect.EarnCurrency>().sumOf { it.amount },
+            clockSeconds = game.snapshot.timeSeconds,
+            playSeconds = game.now / MILLIS + if (profile.peek) PEEK_SECONDS else 0.0,
+            bestCombo = bestCombo,
+            reachedTheNuts = GameEffect.PlayTheNutsSound in game.effects,
+        )
 
     private fun isFaceDown(card: CardState) = !card.isFaceUp && !card.isMatched
 
@@ -203,8 +175,6 @@ class SimulatedPlayer(
         const val PAIR_SIZE = 2
         const val MILLIS = 1000.0
         const val PEEK_SECONDS = 3.0
-        const val SCAN_SHARE_OF_PEEK = 2.0 / 3.0
-        const val MAX_STUDY = 52.0
         const val FLIP_TIME_SPREAD = 0.25
 
         /** Stops a hopeless player in a mode without a clock. */

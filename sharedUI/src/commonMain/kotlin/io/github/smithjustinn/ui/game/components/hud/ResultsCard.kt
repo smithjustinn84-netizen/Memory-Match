@@ -49,7 +49,6 @@ import io.github.smithjustinn.domain.models.GameMode
 import io.github.smithjustinn.domain.models.ScoreBreakdown
 import io.github.smithjustinn.resources.Res
 import io.github.smithjustinn.resources.best_score_label
-import io.github.smithjustinn.resources.busted
 import io.github.smithjustinn.resources.buy_in_back_to_lobby
 import io.github.smithjustinn.resources.casino_header_title
 import io.github.smithjustinn.resources.double_rewards
@@ -62,7 +61,6 @@ import io.github.smithjustinn.resources.play_again
 import io.github.smithjustinn.resources.receipt_new_high_score
 import io.github.smithjustinn.resources.score_combo_bonus_label
 import io.github.smithjustinn.resources.score_daily_challenge_bonus
-import io.github.smithjustinn.resources.score_double_down
 import io.github.smithjustinn.resources.score_match_points_label
 import io.github.smithjustinn.resources.score_move_efficiency
 import io.github.smithjustinn.resources.score_time_bonus
@@ -108,7 +106,6 @@ private val TotalValueFontSize = 44.sp
 @Composable
 fun ResultsCard(
     isWon: Boolean,
-    isBusted: Boolean = false,
     highScore: Int,
     moves: Int,
     elapsedTimeSeconds: Long,
@@ -126,8 +123,6 @@ fun ResultsCard(
     val isTimeAttack = mode == GameMode.TIME_ATTACK
     val titleRes =
         when {
-            isBusted -> Res.string.busted
-
             isWon -> Res.string.game_complete
             isTimeAttack -> Res.string.times_up
             else -> Res.string.game_over
@@ -157,7 +152,7 @@ fun ResultsCard(
                     TotalPayout(
                         animatedScore = { roundedScore.value },
                         highScore = highScore,
-                        isBust = isBusted || scoreBreakdown.earnedCurrency <= 0,
+                        isBust = scoreBreakdown.earnedCurrency <= 0,
                         isNewHighScore = isNewHighScore,
                     )
                 }
@@ -306,9 +301,6 @@ private fun PayoutSection(scoreBreakdown: ScoreBreakdown) {
         PayoutRow(stringResource(Res.string.score_match_points_label), scoreBreakdown.basePoints)
         if (scoreBreakdown.comboBonus > 0) {
             PayoutRow(stringResource(Res.string.score_combo_bonus_label), scoreBreakdown.comboBonus)
-        }
-        if (scoreBreakdown.doubleDownBonus > 0) {
-            PayoutRow(stringResource(Res.string.score_double_down), scoreBreakdown.doubleDownBonus)
         }
         PayoutRow(stringResource(Res.string.score_time_bonus), scoreBreakdown.timeBonus)
         PayoutRow(stringResource(Res.string.score_move_efficiency), scoreBreakdown.moveBonus)

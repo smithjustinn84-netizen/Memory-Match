@@ -28,21 +28,11 @@ data class GameUIState(
     val isHeatMode: Boolean = false,
     val showWalkthrough: Boolean = false,
     val walkthroughStep: Int = 0,
-    val hasUsedDoubleDownPeek: Boolean = false,
     val totalBalance: Long = 0,
     val isRewardedAdAvailable: Boolean = false,
     val totalGamesPlayed: Int = 0,
     val canDoubleRewards: Boolean = false,
 ) {
-    val isDoubleDownAvailable: Boolean
-        get() {
-            val unmatchedPairs = game.cards.count { !it.isMatched } / 2
-            return isHeatMode &&
-                !game.isDoubleDownActive &&
-                !game.isGameOver &&
-                unmatchedPairs >= 3
-        }
-
     val canShowRewardedAd: Boolean
         get() = isRewardedAdAvailable && totalGamesPlayed >= MIN_GAMES_BEFORE_ADS
 

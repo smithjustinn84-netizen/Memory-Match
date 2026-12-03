@@ -63,7 +63,6 @@ data class GameTransition(
 @Suppress("TooManyFunctions") // One small handler per action keeps each rule readable on its own.
 object GameReducer {
     const val MISMATCH_DELAY_MS = TimeConstants.MILLIS_IN_SECOND
-    const val DOUBLE_DOWN_SCAN_DURATION_MS = 2000L
     private const val LOW_TIME_WARNING_THRESHOLD = 5L
     private const val PAIR_SIZE = 2
 
@@ -96,7 +95,6 @@ object GameReducer {
             when (action) {
                 GameAction.StartGame -> command(GameCommand.StartTimer)
                 is GameAction.FlipCard -> flipCard(action.cardId)
-                GameAction.DoubleDown -> doubleDown()
                 is GameAction.ScanCards -> scanCards(action.durationMs)
                 is GameAction.EndScan -> endScan(action.scanId)
                 GameAction.ProcessMismatch -> processMismatch()
@@ -124,7 +122,6 @@ object GameReducer {
             GameDomainEvent.MatchFailure -> mismatched()
             GameDomainEvent.HeatShieldUsed -> shieldUsed()
             GameDomainEvent.GameWon -> won()
-            GameDomainEvent.GameOver -> busted()
             null -> Unit
         }
     }
@@ -172,21 +169,6 @@ object GameReducer {
         +GameEffect.PlayWinSound
         +GameEffect.VibrateMatch
         +GameEffect.GameWon(game)
-    }
-
-    private fun Step.busted() {
-        +GameEffect.PlayFlipSound
-        command(GameCommand.StopTimer)
-        +GameEffect.PlayLoseSound
-        +GameEffect.GameOver
-    }
-
-    private fun Step.doubleDown() {
-        val activated = MatchEvaluator.activateDoubleDown(game)
-        if (activated == game) return
-        game = activated
-        +GameEffect.VibrateHeat
-        scanCards(DOUBLE_DOWN_SCAN_DURATION_MS)
     }
 
     private fun Step.scanCards(durationMs: Long) {

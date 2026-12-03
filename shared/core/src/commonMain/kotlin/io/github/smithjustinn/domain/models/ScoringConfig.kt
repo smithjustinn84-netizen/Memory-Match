@@ -21,8 +21,6 @@ data class ScoringConfig(
     val moveBonusMultiplier: Int = DEFAULT_MOVE_BONUS_MULTIPLIER,
     /** Combo streak required to activate heat mode visual effects. */
     val heatModeThreshold: Int = DEFAULT_HEAT_MODE_THRESHOLD,
-    /** Points lost when failing a Double Down bet. */
-    val doubleDownPenalty: Int = DEFAULT_DOUBLE_DOWN_PENALTY,
     /** Minimum combo streak for the "High Roller" achievement. */
     val highRollerThreshold: Int = DEFAULT_HIGH_ROLLER_THRESHOLD,
     /** Combo streak required for "The Nuts" achievement (very difficult). */
@@ -70,7 +68,6 @@ data class ScoringConfig(
         require(timePenaltyPerSecond >= 0) { "Time penalty cannot be negative" }
         require(timeAttackMismatchPenalty >= 0) { "Time attack mismatch penalty cannot be negative" }
         require(comboBonusPoints >= 0) { "Combo bonus points cannot be negative" }
-        require(doubleDownPenalty >= 0) { "Double down penalty cannot be negative" }
         require(moveBonusMultiplier >= 0) { "Move bonus multiplier cannot be negative" }
         require(commentPotOddsDivisor > 0) { "Pot odds divisor must be positive" }
         require(matchMilestoneInterval > 0) { "Match milestone interval must be positive" }
@@ -92,7 +89,6 @@ data class ScoringConfig(
         const val DEFAULT_TIME_PENALTY_PER_SECOND = 50
         const val DEFAULT_MOVE_BONUS_MULTIPLIER = 3800
         const val DEFAULT_HEAT_MODE_THRESHOLD = 3
-        const val DEFAULT_DOUBLE_DOWN_PENALTY = 500
         const val DEFAULT_HIGH_ROLLER_THRESHOLD = 1
         const val DEFAULT_THE_NUTS_THRESHOLD = 6
 

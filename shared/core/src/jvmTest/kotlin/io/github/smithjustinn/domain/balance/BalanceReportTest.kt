@@ -79,7 +79,7 @@ class BalanceReportTest {
         Skill.entries.forEach { out.appendLine("- **$it**: ${it.remember} remember, ${it.forget} forget, peek ${it.peekCards}") }
         out.appendLine()
 
-        out.section("Time Attack: skill and speed (peek on, no Double Down)", BASE_COLUMNS)
+        out.section("Time Attack: skill and speed (peek on)", BASE_COLUMNS)
         for (level in LEVELS) {
             for (skill in Skill.entries) {
                 for (speed in SPEEDS) {
@@ -112,35 +112,6 @@ class BalanceReportTest {
                             move / total * 100,
                         ).map(::n),
                 )
-            }
-        }
-
-        out.section(
-            "Double Down (1.0 s per flip)",
-            "Difficulty|Skill|Policy|Used %|Win %|Bust %|Win % when used|Chips/game|Chips/min",
-        )
-        for (level in LEVELS) {
-            for (skill in Skill.entries.drop(1)) {
-                for (policy in DoubleDownPolicy.entries) {
-                    val c =
-                        timeAttack(
-                            level,
-                            PlayerProfile(skill, 1.0, doubleDown = policy),
-                            listOf("${level.type}", "$skill", "$policy"),
-                        )
-                    val used = c.results.filter { it.usedDoubleDown }
-                    out.line(
-                        c.label +
-                            listOf(
-                                c.share { it.usedDoubleDown },
-                                c.share { it.won },
-                                c.share { it.busted },
-                                used.count { it.won } * 100.0 / used.size,
-                                c.mean { it.chips },
-                                c.chipsPerMinute,
-                            ).map(::n),
-                    )
-                }
             }
         }
 
@@ -196,7 +167,7 @@ class BalanceReportTest {
             c.label +
                 listOf(
                     c.share { it.won },
-                    c.share { !it.won && !it.busted && it.clockSeconds == 0L },
+                    c.share { !it.won && it.clockSeconds == 0L },
                     c.winMean { it.clockSeconds },
                     c.winMean { it.moves },
                     c.winMean { it.score },

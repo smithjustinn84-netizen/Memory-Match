@@ -38,7 +38,7 @@ class BalanceCandidatesTest {
         val out = StringBuilder(INTRO)
         CANDIDATES.forEach { (name, config) -> out.appendLine("- **$name**: ${describe(config)}") }
 
-        out.section("Scores, time and chips (1.0 s per flip, peek on, no Double Down)", MAIN_COLUMNS)
+        out.section("Scores, time and chips (1.0 s per flip, peek on)", MAIN_COLUMNS)
         for ((name, config) in CANDIDATES) {
             for (level in LEVELS) {
                 for (skill in SKILLS) {
@@ -68,19 +68,6 @@ class BalanceCandidatesTest {
             for (level in LEVELS) {
                 val rates = SPEEDS.map { n(winRate(run(config, level, PlayerProfile(Skill.AVERAGE, it)))) }
                 out.line(listOf(name, "${level.type}") + rates)
-            }
-        }
-
-        out.section("Double Down chips per game (1.0 s per flip)", "Candidate|Difficulty|Skill|Never|Always|Last three pairs")
-        for ((name, config) in CANDIDATES) {
-            for (level in LEVELS) {
-                for (skill in SKILLS) {
-                    val chips =
-                        DoubleDownPolicy.entries.map { policy ->
-                            n(run(config, level, PlayerProfile(skill, 1.0, doubleDown = policy)).map { it.chips }.average())
-                        }
-                    out.line(listOf(name, "${level.type}", "$skill") + chips)
-                }
             }
         }
 

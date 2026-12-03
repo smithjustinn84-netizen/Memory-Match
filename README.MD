@@ -57,10 +57,6 @@ Success breeds intensity. By matching multiple pairs in quick succession, you bu
 *   **Visual Transformation**: The felt cross-fades from green to ember red, with amber accents and coal-black card backs.
 *   **Tactile Feedback**: Haptics become significantly more pronounced, making every match feel explosive.
 *   **Rewards**: High combos in Time Attack grant massive "Mega Bonus" time gains, essential for high-score runs.
-*   **All-In Double Down**: Activate specific "Doubling" mode to gamble your entire game.
-    *   **The Risk**: Instant Game Over on any mismatch.
-    *   **The Reward**: 2x Score Multiplier if you clear the board.
-    *   **Constraint**: Requires 3+ pairs to activate.
 
 ### ✨ Key Features
 *   **The Shop**: Spend your hard-earned chips on exclusive Card Backs and Skins to customize your deck, then switch between the ones you own in Settings.

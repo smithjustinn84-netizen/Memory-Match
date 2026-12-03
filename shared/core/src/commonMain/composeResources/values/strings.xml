@@ -28,7 +28,6 @@
     <string name="time_label">Time: %1$s</string>
     <string name="moves_label">Moves: %1$d</string>
     <string name="game_over">Game Over</string>
-    <string name="busted">Busted!</string>
     <string name="times_up">Time's Up!</string>
 
     <string name="difficulty_tourist">The Tourist</string>
@@ -57,13 +56,7 @@
     <string name="comment_full_house">Full House! 🏠</string>
     <string name="comment_the_nuts">The Nuts! 🥜</string>
     <string name="comment_bad_beat">Bad Beat? No way! 🚀</string>
-    <string name="comment_all_in">All In! 💰</string>
     <string name="comment_pot_odds">Good Pot Odds! 📈</string>
-    <string name="comment_high_roller">High Roller! 💎</string>
-    <string name="comment_pocket_aces">Pocket Aces! ♠️❤️</string>
-    <string name="comment_royal_flush">Royal Flush! 🔥👑</string>
-    <string name="comment_ship_it">Ship it! 🚢</string>
-    <string name="comment_stacking_chips">Stacking chips! 💰</string>
     <string name="comment_heater_active">Heater active! 🔥</string>
     <string name="comment_flopped_a_set">Flopped a set! 🎰</string>
     <string name="comment_river_magic">River magic! 🌊</string>
@@ -152,7 +145,6 @@
     <string name="casino_header_title">MEMORY MATCH CASINO</string>
     <string name="circuit_completed">CIRCUIT COMPLETED</string>
     <string name="high_roller_suite">HIGH ROLLER SUITE</string>
-    <string name="score_double_down">Double or nothing</string>
     <string name="score_move_efficiency">Move efficiency</string>
     <string name="share_receipt">Share receipt</string>
     <string name="hud_pot_label">POT</string>
@@ -177,7 +169,6 @@
     <string name="buy_in_bust_penalty_label">BUST PENALTY</string>
     <string name="buy_in_start_round">START ROUND</string>
     <string name="buy_in_back_to_lobby">Back to lobby</string>
-    <string name="game_double_or_nothing">DOUBLE OR NOTHING</string>
     <string name="mutator_blackout">BLACKOUT</string>
     <string name="mutator_mirage">MIRAGE</string>
     <string name="wallet_label">WALLET</string>
@@ -196,7 +187,6 @@
 
     <!-- Score Breakdown -->
     <string name="score_combo_bonus_label_caps">COMBO BONUS</string>
-    <string name="score_double_down_caps">DOUBLE OR NOTHING</string>
 
     <!-- Settings -->
     <string name="settings_percentage_format">%1$d%</string>

@@ -68,9 +68,6 @@ class ScoringConfigTest {
         assertFailsWith<IllegalArgumentException> {
             ScoringConfig(timeAttackMismatchPenalty = -1L)
         }
-        assertFailsWith<IllegalArgumentException> {
-            ScoringConfig(doubleDownPenalty = -100)
-        }
 
         // Negative bonuses
         assertFailsWith<IllegalArgumentException> {

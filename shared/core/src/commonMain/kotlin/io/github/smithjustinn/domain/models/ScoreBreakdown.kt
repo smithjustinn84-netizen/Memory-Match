@@ -9,7 +9,6 @@ import kotlinx.serialization.Serializable
 data class ScoreBreakdown(
     val basePoints: Int = 0,
     val comboBonus: Int = 0,
-    val doubleDownBonus: Int = 0,
     val timeBonus: Int = 0,
     val moveBonus: Int = 0,
     val dailyChallengeBonus: Int = 0,
@@ -19,7 +18,6 @@ data class ScoreBreakdown(
     init {
         require(basePoints >= 0) { "Base points cannot be negative" }
         require(comboBonus >= 0) { "Combo bonus cannot be negative" }
-        require(doubleDownBonus >= 0) { "Double down bonus cannot be negative" }
         require(timeBonus >= 0) { "Time bonus cannot be negative" }
         require(moveBonus >= 0) { "Move bonus cannot be negative" }
         require(dailyChallengeBonus >= 0) { "Daily challenge bonus cannot be negative" }

@@ -15,6 +15,4 @@ sealed class GameDomainEvent {
     data object HeatShieldUsed : GameDomainEvent()
 
     data object GameWon : GameDomainEvent()
-
-    data object GameOver : GameDomainEvent()
 }

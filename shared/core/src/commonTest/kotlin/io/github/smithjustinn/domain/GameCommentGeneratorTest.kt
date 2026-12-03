@@ -2,7 +2,6 @@ package io.github.smithjustinn.domain
 
 import io.github.smithjustinn.domain.models.ScoringConfig
 import io.github.smithjustinn.resources.Res
-import io.github.smithjustinn.resources.comment_all_in
 import io.github.smithjustinn.resources.comment_bad_beat
 import io.github.smithjustinn.resources.comment_boom
 import io.github.smithjustinn.resources.comment_check_mate
@@ -12,21 +11,16 @@ import io.github.smithjustinn.resources.comment_full_house
 import io.github.smithjustinn.resources.comment_great_find
 import io.github.smithjustinn.resources.comment_grinding
 import io.github.smithjustinn.resources.comment_heater_active
-import io.github.smithjustinn.resources.comment_high_roller
 import io.github.smithjustinn.resources.comment_no_bluff
 import io.github.smithjustinn.resources.comment_on_a_roll
 import io.github.smithjustinn.resources.comment_one_more
 import io.github.smithjustinn.resources.comment_photographic
-import io.github.smithjustinn.resources.comment_pocket_aces
 import io.github.smithjustinn.resources.comment_poker_face
 import io.github.smithjustinn.resources.comment_pot_odds
 import io.github.smithjustinn.resources.comment_reading_tells
 import io.github.smithjustinn.resources.comment_river_magic
-import io.github.smithjustinn.resources.comment_royal_flush
 import io.github.smithjustinn.resources.comment_sharp
-import io.github.smithjustinn.resources.comment_ship_it
 import io.github.smithjustinn.resources.comment_smooth_call
-import io.github.smithjustinn.resources.comment_stacking_chips
 import io.github.smithjustinn.resources.comment_you_got_it
 import kotlin.test.Test
 import kotlin.test.assertContains
@@ -34,17 +28,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class GameCommentGeneratorTest {
-    private val doubleDownComments =
-        setOf(
-            Res.string.comment_all_in,
-            Res.string.comment_high_roller,
-            Res.string.comment_stacking_chips,
-            Res.string.comment_heater_active,
-            Res.string.comment_pocket_aces,
-            Res.string.comment_royal_flush,
-            Res.string.comment_ship_it,
-        )
-
     private val efficientComments =
         setOf(
             Res.string.comment_photographic,
@@ -81,7 +64,6 @@ class GameCommentGeneratorTest {
                 totalPairs = 8,
                 comboMultiplier = 1,
                 config = config,
-                isDoubleDownActive = false,
             )
 
         assertEquals(Res.string.comment_pot_odds, result.res)
@@ -98,26 +80,9 @@ class GameCommentGeneratorTest {
                 totalPairs = 8,
                 comboMultiplier = 1,
                 config = config,
-                isDoubleDownActive = false,
             )
 
         assertContains(listOf(Res.string.comment_one_more, Res.string.comment_river_magic), result.res)
-    }
-
-    @Test
-    fun generateMatchComment_returnsDoubleDownComment_whenDoubleDownActive() {
-        val config = ScoringConfig()
-        val result =
-            GameCommentGenerator.generateMatchComment(
-                moves = 10,
-                matchesFound = 1, // Avoid pot odds (1 != 8/2)
-                totalPairs = 8,
-                comboMultiplier = 1,
-                config = config,
-                isDoubleDownActive = true,
-            )
-
-        assertTrue(doubleDownComments.contains(result.res), "Result ${result.res} not in doubleDownComments")
     }
 
     @Test
@@ -131,7 +96,6 @@ class GameCommentGeneratorTest {
                 totalPairs = 8,
                 comboMultiplier = 3,
                 config = config,
-                isDoubleDownActive = false,
             )
 
         assertEquals(Res.string.comment_heater_active, result.res)
@@ -149,7 +113,6 @@ class GameCommentGeneratorTest {
                 totalPairs = 8,
                 comboMultiplier = 1,
                 config = config,
-                isDoubleDownActive = false,
             )
 
         assertTrue(efficientComments.contains(result.res), "Result ${result.res} not in efficientComments")
@@ -165,7 +128,6 @@ class GameCommentGeneratorTest {
                 totalPairs = 8,
                 comboMultiplier = 1,
                 config = config,
-                isDoubleDownActive = false,
             )
 
         assertTrue(randomComments.contains(result.res), "Result ${result.res} not in randomComments")

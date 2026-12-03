@@ -10,8 +10,6 @@ sealed class GameAction {
         val cardId: Int,
     ) : GameAction()
 
-    data object DoubleDown : GameAction()
-
     /** Shows every face-down card for [durationMs]. */
     data class ScanCards(
         val durationMs: Long,

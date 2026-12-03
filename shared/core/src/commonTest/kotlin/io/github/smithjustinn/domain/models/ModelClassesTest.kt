@@ -42,7 +42,6 @@ class ModelClassesTest {
         assertEquals(0, breakdown.timeBonus)
         assertEquals(0, breakdown.moveBonus)
         assertEquals(0, breakdown.comboBonus)
-        assertEquals(0, breakdown.doubleDownBonus)
         assertEquals(0, breakdown.totalScore)
     }
 
@@ -60,6 +59,5 @@ class ModelClassesTest {
         assertNotNull(GameDomainEvent.TheNutsAchieved)
         assertNotNull(GameDomainEvent.MatchFailure)
         assertNotNull(GameDomainEvent.GameWon)
-        assertNotNull(GameDomainEvent.GameOver)
     }
 }

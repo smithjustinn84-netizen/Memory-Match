@@ -27,7 +27,6 @@ internal fun createMatchSuccessState(
             totalPairs = state.pairCount,
             comboMultiplier = state.comboMultiplier,
             config = state.config,
-            isDoubleDownActive = state.isDoubleDownActive,
             random = random,
         )
 
@@ -41,9 +40,7 @@ internal fun createMatchSuccessState(
             if (scoringUpdate.isMilestone || isWon) 0 else scoringUpdate.potentialPot.toInt(),
         totalBasePoints = state.totalBasePoints + scoringUpdate.matchBasePoints,
         totalComboBonus = state.totalComboBonus + scoringUpdate.matchComboBonus,
-        totalDoubleDownBonus = scoringUpdate.scoreResult.ddBonus,
         comboMultiplier = state.comboMultiplier + 1,
-        isDoubleDownActive = state.isDoubleDownActive && !isWon,
         matchComment = comment,
         lastMatchedIds = persistentListOf(firstId, secondId),
     )
@@ -60,22 +57,6 @@ internal fun createHeatShieldUsedState(
         lastMatchedIds = persistentListOf(),
     )
 
-internal fun createBustedState(
-    state: MemoryGameState,
-    errorCards: PersistentList<CardState>,
-    firstId: Int,
-    secondId: Int,
-): MemoryGameState =
-    state.copy(
-        score = 0,
-        isGameOver = true,
-        isGameWon = false,
-        isDoubleDownActive = false,
-        isBusted = true,
-        cards = errorCards,
-        lastMatchedIds = persistentListOf(firstId, secondId),
-    )
-
 internal fun createStandardFailureState(
     state: MemoryGameState,
     errorCards: PersistentList<CardState>,
@@ -89,7 +70,6 @@ internal fun createStandardFailureState(
         score = state.score.coerceAtLeast(0),
         currentPot = newPot,
         isGameOver = false,
-        isDoubleDownActive = false,
         cards = errorCards,
         lastMatchedIds = persistentListOf(),
     )
