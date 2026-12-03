@@ -1,10 +1,5 @@
 package io.github.smithjustinn
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
@@ -20,10 +15,7 @@ import io.github.smithjustinn.theme.AppTheme
 import io.github.smithjustinn.theme.LocalCardTheme
 import io.github.smithjustinn.ui.root.RootComponent
 import io.github.smithjustinn.ui.root.RootContent
-import io.github.smithjustinn.ui.splash.SplashScreen
 import kotlinx.coroutines.flow.combine
-
-private const val SPLASH_ANIMATION_DURATION = 500
 
 @Composable
 fun App(
@@ -42,21 +34,12 @@ fun App(
         LocalAppGraph provides appGraph,
         LocalCardTheme provides cardTheme,
     ) {
-        var showSplash by rememberSaveable { mutableStateOf(true) }
+        var hasPlayedSplash by rememberSaveable { mutableStateOf(false) }
 
-        AnimatedContent(
-            targetState = showSplash,
-            transitionSpec = {
-                fadeIn(animationSpec = tween(SPLASH_ANIMATION_DURATION)) togetherWith
-                    fadeOut(animationSpec = tween(SPLASH_ANIMATION_DURATION))
-            },
-            label = "SplashTransition",
-        ) { show ->
-            if (show) {
-                SplashScreen(onFinished = { showSplash = false })
-            } else {
-                RootContent(component = root)
-            }
-        }
+        RootContent(
+            component = root,
+            playSplashIntro = !hasPlayedSplash,
+            onSplashIntroFinished = { hasPlayedSplash = true },
+        )
     }
 }

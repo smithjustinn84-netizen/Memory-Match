@@ -39,8 +39,8 @@ import io.github.smithjustinn.theme.PokerTheme
 private const val ELEVATION_PRESSED = 2
 private const val ELEVATION_SELECTED = 12
 private const val ELEVATION_DEFAULT = 4
-private const val GLOW_ALPHA_SELECTED = 0f
-private const val GLOW_RADIUS_FACTOR = 0.8f
+private const val GLOW_ALPHA_SELECTED = 0.28f
+private const val GLOW_RADIUS_FACTOR = 0.85f
 
 @Composable
 fun PokerChip(
@@ -245,5 +245,5 @@ private const val INLAY_INSET_DP = 1.5f
 private const val INLAY_WIDTH_DP = 1.5f
 private const val INLAY_ALPHA = 0.7f
 
-private const val SCALE_SELECTED = 1.0f
-private const val SCALE_DEFAULT = 1.0f
+private const val SCALE_SELECTED = 1.06f
+private const val SCALE_DEFAULT = 0.96f

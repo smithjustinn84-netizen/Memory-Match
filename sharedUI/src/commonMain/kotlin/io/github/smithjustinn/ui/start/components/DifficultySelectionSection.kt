@@ -1,19 +1,26 @@
 package io.github.smithjustinn.ui.start.components
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -36,44 +43,157 @@ import io.github.smithjustinn.ui.start.displayNameRes
 import io.github.smithjustinn.ui.stats.components.ModeSelector
 import org.jetbrains.compose.resources.stringResource
 
+private const val SECTION_LETTER_SPACING_EM = 0.08f
+private const val SUMMARY_SEPARATOR = " \u00B7 "
+private const val TRAY_SURFACE_ALPHA = 0.66f
+private const val TRAY_TOP_BORDER_ALPHA = 0.34f
+private const val TRAY_MID_BORDER_ALPHA = 0.16f
+private const val TRAY_BOTTOM_BORDER_ALPHA = 0.08f
+private const val TRAY_BORDER_WIDTH_DP = 1f
+private const val TRAY_DIVIDER_ALPHA = 0.12f
+private const val TRAY_DIVIDER_HEIGHT_DP = 1f
+private const val TILE_FILL_ALPHA = 0.65f
+private const val TILE_UNSELECTED_FILL_ALPHA = 0.18f
+private const val TILE_RING_WIDTH_DP = 1.5f
+private const val TILE_BOTTOM_PADDING_DP = 10
+private const val TILE_COMPACT_PADDING_DP = 6
+private const val TILE_COLOR_ANIM_MS = 220
+private const val COMPACT_TRAY_VERTICAL_PADDING_DP = 12
+private const val COMPACT_CONTENT_SPACING_DP = 12
+private const val ROW_REVEAL_OFFSET_DP = 18
+private const val ROW_INDEX_DIFFICULTY = 0
+private const val ROW_INDEX_MODE = 1
+private const val ROW_INDEX_ACTIONS = 2
+private const val PAIRS_EASY = 6
+private const val PAIRS_MEDIUM = 8
+private const val PAIRS_HARD = 10
+private const val COMPACT_CHIP_SIZE_DP = 46
+private const val DEFAULT_CHIP_SIZE_DP = 58
+
 /**
- * DifficultySelectionSection
+ * Callbacks for [DifficultySelectionSection].
+ */
+data class StartSetupCallbacks(
+    val onDifficultySelected: (DifficultyLevel) -> Unit,
+    val onModeSelected: (GameMode) -> Unit,
+    val onStartGame: () -> Unit,
+    val onResumeGame: () -> Unit,
+)
+
+/**
+ * Card Room setup rail tray framing difficulty chips, mode selector, and Play / Resume actions.
+ *
+ * Reads [rowRevealProvider] inside `graphicsLayer` so the staggered entrance cascade never
+ * recomposes the tray or its chips.
  */
 @Composable
 fun DifficultySelectionSection(
     state: DifficultyState,
-    onDifficultySelected: (DifficultyLevel) -> Unit,
-    onModeSelected: (GameMode) -> Unit,
-    onStartGame: () -> Unit,
-    onResumeGame: () -> Unit,
+    callbacks: StartSetupCallbacks,
     modifier: Modifier = Modifier,
+    compact: Boolean = false,
+    rowRevealProvider: (Int) -> Float = { 1f },
 ) {
-    Column(
-        modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(PokerTheme.spacing.large),
+    val colors = PokerTheme.colors
+    val spacing = PokerTheme.spacing
+    val trayShape = PokerTheme.shapes.large
+    val borderBrush =
+        Brush.verticalGradient(
+            colors =
+                listOf(
+                    colors.goldenYellow.copy(alpha = TRAY_TOP_BORDER_ALPHA),
+                    colors.goldenYellow.copy(alpha = TRAY_MID_BORDER_ALPHA),
+                    colors.goldenYellow.copy(alpha = TRAY_BOTTOM_BORDER_ALPHA),
+                ),
+        )
+    val contentSpacing = if (compact) COMPACT_CONTENT_SPACING_DP.dp else spacing.large
+    val horizontalPadding = if (compact) spacing.medium else spacing.large
+    val verticalPadding = if (compact) COMPACT_TRAY_VERTICAL_PADDING_DP.dp else spacing.large
+
+    Box(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .clip(trayShape)
+                .background(colors.hudBackground.copy(alpha = TRAY_SURFACE_ALPHA))
+                .border(width = TRAY_BORDER_WIDTH_DP.dp, brush = borderBrush, shape = trayShape)
+                .padding(horizontal = horizontalPadding, vertical = verticalPadding),
     ) {
-        DifficultySelector(state, onDifficultySelected)
-
-        ModeSelector(
-            selectedMode = state.selectedMode,
-            onModeSelected = onModeSelected,
+        Column(
             modifier = Modifier.fillMaxWidth(),
-        )
+            verticalArrangement = Arrangement.spacedBy(contentSpacing),
+        ) {
+            DifficultySelector(
+                state = state,
+                compact = compact,
+                onDifficultySelected = callbacks.onDifficultySelected,
+                modifier = Modifier.staggeredReveal(ROW_INDEX_DIFFICULTY, rowRevealProvider),
+            )
 
-        PrimaryActionButtons(
-            state = state,
-            onStartGame = onStartGame,
-            onResumeGame = onResumeGame,
-        )
+            TrayHairlineDivider(
+                modifier = Modifier.staggeredReveal(ROW_INDEX_MODE, rowRevealProvider),
+            )
+
+            ModeSelector(
+                selectedMode = state.selectedMode,
+                onModeSelected = callbacks.onModeSelected,
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .staggeredReveal(ROW_INDEX_MODE, rowRevealProvider),
+            )
+
+            PrimaryActionButtons(
+                state = state,
+                onStartGame = callbacks.onStartGame,
+                onResumeGame = callbacks.onResumeGame,
+                modifier = Modifier.staggeredReveal(ROW_INDEX_ACTIONS, rowRevealProvider),
+            )
+        }
     }
+}
+
+private fun Modifier.staggeredReveal(
+    rowIndex: Int,
+    rowRevealProvider: (Int) -> Float,
+): Modifier =
+    this.graphicsLayer {
+        val reveal = rowRevealProvider(rowIndex).coerceIn(0f, 1f)
+        alpha = reveal
+        translationY = (1f - reveal) * ROW_REVEAL_OFFSET_DP.dp.toPx()
+    }
+
+@Composable
+private fun TrayHairlineDivider(modifier: Modifier = Modifier) {
+    val gold = PokerTheme.colors.goldenYellow
+    val dividerBrush =
+        Brush.horizontalGradient(
+            colors =
+                listOf(
+                    Color.Transparent,
+                    gold.copy(alpha = TRAY_DIVIDER_ALPHA),
+                    gold.copy(alpha = TRAY_DIVIDER_ALPHA),
+                    Color.Transparent,
+                ),
+        )
+    Box(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .height(TRAY_DIVIDER_HEIGHT_DP.dp)
+                .background(dividerBrush),
+    )
 }
 
 @Composable
 private fun DifficultySelector(
     state: DifficultyState,
+    compact: Boolean,
     onDifficultySelected: (DifficultyLevel) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Column(
+        modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(PokerTheme.spacing.small),
     ) {
         Row(
@@ -107,6 +227,7 @@ private fun DifficultySelector(
                 DifficultyItem(
                     level = level,
                     isSelected = state.selectedDifficulty == level,
+                    compact = compact,
                     onSelected = onDifficultySelected,
                     modifier = Modifier.weight(1f),
                 )
@@ -119,6 +240,7 @@ private fun DifficultySelector(
 private fun DifficultyItem(
     level: DifficultyLevel,
     isSelected: Boolean,
+    compact: Boolean,
     onSelected: (DifficultyLevel) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -131,19 +253,40 @@ private fun DifficultyItem(
             else -> Ink
         }
     val tileShape = PokerTheme.shapes.medium
+    val chipSize = if (compact) COMPACT_CHIP_SIZE_DP.dp else DEFAULT_CHIP_SIZE_DP.dp
+
+    val tileBackground by animateColorAsState(
+        targetValue =
+            if (isSelected) {
+                colors.oakWood.copy(alpha = TILE_FILL_ALPHA)
+            } else {
+                colors.oakWood.copy(alpha = TILE_UNSELECTED_FILL_ALPHA)
+            },
+        animationSpec = tween(TILE_COLOR_ANIM_MS),
+        label = "difficultyTileBg",
+    )
+    val tileBorder by animateColorAsState(
+        targetValue = if (isSelected) colors.goldenYellow else Color.Transparent,
+        animationSpec = tween(TILE_COLOR_ANIM_MS),
+        label = "difficultyTileBorder",
+    )
+
+    val tileTopPadding = if (compact) TILE_COMPACT_PADDING_DP.dp else PokerTheme.spacing.small
+    val tileBottomPadding = if (compact) TILE_COMPACT_PADDING_DP.dp else TILE_BOTTOM_PADDING_DP.dp
+    val tileSpacing = if (compact) PokerTheme.spacing.extraSmall else PokerTheme.spacing.small
 
     Column(
         modifier =
             modifier
                 .clip(tileShape)
-                .background(if (isSelected) colors.oakWood.copy(alpha = TILE_FILL_ALPHA) else Color.Transparent)
+                .background(tileBackground)
                 .border(
                     width = TILE_RING_WIDTH_DP.dp,
-                    color = if (isSelected) colors.goldenYellow else Color.Transparent,
+                    color = tileBorder,
                     shape = tileShape,
-                ).padding(top = PokerTheme.spacing.small, bottom = TILE_BOTTOM_PADDING_DP.dp),
+                ).padding(top = tileTopPadding, bottom = tileBottomPadding),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(PokerTheme.spacing.small),
+        verticalArrangement = Arrangement.spacedBy(tileSpacing),
     ) {
         val difficultyName = stringResource(level.type.displayNameRes)
         val pairsDescription = stringResource(Res.string.pairs_format, level.pairs)
@@ -153,6 +296,7 @@ private fun DifficultyItem(
             text = level.pairs.toString(),
             contentColor = chipColor,
             isSelected = isSelected,
+            chipSize = chipSize,
             onClick = { onSelected(level) },
             contentDescription = description,
         )
@@ -173,15 +317,14 @@ private fun PrimaryActionButtons(
     state: DifficultyState,
     onStartGame: () -> Unit,
     onResumeGame: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(PokerTheme.spacing.medium),
-        modifier = Modifier.padding(top = PokerTheme.spacing.small),
+        verticalArrangement = Arrangement.spacedBy(PokerTheme.spacing.small),
+        modifier = modifier.fillMaxWidth(),
     ) {
-        val hasSavedGame = state.hasSavedGame
-
-        if (hasSavedGame) {
+        if (state.hasSavedGame) {
             PokerButton(
                 text = stringResource(Res.string.resume_game),
                 onClick = onResumeGame,
@@ -205,12 +348,3 @@ private fun PrimaryActionButtons(
         }
     }
 }
-
-private const val SECTION_LETTER_SPACING_EM = 0.08f
-private const val SUMMARY_SEPARATOR = " \u00B7 "
-private const val TILE_FILL_ALPHA = 0.6f
-private const val TILE_RING_WIDTH_DP = 1.5f
-private const val TILE_BOTTOM_PADDING_DP = 10
-private const val PAIRS_EASY = 6
-private const val PAIRS_MEDIUM = 8
-private const val PAIRS_HARD = 10
