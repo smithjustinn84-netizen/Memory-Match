@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -83,7 +82,6 @@ private object LayoutConstants {
     const val COMPACT_HEIGHT_THRESHOLD_DP = 500
     const val SPEECH_BUBBLE_TOP_PADDING_DP = 80
     const val MUTATOR_INDICATORS_TOP_OFFSET_DP = 60
-    const val BOTTOM_PANEL_MIN_HEIGHT_DP = 52
     const val BOTTOM_PANEL_MAX_WIDTH_DP = 600
     const val PIP_WIDTH_DP = 18
     const val PIP_HEIGHT_DP = 6
@@ -506,8 +504,6 @@ private fun GameBottomPanel(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    // Tall enough for the combo pill, so the table does not resize when it appears
-                    .heightIn(min = LayoutConstants.BOTTOM_PANEL_MIN_HEIGHT_DP.dp)
                     .padding(start = spacing.small),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(spacing.medium),
