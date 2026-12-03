@@ -1,4 +1,6 @@
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.painter.BitmapPainter
+import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
@@ -13,6 +15,7 @@ import io.github.smithjustinn.di.AppGraph
 import io.github.smithjustinn.di.createJvmGraph
 import io.github.smithjustinn.ui.root.DefaultRootComponent
 import java.awt.Dimension
+import javax.imageio.ImageIO
 import javax.swing.SwingUtilities
 
 fun main() {
@@ -40,8 +43,11 @@ fun main() {
                 placement = WindowPlacement.Floating,
             )
 
+        val windowIcon = loadWindowIcon()
+
         Window(
             title = "Memory Match (Dev)",
+            icon = windowIcon,
             state = windowState,
             onCloseRequest = ::exitApplication,
         ) {
@@ -54,6 +60,13 @@ fun main() {
         }
     }
 }
+
+private fun loadWindowIcon(): BitmapPainter? =
+    Thread
+        .currentThread()
+        .contextClassLoader
+        ?.getResourceAsStream("app_icon.png")
+        ?.use { stream -> BitmapPainter(ImageIO.read(stream).toComposeImageBitmap()) }
 
 private const val WINDOW_WIDTH = 1100
 private const val WINDOW_HEIGHT = 850

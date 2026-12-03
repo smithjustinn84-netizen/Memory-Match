@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Back-left card (Ace of Hearts) — exposed outline + Heart pip, safely inside 66dp circle -->
+    <group
+        android:pivotX="45"
+        android:pivotY="53"
+        android:rotation="-12">
+        <!-- Exposed top, left, and bottom edges stopping cleanly before the front card -->
+        <path
+            android:pathData="M53.5,33.5 L35,33.5 A3.5,3.5 0,0 0,31.5 37 L31.5,69 A3.5,3.5 0,0 0,35 72.5 L46.5,72.5"
+            android:strokeColor="#FF000000"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:strokeWidth="3.2" />
+
+        <!-- Heart pip positioned cleanly in exposed upper-left field -->
+        <group
+            android:scaleX="0.115"
+            android:scaleY="0.115"
+            android:translateX="34.8"
+            android:translateY="39.2">
+            <path
+                android:fillColor="#FF000000"
+                android:pathData="M50,96 C22,72 2,54 2,31 C2,15 14,5 27,5 C37,5 46,11 50,21 C54,11 63,5 73,5 C86,5 98,15 98,31 C98,54 78,72 50,96 Z" />
+        </group>
+    </group>
+
+    <!-- Front-right card (Ace of Spades) — crisp rounded outline + bold centered Spade -->
+    <group
+        android:pivotX="61"
+        android:pivotY="56"
+        android:rotation="10">
+        <path
+            android:pathData="M50.5,36 L71.5,36 A3.5,3.5 0,0 1,75 39.5 L75,72.5 A3.5,3.5 0,0 1,71.5 76 L50.5,76 A3.5,3.5 0,0 1,47 72.5 L47,39.5 A3.5,3.5 0,0 1,50.5 36 Z"
+            android:strokeColor="#FF000000"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:strokeWidth="3.2" />
+
+        <!-- Canonical Spade pip centered in front card -->
+        <group
+            android:scaleX="0.165"
+            android:scaleY="0.165"
+            android:translateX="52.75"
+            android:translateY="47.75">
+            <path
+                android:fillColor="#FF000000"
+                android:pathData="M50,3 C58,22 95,42 95,65 C95,78 85,86 74,86 C65,86 58,82 53.5,75 C54.5,85 59,93 67,97 L33,97 C41,93 45.5,85 46.5,75 C42,82 35,86 26,86 C15,86 5,78 5,65 C5,42 42,22 50,3 Z" />
+        </group>
+    </group>
+
+    <!-- Subtle 4-point Card Room sparkle accent -->
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M31.5,27.5 Q32.4,30.6 35.5,31.5 Q32.4,32.4 31.5,35.5 Q30.6,32.4 27.5,31.5 Q30.6,30.6 31.5,27.5 Z" />
+</vector>

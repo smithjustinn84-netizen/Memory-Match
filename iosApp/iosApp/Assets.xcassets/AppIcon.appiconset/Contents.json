@@ -1,7 +1,7 @@
 {
   "images" : [
     {
-      "filename" : "iconcraft-7bedcaba-f606-4ba7-ac0b-94f457660f2b.png",
+      "filename" : "AppIcon-Light.png",
       "idiom" : "universal",
       "platform" : "ios",
       "size" : "1024x1024"
@@ -13,7 +13,7 @@
           "value" : "dark"
         }
       ],
-      "filename" : "iconcraft-7bedcaba-f606-4ba7-ac0b-94f457660f2b 2.png",
+      "filename" : "AppIcon-Dark.png",
       "idiom" : "universal",
       "platform" : "ios",
       "size" : "1024x1024"
@@ -25,7 +25,7 @@
           "value" : "tinted"
         }
       ],
-      "filename" : "iconcraft-7bedcaba-f606-4ba7-ac0b-94f457660f2b 1.png",
+      "filename" : "AppIcon-Tinted.png",
       "idiom" : "universal",
       "platform" : "ios",
       "size" : "1024x1024"
