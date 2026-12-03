@@ -14,7 +14,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
@@ -25,13 +24,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
@@ -67,7 +68,11 @@ import kotlin.math.PI
 import kotlin.math.sin
 
 private const val PAIR_WIDTH_FACTOR = 2.15f
-private const val CARD_ELEVATION_DP = 10
+private const val CARD_ELEVATION_DP = 12
+private const val CARD_INNER_FRAME_INSET_DP = 6f
+private const val CARD_INNER_FRAME_RADIUS_DP = 8f
+private const val CARD_INNER_FRAME_STROKE_DP = 0.75f
+private const val CARD_INNER_FRAME_ALPHA = 0.32f
 private const val CAMERA_DISTANCE = 12f
 private const val FULL_CIRCLE_DEG = 360f
 private const val THREE_QUARTER_CIRCLE_DEG = 270f
@@ -335,13 +340,14 @@ private fun HeroBrassHalo(
     )
 }
 
-/** Single-canvas twinkling brass-gold glints that fade in once the hero settles. */
+/** Single-canvas twinkling champagne-gold 4-point sparkles that fade in once the hero settles. */
 @Composable
 private fun HeroBrassGlints(
     introTimeProvider: () -> Float,
     glintPhaseProvider: () -> Float,
     modifier: Modifier = Modifier,
 ) {
+    val champagne = PokerTheme.colors.champagneGold
     val gold = PokerTheme.colors.goldenYellow
 
     Spacer(
@@ -377,19 +383,19 @@ private fun HeroBrassGlints(
                                 val cy = centerY + size.height * glint.offsetYFactor
                                 val angle = sin(phase * 0.5f + glint.phase) * GLINT_ROTATION_DEG
 
+                                drawCircle(
+                                    color = gold,
+                                    radius = radius * 1.2f,
+                                    center = Offset(cx, cy),
+                                    alpha = alpha * GLINT_HALO_ALPHA,
+                                )
                                 withTransform({
                                     translate(left = cx, top = cy)
                                     rotate(degrees = angle, pivot = Offset.Zero)
                                     scale(scaleX = radius, scaleY = radius, pivot = Offset.Zero)
                                 }) {
-                                    drawPath(path = unitStarPath, color = gold, alpha = alpha)
+                                    drawPath(path = unitStarPath, color = champagne, alpha = alpha)
                                 }
-                                drawCircle(
-                                    color = gold,
-                                    radius = radius * 1.15f,
-                                    center = Offset(cx, cy),
-                                    alpha = alpha * GLINT_HALO_ALPHA,
-                                )
                             }
                         }
                     }
@@ -414,10 +420,11 @@ private fun HeroAceCard(
             areSuitsMultiColored = style.areSuitsMultiColored,
             theme = cardTheme.skin,
         )
+    val colors = PokerTheme.colors
     val shape = PokerTheme.shapes.medium
-    val cardStock = PokerTheme.colors.cardStock
+    val linenBrush = Brush.verticalGradient(colors = listOf(colors.cardStock, colors.ivory))
     val cardPaperBrush = PokerTheme.textures.cardPaperBrush
-    val gold = PokerTheme.colors.goldenYellow
+    val gold = colors.goldenYellow
 
     val flipRotation =
         remember(spec, introTimeProvider, flourishRotationProvider) {
@@ -460,13 +467,27 @@ private fun HeroAceCard(
                     shadowElevation = CARD_ELEVATION_DP.dp.toPx()
                     this.shape = shape
                     clip = true
-                }.background(if (showFace) cardStock else backColor)
-                .drawWithContent {
+                }.then(
+                    if (showFace) {
+                        Modifier.background(linenBrush)
+                    } else {
+                        Modifier.background(backColor)
+                    },
+                ).drawWithContent {
                     drawContent()
                     if (showFace) {
                         if (cardPaperBrush != null) {
                             drawRect(brush = cardPaperBrush, alpha = CARD_PAPER_TEXTURE_ALPHA)
                         }
+                        val insetPx = CARD_INNER_FRAME_INSET_DP.dp.toPx()
+                        val cornerPx = CARD_INNER_FRAME_RADIUS_DP.dp.toPx()
+                        drawRoundRect(
+                            color = gold.copy(alpha = CARD_INNER_FRAME_ALPHA),
+                            topLeft = Offset(insetPx, insetPx),
+                            size = Size(size.width - insetPx * 2f, size.height - insetPx * 2f),
+                            cornerRadius = CornerRadius(cornerPx, cornerPx),
+                            style = Stroke(width = CARD_INNER_FRAME_STROKE_DP.dp.toPx()),
+                        )
                         val sweep = splashMatchFoilSweep(introTimeProvider())
                         if (sweep > 0f) {
                             val sheenAlpha = timelinePulse(sweep) * SHEEN_PEAK_ALPHA

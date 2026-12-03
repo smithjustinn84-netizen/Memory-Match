@@ -48,13 +48,15 @@ class DefaultStartComponent(
                 playerEconomyRepository.selectedTheme,
                 playerEconomyRepository.selectedSkin,
                 settingsRepository.areSuitsMultiColored,
-            ) { balance, theme, skin, multiColor ->
+                settingsRepository.isMusicEnabled,
+            ) { balance, theme, skin, multiColor, isMusicEnabled ->
                 _state.update {
                     it.copy(
                         totalBalance = balance,
                         cardBackTheme = theme,
                         cardSymbolTheme = skin,
                         areSuitsMultiColored = multiColor,
+                        isMusicEnabled = isMusicEnabled,
                     )
                 }
             }.collect()
@@ -122,6 +124,12 @@ class DefaultStartComponent(
 
     override fun onDebugClick() {
         onNavigateToDebug()
+    }
+
+    override fun onToggleMusic() {
+        scope.launch {
+            settingsRepository.setMusicEnabled(!state.value.isMusicEnabled)
+        }
     }
 
     override fun onEntranceAnimationCompleted() {

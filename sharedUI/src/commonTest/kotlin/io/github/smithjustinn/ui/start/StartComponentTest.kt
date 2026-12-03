@@ -7,6 +7,7 @@ import dev.mokkery.answering.returns
 import dev.mokkery.every
 import dev.mokkery.everySuspend
 import dev.mokkery.matcher.any
+import dev.mokkery.verifySuspend
 import io.github.smithjustinn.domain.models.CardBackTheme
 import io.github.smithjustinn.domain.models.CardSymbolTheme
 import io.github.smithjustinn.domain.models.DifficultyLevel
@@ -43,6 +44,7 @@ class StartComponentTest : BaseComponentTest() {
                 assertEquals(DifficultyLevel.defaultLevels[1].pairs, state.selectedDifficulty.pairs)
                 assertFalse(state.hasSavedGame)
                 assertEquals(GameMode.TIME_ATTACK, state.selectedMode)
+                assertTrue(state.isMusicEnabled)
             }
         }
 
@@ -240,6 +242,58 @@ class StartComponentTest : BaseComponentTest() {
         runTest { lifecycle ->
             assertTrue(createDefaultComponent(lifecycle, isDebugBuild = true).state.value.isDebugMenuAvailable)
             assertFalse(createDefaultComponent(lifecycle, isDebugBuild = false).state.value.isDebugMenuAvailable)
+        }
+
+    @Test
+    fun `state updates when music enabled setting changes`() =
+        runTest { lifecycle ->
+            val musicEnabledFlow = MutableStateFlow(true)
+            every { context.settingsRepository.isMusicEnabled } returns musicEnabledFlow
+
+            component = createDefaultComponent(lifecycle)
+            testDispatcher.scheduler.runCurrent()
+
+            component.state.test {
+                assertTrue(awaitItem().isMusicEnabled)
+
+                musicEnabledFlow.value = false
+                assertFalse(awaitItem().isMusicEnabled)
+
+                musicEnabledFlow.value = true
+                assertTrue(awaitItem().isMusicEnabled)
+
+                expectNoEvents()
+            }
+        }
+
+    @Test
+    fun `onToggleMusic disables music when currently enabled`() =
+        runTest { lifecycle ->
+            every { context.settingsRepository.isMusicEnabled } returns MutableStateFlow(true)
+            everySuspend { context.settingsRepository.setMusicEnabled(any()) } returns Unit
+
+            component = createDefaultComponent(lifecycle)
+            testDispatcher.scheduler.runCurrent()
+
+            component.onToggleMusic()
+            testDispatcher.scheduler.runCurrent()
+
+            verifySuspend { context.settingsRepository.setMusicEnabled(false) }
+        }
+
+    @Test
+    fun `onToggleMusic enables music when currently disabled`() =
+        runTest { lifecycle ->
+            every { context.settingsRepository.isMusicEnabled } returns MutableStateFlow(false)
+            everySuspend { context.settingsRepository.setMusicEnabled(any()) } returns Unit
+
+            component = createDefaultComponent(lifecycle)
+            testDispatcher.scheduler.runCurrent()
+
+            component.onToggleMusic()
+            testDispatcher.scheduler.runCurrent()
+
+            verifySuspend { context.settingsRepository.setMusicEnabled(true) }
         }
 
     private fun createDefaultComponent(

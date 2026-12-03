@@ -20,10 +20,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import io.github.smithjustinn.di.LocalAppGraph
@@ -47,10 +53,22 @@ fun <T> PillSegmentedControl(
     BoxWithConstraints(
         modifier =
             modifier
-                .height(48.dp)
+                .height(TRACK_HEIGHT_DP.dp)
                 .clip(shape)
                 .background(colors.pillUnselected)
-                .border(1.dp, colors.ivory.copy(alpha = TRACK_BORDER_ALPHA), shape)
+                .drawBehind {
+                    // Subtle top recess shadow inside the brass-trimmed track well.
+                    val shadowHeight = TRACK_INNER_SHADOW_DP.dp.toPx()
+                    drawRect(
+                        brush =
+                            Brush.verticalGradient(
+                                colors = listOf(Color.Black.copy(alpha = TRACK_INNER_SHADOW_ALPHA), Color.Transparent),
+                                startY = 0f,
+                                endY = shadowHeight,
+                            ),
+                        size = Size(size.width, shadowHeight),
+                    )
+                }.border(1.dp, colors.goldenYellow.copy(alpha = TRACK_BORDER_ALPHA), shape)
                 .padding(spacing.extraSmall),
     ) {
         val itemWidth = maxWidth / items.size
@@ -81,8 +99,8 @@ fun <T> PillSegmentedControl(
 
 @Composable
 private fun SegmentIndicator(
-    itemWidth: androidx.compose.ui.unit.Dp,
-    offset: () -> androidx.compose.ui.unit.Dp,
+    itemWidth: Dp,
+    offset: () -> Dp,
     shape: RoundedCornerShape,
     color: Color,
 ) {
@@ -92,8 +110,18 @@ private fun SegmentIndicator(
                 .width(itemWidth)
                 .fillMaxHeight()
                 .offset { IntOffset(offset().roundToPx(), 0) }
+                .shadow(elevation = INDICATOR_ELEVATION_DP.dp, shape = shape)
                 .clip(shape)
-                .background(color),
+                .background(color)
+                .drawBehind {
+                    val strokePx = INDICATOR_SPECULAR_DP.dp.toPx()
+                    drawLine(
+                        color = Color.White.copy(alpha = INDICATOR_SPECULAR_ALPHA),
+                        start = Offset(0f, strokePx / 2f),
+                        end = Offset(size.width, strokePx / 2f),
+                        strokeWidth = strokePx,
+                    )
+                },
     )
 }
 
@@ -101,7 +129,7 @@ private fun SegmentIndicator(
 private fun <T> SegmentLabels(
     items: List<T>,
     selectedItem: T,
-    itemWidth: androidx.compose.ui.unit.Dp,
+    itemWidth: Dp,
     onItemSelected: (T) -> Unit,
     labelProvider: @Composable (T) -> String,
 ) {
@@ -140,6 +168,12 @@ private fun <T> SegmentLabels(
     }
 }
 
+private const val TRACK_HEIGHT_DP = 48
 private const val TRACK_RADIUS_DP = 14
 private const val INDICATOR_RADIUS_DP = 10
-private const val TRACK_BORDER_ALPHA = 0.12f
+private const val TRACK_BORDER_ALPHA = 0.28f
+private const val TRACK_INNER_SHADOW_DP = 10
+private const val TRACK_INNER_SHADOW_ALPHA = 0.34f
+private const val INDICATOR_ELEVATION_DP = 3
+private const val INDICATOR_SPECULAR_DP = 1
+private const val INDICATOR_SPECULAR_ALPHA = 0.65f

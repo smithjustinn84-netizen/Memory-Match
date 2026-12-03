@@ -19,7 +19,9 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import io.github.smithjustinn.theme.FELT_TEXTURE_ALPHA
@@ -33,27 +35,41 @@ private const val MOTES_CYCLE_DURATION_MS = 22_000
 private const val LAMP_DRIFT_X_AMPLITUDE = 0.045f
 private const val LAMP_CENTER_X = 0.5f
 private const val LAMP_RADIUS_FACTOR = 0.92f
-private const val LAMP_WARM_CORE_RADIUS_FACTOR = 0.52f
+private const val LAMP_WARM_CORE_RADIUS_FACTOR = 0.56f
 private const val LAMP_FELT_HIGHLIGHT_ALPHA = 0.42f
-private const val LAMP_WARM_GOLD_CORE_ALPHA = 0.14f
-private const val LAMP_WARM_GOLD_MID_ALPHA = 0.05f
+private const val LAMP_WARM_GOLD_CORE_ALPHA = 0.22f
+private const val LAMP_WARM_GOLD_MID_ALPHA = 0.07f
 private const val RAIL_VIGNETTE_EDGE_ALPHA = 0.48f
 private const val RAIL_VIGNETTE_MID_ALPHA = 0.14f
 private const val RAIL_VIGNETTE_RADIUS_FACTOR = 0.88f
 
-private const val INLAY_OUTER_STROKE_DP = 1.0f
-private const val INLAY_INNER_STROKE_DP = 0.75f
-private const val INLAY_OUTER_ALPHA = 0.18f
-private const val INLAY_INNER_ALPHA = 0.08f
-private const val INLAY_INNER_INSET_DP = 8f
-private const val INLAY_ARC_WIDTH_FACTOR = 1.24f
-private const val INLAY_ARC_HEIGHT_FACTOR = 0.78f
-private const val INLAY_ARC_TOP_OFFSET_FACTOR = 0.12f
-private const val INLAY_SWEEP_START_DEG = 196f
-private const val INLAY_SWEEP_ANGLE_DEG = 148f
-private const val INLAY_KEYSTONE_SIZE_DP = 4f
-private const val INLAY_KEYSTONE_ALPHA = 0.34f
-private const val GRADIENT_STOP_INNER_LEFT = 0.22f
+private const val ARCH_OUTER_STROKE_DP = 1.0f
+private const val ARCH_INNER_STROKE_DP = 0.75f
+private const val ARCH_INNER_INSET_DP = 10f
+private const val ARCH_DASH_ON_DP = 3f
+private const val ARCH_DASH_OFF_DP = 4f
+private const val ARCH_OUTER_TOP_ALPHA = 0.75f
+private const val ARCH_OUTER_MID_ALPHA = 0.22f
+private const val ARCH_INNER_TOP_ALPHA = 0.48f
+private const val ARCH_INNER_MID_ALPHA = 0.15f
+private const val ARCH_GRADIENT_MID_STOP = 0.48f
+private const val ARCH_PORTRAIT_WIDTH_FACTOR = 0.84f
+private const val ARCH_MAX_WIDTH_DP = 440f
+private const val ARCH_PORTRAIT_TOP_FACTOR = 0.085f
+private const val ARCH_PORTRAIT_BOTTOM_FACTOR = 0.58f
+private const val ARCH_LANDSCAPE_CENTER_X_FACTOR = 0.235f
+private const val ARCH_LANDSCAPE_WIDTH_FACTOR = 0.40f
+private const val ARCH_LANDSCAPE_MAX_HEIGHT_FACTOR = 0.78f
+private const val ARCH_LANDSCAPE_TOP_FACTOR = 0.16f
+private const val ARCH_LANDSCAPE_BOTTOM_FACTOR = 0.88f
+private const val ARCH_TOP_CLEARANCE_GAP_DP = 14f
+private const val ARCH_DOME_HEIGHT_RATIO = 0.72f
+private const val ARCH_START_DEG = 180f
+private const val ARCH_SWEEP_DEG = 180f
+private const val INLAY_KEYSTONE_SIZE_DP = 4.5f
+private const val INLAY_KEYSTONE_HALO_DP = 12f
+private const val INLAY_KEYSTONE_ALPHA = 0.90f
+private const val INLAY_KEYSTONE_HALO_ALPHA = 0.30f
 private const val GRADIENT_STOP_INNER_RIGHT = 0.78f
 
 private const val MOTE_DRIFT_X_FACTOR = 0.025f
@@ -104,6 +120,10 @@ data class CardRoomBackdropState(
     val lampIntensity: () -> Float = { 1f },
     val lampFocusYFraction: () -> Float = { DEFAULT_LAMP_FOCUS_Y },
     val inlayAlpha: () -> Float = { 1f },
+    /** Bottom edge, in px from the top of the backdrop, of any chrome the inlay arch must stay below. */
+    val inlayTopClearancePx: () -> Float = { 0f },
+    /** Whether the host lays the hero out in its landscape column; the arch follows it to the left. */
+    val inlayLandscape: Boolean = false,
     val motesAlpha: () -> Float = { 1f },
     val showTableInlay: Boolean = true,
     val showDustMotes: Boolean = true,
@@ -159,6 +179,8 @@ fun CardRoomTableBackground(
         if (state.showTableInlay) {
             BrassTableInlayLayer(
                 inlayAlpha = state.inlayAlpha,
+                topClearancePx = state.inlayTopClearancePx,
+                isPhoneLandscape = state.inlayLandscape,
                 modifier = Modifier.matchParentSize(),
             )
         }
@@ -208,7 +230,7 @@ private fun StaticFeltLayer(modifier: Modifier = Modifier) {
     )
 }
 
-/** Warm overhead pendant lamp cone that illuminates during splash and gently breathes. */
+/** Warm overhead banker's lamp cone that illuminates during splash and gently breathes. */
 @Composable
 private fun OverheadLampLayer(
     lampBreathProvider: () -> Float,
@@ -239,7 +261,7 @@ private fun OverheadLampLayer(
                         Brush.radialGradient(
                             colors =
                                 listOf(
-                                    colors.goldenYellow.copy(alpha = LAMP_WARM_GOLD_CORE_ALPHA),
+                                    colors.champagneGold.copy(alpha = LAMP_WARM_GOLD_CORE_ALPHA),
                                     colors.goldenYellow.copy(alpha = LAMP_WARM_GOLD_MID_ALPHA),
                                     Color.Transparent,
                                 ),
@@ -253,66 +275,113 @@ private fun OverheadLampLayer(
 
                         val focusX = size.width * (LAMP_CENTER_X + lampBreathProvider() * LAMP_DRIFT_X_AMPLITUDE)
                         val focusY = size.height * lampFocusYFraction()
-                        drawCircle(
-                            brush = emeraldPool,
-                            radius = outerRadius,
-                            center = Offset(focusX, focusY),
-                            alpha = intensity,
-                        )
-                        drawCircle(
-                            brush = brassGlow,
-                            radius = warmRadius,
-                            center = Offset(focusX, focusY),
-                            alpha = intensity,
-                        )
+                        translate(left = focusX, top = focusY) {
+                            drawCircle(
+                                brush = emeraldPool,
+                                radius = outerRadius,
+                                center = Offset.Zero,
+                                alpha = intensity,
+                            )
+                            drawCircle(
+                                brush = brassGlow,
+                                radius = warmRadius,
+                                center = Offset.Zero,
+                                alpha = intensity,
+                            )
+                        }
                     }
                 },
     )
 }
 
-/** Subtle double-hairline elliptical brass inlay arc evoking a bespoke card-room table. */
+/** Art Deco vaulted double-pinstripe brass arch with an apex keystone diamond framing the hero. */
 @Composable
 private fun BrassTableInlayLayer(
     inlayAlpha: () -> Float,
+    topClearancePx: () -> Float,
+    isPhoneLandscape: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val gold = PokerTheme.colors.goldenYellow
+    val champagne = PokerTheme.colors.champagneGold
 
     Spacer(
         modifier =
             modifier
                 .graphicsLayer()
                 .drawWithCache {
-                    val arcWidth = size.width * INLAY_ARC_WIDTH_FACTOR
-                    val arcHeight = size.height * INLAY_ARC_HEIGHT_FACTOR
-                    val left = (size.width - arcWidth) / 2f
-                    val top = size.height * INLAY_ARC_TOP_OFFSET_FACTOR
-                    val outerRect = Rect(left, top, left + arcWidth, top + arcHeight)
-                    val insetPx = INLAY_INNER_INSET_DP.dp.toPx()
-                    val innerRect = outerRect.deflate(insetPx)
+                    val centerX =
+                        if (isPhoneLandscape) {
+                            size.width * ARCH_LANDSCAPE_CENTER_X_FACTOR
+                        } else {
+                            size.width * LAMP_CENTER_X
+                        }
+                    val archWidth =
+                        if (isPhoneLandscape) {
+                            minOf(
+                                size.width * ARCH_LANDSCAPE_WIDTH_FACTOR,
+                                size.height * ARCH_LANDSCAPE_MAX_HEIGHT_FACTOR,
+                            )
+                        } else {
+                            minOf(size.width * ARCH_PORTRAIT_WIDTH_FACTOR, ARCH_MAX_WIDTH_DP.dp.toPx())
+                        }
+                    val topFactor = if (isPhoneLandscape) ARCH_LANDSCAPE_TOP_FACTOR else ARCH_PORTRAIT_TOP_FACTOR
+                    val bottomFactor =
+                        if (isPhoneLandscape) ARCH_LANDSCAPE_BOTTOM_FACTOR else ARCH_PORTRAIT_BOTTOM_FACTOR
+                    // Read here so the paths are rebuilt when the measured chrome moves.
+                    val top = maxOf(size.height * topFactor, topClearancePx() + ARCH_TOP_CLEARANCE_GAP_DP.dp.toPx())
+                    val bottom = size.height * bottomFactor
+                    val left = centerX - archWidth / 2f
+                    val right = centerX + archWidth / 2f
+                    val domeHeight = archWidth * ARCH_DOME_HEIGHT_RATIO
+                    val insetPx = ARCH_INNER_INSET_DP.dp.toPx()
 
-                    val outerPath = Path().apply { addArc(outerRect, INLAY_SWEEP_START_DEG, INLAY_SWEEP_ANGLE_DEG) }
-                    val innerPath = Path().apply { addArc(innerRect, INLAY_SWEEP_START_DEG, INLAY_SWEEP_ANGLE_DEG) }
+                    val outerPath = buildVaultedArchPath(left, top, right, bottom, domeHeight)
+                    val innerPath =
+                        buildVaultedArchPath(
+                            left = left + insetPx,
+                            top = top + insetPx,
+                            right = right - insetPx,
+                            bottom = bottom,
+                            domeHeight = (domeHeight - insetPx * 2f).coerceAtLeast(insetPx),
+                        )
 
                     val outerBrush =
-                        Brush.horizontalGradient(
-                            0f to Color.Transparent,
-                            GRADIENT_STOP_INNER_LEFT to gold.copy(alpha = INLAY_OUTER_ALPHA),
-                            GRADIENT_STOP_INNER_RIGHT to gold.copy(alpha = INLAY_OUTER_ALPHA),
+                        Brush.verticalGradient(
+                            0f to champagne.copy(alpha = ARCH_OUTER_TOP_ALPHA),
+                            ARCH_GRADIENT_MID_STOP to gold.copy(alpha = ARCH_OUTER_MID_ALPHA),
                             1f to Color.Transparent,
+                            startY = top,
+                            endY = bottom,
                         )
                     val innerBrush =
-                        Brush.horizontalGradient(
-                            0f to Color.Transparent,
-                            GRADIENT_STOP_INNER_LEFT to gold.copy(alpha = INLAY_INNER_ALPHA),
-                            GRADIENT_STOP_INNER_RIGHT to gold.copy(alpha = INLAY_INNER_ALPHA),
+                        Brush.verticalGradient(
+                            0f to champagne.copy(alpha = ARCH_INNER_TOP_ALPHA),
+                            ARCH_GRADIENT_MID_STOP to gold.copy(alpha = ARCH_INNER_MID_ALPHA),
                             1f to Color.Transparent,
+                            startY = top + insetPx,
+                            endY = bottom,
                         )
-                    val outerStroke = Stroke(width = INLAY_OUTER_STROKE_DP.dp.toPx())
-                    val innerStroke = Stroke(width = INLAY_INNER_STROKE_DP.dp.toPx())
+                    val outerStroke = Stroke(width = ARCH_OUTER_STROKE_DP.dp.toPx())
+                    val innerStroke =
+                        Stroke(
+                            width = ARCH_INNER_STROKE_DP.dp.toPx(),
+                            pathEffect =
+                                PathEffect.dashPathEffect(
+                                    floatArrayOf(ARCH_DASH_ON_DP.dp.toPx(), ARCH_DASH_OFF_DP.dp.toPx()),
+                                    0f,
+                                ),
+                        )
 
                     val keystoneSize = INLAY_KEYSTONE_SIZE_DP.dp.toPx()
-                    val keystoneCenter = Offset(size.width / 2f, top)
+                    val keystoneHaloRadius = INLAY_KEYSTONE_HALO_DP.dp.toPx()
+                    val keystoneCenter = Offset(centerX, top)
+                    val keystoneHaloBrush =
+                        Brush.radialGradient(
+                            colors = listOf(champagne.copy(alpha = INLAY_KEYSTONE_HALO_ALPHA), Color.Transparent),
+                            center = keystoneCenter,
+                            radius = keystoneHaloRadius,
+                        )
                     val keystonePath =
                         Path().apply {
                             moveTo(keystoneCenter.x, keystoneCenter.y - keystoneSize)
@@ -328,13 +397,41 @@ private fun BrassTableInlayLayer(
 
                         drawPath(path = outerPath, brush = outerBrush, style = outerStroke, alpha = alpha)
                         drawPath(path = innerPath, brush = innerBrush, style = innerStroke, alpha = alpha)
-                        drawPath(path = keystonePath, color = gold, alpha = INLAY_KEYSTONE_ALPHA * alpha)
+                        drawCircle(
+                            brush = keystoneHaloBrush,
+                            radius = keystoneHaloRadius,
+                            center = keystoneCenter,
+                            alpha = alpha,
+                        )
+                        drawPath(path = keystonePath, color = champagne, alpha = INLAY_KEYSTONE_ALPHA * alpha)
                     }
                 },
     )
 }
 
-/** Lazy golden dust motes drifting upward through the overhead table lamp beam. */
+private fun buildVaultedArchPath(
+    left: Float,
+    top: Float,
+    right: Float,
+    bottom: Float,
+    domeHeight: Float,
+): Path {
+    val domeBottom = (top + domeHeight).coerceAtMost(bottom)
+    val springY = top + (domeBottom - top) / 2f
+    return Path().apply {
+        moveTo(left, bottom)
+        lineTo(left, springY)
+        arcTo(
+            rect = Rect(left, top, right, domeBottom),
+            startAngleDegrees = ARCH_START_DEG,
+            sweepAngleDegrees = ARCH_SWEEP_DEG,
+            forceMoveTo = false,
+        )
+        lineTo(right, bottom)
+    }
+}
+
+/** Lazy warm champagne-gold dust motes drifting upward through the overhead banker's lamp beam. */
 @Composable
 private fun AmbientDustMotesLayer(
     motesProgressProvider: () -> Float,
@@ -342,7 +439,7 @@ private fun AmbientDustMotesLayer(
     lampFocusYFraction: () -> Float,
     modifier: Modifier = Modifier,
 ) {
-    val gold = PokerTheme.colors.goldenYellow
+    val champagne = PokerTheme.colors.champagneGold
     val ivory = PokerTheme.colors.ivory
 
     Spacer(
@@ -376,7 +473,7 @@ private fun AmbientDustMotesLayer(
 
                             if (alpha > 0f) {
                                 val radius = mote.radiusDp * densityPx
-                                val color = if (mote.isIvory) ivory else gold
+                                val color = if (mote.isIvory) ivory else champagne
                                 drawCircle(
                                     color = color,
                                     radius = radius,

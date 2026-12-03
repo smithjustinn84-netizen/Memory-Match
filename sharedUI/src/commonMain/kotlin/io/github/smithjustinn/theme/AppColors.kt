@@ -33,6 +33,13 @@ data class AppColors(
     val goldDeep: Color,
     val cardStock: Color,
     val raisedSurface: Color,
+    // Speakeasy Card Parlor tokens
+    val mahoganySurface: Color,
+    val mahoganyDark: Color,
+    val champagneGold: Color,
+    val bronzeShadow: Color,
+    val chipBlue: Color,
+    val chipGreen: Color,
 )
 
 internal val LightAppColors =
@@ -62,6 +69,12 @@ internal val LightAppColors =
         goldDeep = Brass,
         cardStock = CardStock,
         raisedSurface = RaisedSurface,
+        mahoganySurface = MahoganySurface,
+        mahoganyDark = MahoganyDark,
+        champagneGold = ChampagneGold,
+        bronzeShadow = BronzeShadow,
+        chipBlue = ChipBlue,
+        chipGreen = ChipGreen,
     )
 
 internal val DarkAppColors =
@@ -90,4 +103,8 @@ internal val HeatAppColors =
         goldDeep = HeatAmberDeep,
         raisedSurface = HeatRaisedSurface,
         onSurface = HeatAmber,
+        mahoganySurface = HeatMahoganySurface,
+        mahoganyDark = HeatMahoganyDark,
+        champagneGold = HeatGold,
+        bronzeShadow = HeatBronzeShadow,
     )

@@ -9,7 +9,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.graphicsLayer
@@ -38,14 +40,17 @@ private const val TITLE_LINE_HEIGHT_SP = 46
 private const val TITLE_COMPACT_FONT_SP = 34
 private const val TITLE_COMPACT_LINE_HEIGHT_SP = 38
 private const val TITLE_RISE_DP = 14
-private const val TITLE_SHADOW_ALPHA = 0.45f
-private const val TITLE_SHADOW_OFFSET_Y = 3f
-private const val TITLE_SHADOW_BLUR = 8f
+private const val TITLE_SHADOW_ALPHA = 0.62f
+private const val TITLE_SHADOW_OFFSET_Y = 3.5f
+private const val TITLE_SHADOW_BLUR = 10f
+private const val ORNAMENT_HALO_RADIUS_DP = 20f
+private const val ORNAMENT_HALO_CORE_ALPHA = 0.36f
+private const val ORNAMENT_HALO_MID_ALPHA = 0.12f
 
 /**
  * Unified brand lockup for both the Splash climax and Start screen header:
  * the fanned Aces ([HeroCardShowcase]), the two-tone Fraunces "Memory Match" title, and the
- * centered [BrassDiamondOrnament] divider.
+ * centered glowing [BrassDiamondOrnament] divider.
  */
 @Composable
 fun StartHeader(
@@ -58,6 +63,8 @@ fun StartHeader(
     onHeroCardClick: () -> Unit = {},
 ) {
     val spacing = PokerTheme.spacing
+    val champagne = PokerTheme.colors.champagneGold
+    val gold = PokerTheme.colors.goldenYellow
 
     Column(
         modifier = modifier,
@@ -85,26 +92,64 @@ fun StartHeader(
 
         BrassDiamondOrnament(
             progressProvider = { splashOrnamentReveal(introTimeProvider()) },
-            modifier = Modifier.padding(top = spacing.small),
+            modifier =
+                Modifier
+                    .padding(top = spacing.small)
+                    .drawBehind {
+                        val grow = splashOrnamentReveal(introTimeProvider()).coerceIn(0f, 1f)
+                        if (grow > 0f) {
+                            val haloRadius = ORNAMENT_HALO_RADIUS_DP.dp.toPx()
+                            val center = Offset(size.width / 2f, size.height / 2f)
+                            drawCircle(
+                                brush =
+                                    Brush.radialGradient(
+                                        colors =
+                                            listOf(
+                                                champagne.copy(alpha = ORNAMENT_HALO_CORE_ALPHA * grow),
+                                                gold.copy(alpha = ORNAMENT_HALO_MID_ALPHA * grow),
+                                                Color.Transparent,
+                                            ),
+                                        center = center,
+                                        radius = haloRadius,
+                                    ),
+                                radius = haloRadius,
+                                center = center,
+                            )
+                        }
+                    },
         )
     }
 }
 
-/** "Memory Match" in the Fraunces display face, with the final word gilded in brass gold. */
+/** "Memory Match" in the Fraunces display face, with the final word stamped in vertical gold foil. */
 @Composable
 private fun StartTitle(
     compact: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val name = stringResource(Res.string.app_name)
-    val gold = PokerTheme.colors.goldenYellow
+    val colors = PokerTheme.colors
+    val champagne = colors.champagneGold
+    val gold = colors.goldenYellow
+    val goldDeep = colors.goldDeep
+    val dropShadow =
+        remember {
+            Shadow(
+                color = Color.Black.copy(alpha = TITLE_SHADOW_ALPHA),
+                offset = Offset(0f, TITLE_SHADOW_OFFSET_Y),
+                blurRadius = TITLE_SHADOW_BLUR,
+            )
+        }
     val title =
-        remember(name, gold) {
+        remember(name, champagne, gold, goldDeep, dropShadow) {
+            val foilBrush = Brush.verticalGradient(colors = listOf(champagne, gold, goldDeep))
             val split = name.lastIndexOf(' ')
             buildAnnotatedString {
                 if (split >= 0) {
                     append(name.substring(0, split + 1))
-                    withStyle(SpanStyle(color = gold)) { append(name.substring(split + 1)) }
+                    withStyle(SpanStyle(brush = foilBrush, shadow = dropShadow)) {
+                        append(name.substring(split + 1))
+                    }
                 } else {
                     append(name)
                 }
@@ -121,14 +166,9 @@ private fun StartTitle(
                 fontSize = fontSize,
                 lineHeight = lineHeight,
                 fontWeight = FontWeight.SemiBold,
-                shadow =
-                    Shadow(
-                        color = Color.Black.copy(alpha = TITLE_SHADOW_ALPHA),
-                        offset = Offset(0f, TITLE_SHADOW_OFFSET_Y),
-                        blurRadius = TITLE_SHADOW_BLUR,
-                    ),
+                shadow = dropShadow,
             ),
-        color = PokerTheme.colors.ivory,
+        color = colors.ivory,
         textAlign = TextAlign.Center,
         modifier = modifier.semantics { heading() },
     )

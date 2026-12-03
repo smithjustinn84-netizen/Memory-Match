@@ -51,12 +51,14 @@ fun PokerChip(
     modifier: Modifier = Modifier,
     chipSize: Dp = 60.dp,
     contentDescription: String? = null,
+    accentColor: Color = PokerTheme.colors.cardStock,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val chipAnimations = rememberPokerChipAnimations(isSelected, interactionSource)
     val elevation = chipAnimations.elevation
     val scale = chipAnimations.scale
     val glowAlpha = chipAnimations.glowAlpha
+    val tiltDeg = chipAnimations.tiltDeg
 
     val glowColor = PokerTheme.colors.goldenYellow
 
@@ -67,12 +69,14 @@ fun PokerChip(
         PokerChipContent(
             chipSize = chipSize,
             scale = scale,
+            tiltDeg = tiltDeg,
             glowAlpha = glowAlpha,
             glowColor = glowColor,
             elevation = elevation,
             interactionSource = interactionSource,
             onClick = onClick,
             contentColor = contentColor,
+            accentColor = accentColor,
             text = text,
             isSelected = isSelected,
             contentDescription = contentDescription,
@@ -84,12 +88,14 @@ fun PokerChip(
 private fun PokerChipContent(
     chipSize: Dp,
     scale: Float,
+    tiltDeg: Float,
     glowAlpha: Float,
     glowColor: Color,
     elevation: Dp,
     interactionSource: MutableInteractionSource,
     onClick: (() -> Unit)?,
     contentColor: Color,
+    accentColor: Color,
     text: String,
     isSelected: Boolean,
     contentDescription: String?,
@@ -140,15 +146,23 @@ private fun PokerChipContent(
     ) {
         ChipFace(
             contentColor = contentColor,
-            modifier = Modifier.matchParentSize(),
+            accentColor = accentColor,
+            // Only the face turns; the numeral stays upright.
+            modifier = Modifier.matchParentSize().graphicsLayer { rotationZ = tiltDeg },
         )
 
-        ChipValueText(text = text)
+        ChipValueText(
+            text = text,
+            color = accentColor,
+        )
     }
 }
 
 @Composable
-private fun ChipValueText(text: String) {
+private fun ChipValueText(
+    text: String,
+    color: Color,
+) {
     Text(
         text = text,
         style =
@@ -157,7 +171,7 @@ private fun ChipValueText(text: String) {
                 fontSize = CHIP_VALUE_FONT_SP.sp,
                 fontWeight = FontWeight.Bold,
             ),
-        color = PokerTheme.colors.cardStock,
+        color = color,
     )
 }
 
@@ -190,8 +204,13 @@ private fun rememberPokerChipAnimations(
         label = "chipGlowAlpha",
     )
 
-    return remember(elevation, scale, glowAlpha) {
-        PokerChipAnimations(elevation, scale, glowAlpha)
+    val tiltDeg by animateFloatAsState(
+        targetValue = if (isSelected) SELECTED_TILT_DEG else 0f,
+        label = "chipTilt",
+    )
+
+    return remember(elevation, scale, glowAlpha, tiltDeg) {
+        PokerChipAnimations(elevation, scale, glowAlpha, tiltDeg)
     }
 }
 
@@ -199,11 +218,13 @@ private data class PokerChipAnimations(
     val elevation: Dp,
     val scale: Float,
     val glowAlpha: Float,
+    val tiltDeg: Float,
 )
 
 @Composable
 private fun ChipFace(
     contentColor: Color,
+    accentColor: Color,
     modifier: Modifier = Modifier,
 ) {
     val stock = PokerTheme.colors.cardStock
@@ -230,7 +251,7 @@ private fun ChipFace(
         // 3. Dashed inlay ring
         val dash = INLAY_DASH_DP.dp.toPx()
         drawCircle(
-            color = stock.copy(alpha = INLAY_ALPHA),
+            color = accentColor.copy(alpha = INLAY_ALPHA),
             center = center,
             radius = innerRadius - INLAY_INSET_DP.dp.toPx(),
             style =
@@ -253,3 +274,4 @@ private const val INLAY_ALPHA = 0.7f
 
 private const val SCALE_SELECTED = 1.06f
 private const val SCALE_DEFAULT = 0.96f
+private const val SELECTED_TILT_DEG = 6f

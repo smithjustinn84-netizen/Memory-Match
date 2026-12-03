@@ -41,12 +41,21 @@ internal val HeatRaisedSurface = Color(0xFF170A0A)
 internal val HeatGlass = Color(0xC7170A0A) // 78% for HUD panels
 internal val HeatOnAmber = Color(0xFF1F0709)
 internal val HeatAmberDeep = Color(0xFFB8641A)
+internal val HeatMahoganySurface = Color(0xFF3B120C) // Warm ember-mahogany tray top in Heat Mode
+internal val HeatMahoganyDark = Color(0xFF1A0705) // Deep ember-mahogany tray base in Heat Mode
+internal val HeatBronzeShadow = Color(0xFF6B320B) // Warm ember-bronze button lip in Heat Mode
 
 // Heat Mode Felt Palette
 internal val HeatFeltRed = Color(0xFF4A1116) // Main felt
 internal val HeatFeltRedDark = Color(0xFF1F0709) // Edges
 internal val HeatFeltRedCenter = Color(0xFF6B1A1F) // Lit centre
 internal val HeatFeltRedTop = Color(0xFF3A0D12) // Top gradient
+
+// Speakeasy Card Parlor Colors
+internal val MahoganySurface = Color(0xFF30160D) // Rich mahogany dealer tray top
+internal val MahoganyDark = Color(0xFF160A06) // Deep mahogany dealer tray base
+internal val ChampagneGold = Color(0xFFF6E09E) // Bright brass highlight / foil top
+internal val BronzeShadow = Color(0xFF6E4710) // Stamped 3D bronze button lip
 
 // Premium Casino Colors
 internal val CasinoBlack = Color(0xFF071410) // Rail: green-black, not neutral black

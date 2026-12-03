@@ -120,10 +120,13 @@
     <string name="score_combo_bonus_label">Combo bonus</string>
     <string name="mode_time_attack_caps">Time Attack</string>
     <string name="mode_daily_challenge_caps">Daily Challenge</string>
+    <string name="mode_hint_time_attack">Beat the clock</string>
+    <string name="mode_hint_daily_challenge">Daily mutators · bonus chips</string>
+    <string name="lobby_saved_game_summary_format">%1$s · %2$s · %3$s</string>
+    <string name="lobby_shop_balance_description_format">Bankroll: %1$s chips. Open shop</string>
     <string name="buy_in_back_to_lobby">Back to lobby</string>
     <string name="mutator_blackout">BLACKOUT</string>
     <string name="mutator_mirage">MIRAGE</string>
-    <string name="wallet_label">WALLET</string>
     <string name="score_daily_challenge_bonus">Daily Challenge bonus</string>
 
     <!-- Shop -->

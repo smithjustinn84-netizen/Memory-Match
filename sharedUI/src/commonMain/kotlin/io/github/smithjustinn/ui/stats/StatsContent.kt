@@ -55,8 +55,6 @@ import io.github.smithjustinn.resources.high_scores
 import io.github.smithjustinn.resources.pairs_format
 import io.github.smithjustinn.services.AudioService
 import io.github.smithjustinn.services.HapticFeedbackType
-import io.github.smithjustinn.theme.ChipBlue
-import io.github.smithjustinn.theme.ChipGreen
 import io.github.smithjustinn.theme.PokerTheme
 import io.github.smithjustinn.ui.components.AppIcons
 import io.github.smithjustinn.ui.components.AuroraEffect
@@ -188,9 +186,9 @@ private fun DifficultyTab(
     val pairsDescription = stringResource(Res.string.pairs_format, level.pairs)
     val chipColor =
         when (level.pairs) {
-            PAIRS_TOURIST -> ChipBlue
+            PAIRS_TOURIST -> colors.chipBlue
             PAIRS_CASUAL -> colors.tacticalRed
-            PAIRS_MASTER -> ChipGreen
+            PAIRS_MASTER -> colors.chipGreen
             else -> colors.ink
         }
     val select = { if (!isSelected) onSelected() }

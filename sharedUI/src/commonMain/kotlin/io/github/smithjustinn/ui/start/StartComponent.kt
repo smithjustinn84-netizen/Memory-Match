@@ -23,5 +23,7 @@ interface StartComponent {
 
     fun onDebugClick()
 
+    fun onToggleMusic()
+
     fun onEntranceAnimationCompleted()
 }

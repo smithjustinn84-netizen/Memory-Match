@@ -23,6 +23,7 @@ import dev.mokkery.matcher.any
 import io.github.smithjustinn.di.LocalAppGraph
 import io.github.smithjustinn.domain.models.CardTheme
 import io.github.smithjustinn.domain.models.DifficultyLevel
+import io.github.smithjustinn.domain.models.DifficultyType
 import io.github.smithjustinn.domain.models.GameMode
 import io.github.smithjustinn.test.MokkeryTestContext
 import io.github.smithjustinn.theme.AppTheme
@@ -34,6 +35,8 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import java.io.File
 import javax.imageio.ImageIO
 import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 @OptIn(ExperimentalTestApi::class)
@@ -60,7 +63,16 @@ class StartSplashTransitionRenderTest {
     fun compactPhoneWithSavedGameShowsResumeAndStartWithoutOverflow() =
         runComposeUiTest {
             val context = createTestContext()
-            val component = FakeStartComponent(DifficultyState(totalBalance = 99_999L, hasSavedGame = true))
+            val component =
+                FakeStartComponent(
+                    DifficultyState(
+                        totalBalance = 99_999L,
+                        hasSavedGame = true,
+                        savedGamePairCount = 8,
+                        savedGameDifficulty = DifficultyType.CASUAL,
+                        savedGameMode = GameMode.TIME_ATTACK,
+                    ),
+                )
 
             setContent {
                 StartTestHarness(context = context, width = 360.dp, height = 640.dp) {
@@ -69,9 +81,78 @@ class StartSplashTransitionRenderTest {
             }
 
             onNodeWithText("Memory Match").assertIsDisplayed()
+            onNodeWithText("Casual Player · 8 pairs · Time Attack").assertIsDisplayed()
             onNodeWithText("Resume saved game").assertIsDisplayed()
             onNodeWithText("Start new game").assertIsDisplayed()
             maybeSaveSnapshot("start_compact_360x640_saved.png")
+        }
+
+    @Test
+    fun longestDifficultyNameRendersOnNarrowAndRegularPhones() {
+        // "Memory Master · 10 pairs" is the widest summary.
+        val longest = DifficultyLevel.defaultLevels.first { it.type == DifficultyType.MASTER }
+        listOf(360 to 640, 390 to 844).forEach { (width, height) ->
+            runComposeUiTest {
+                val context = createTestContext()
+                val component = FakeStartComponent(DifficultyState(selectedDifficulty = longest))
+
+                setContent {
+                    StartTestHarness(context = context, width = width.dp, height = height.dp) {
+                        StartContent(component = component, playSplashIntro = false)
+                    }
+                }
+
+                onNodeWithText("Start new game").assertIsDisplayed()
+                maybeSaveSnapshot("start_longest_difficulty_${width}x$height.png")
+            }
+        }
+    }
+
+    @Test
+    fun musicToggleMedallionSwitchesContentDescriptionAndTriggersComponent() =
+        runComposeUiTest {
+            val context = createTestContext()
+            val component = FakeStartComponent(DifficultyState(totalBalance = 5_000L, isMusicEnabled = true))
+
+            setContent {
+                StartTestHarness(context = context, width = 390.dp, height = 844.dp) {
+                    StartContent(component = component, playSplashIntro = false)
+                }
+            }
+
+            onNodeWithContentDescription("Mute music").assertIsDisplayed().performClick()
+            assertFalse(component.state.value.isMusicEnabled)
+            assertEquals(1, component.musicToggleCount)
+
+            onNodeWithContentDescription("Unmute music").assertIsDisplayed().performClick()
+            assertTrue(component.state.value.isMusicEnabled)
+            assertEquals(2, component.musicToggleCount)
+        }
+
+    @Test
+    fun walletBadgeOpensShopAndDebugTopBarFitsNarrowPhone() =
+        runComposeUiTest {
+            val context = createTestContext()
+            val component =
+                FakeStartComponent(
+                    DifficultyState(
+                        totalBalance = 12_450L,
+                        isDebugMenuAvailable = true,
+                    ),
+                )
+
+            setContent {
+                StartTestHarness(context = context, width = 360.dp, height = 800.dp) {
+                    StartContent(component = component, playSplashIntro = false)
+                }
+            }
+
+            onNodeWithContentDescription("Stats").assertIsDisplayed()
+            onNodeWithContentDescription("Settings").assertIsDisplayed()
+            onNodeWithContentDescription("Mute music").assertIsDisplayed()
+            onNodeWithContentDescription("Debug").assertIsDisplayed()
+            onNodeWithContentDescription("Bankroll: 12,450 chips. Open shop").assertIsDisplayed().performClick()
+            assertTrue(component.shopClicked)
         }
 
     @Test
@@ -209,7 +290,9 @@ private class FakeStartComponent(
     override val state: StateFlow<DifficultyState> = _state
 
     var startGameClicked = false
+    var shopClicked = false
     var entranceCompleted = false
+    var musicToggleCount = 0
 
     override fun onDifficultySelected(level: DifficultyLevel) {
         _state.value = _state.value.copy(selectedDifficulty = level)
@@ -229,9 +312,16 @@ private class FakeStartComponent(
 
     override fun onStatsClick() = Unit
 
-    override fun onShopClick() = Unit
+    override fun onShopClick() {
+        shopClicked = true
+    }
 
     override fun onDebugClick() = Unit
+
+    override fun onToggleMusic() {
+        musicToggleCount++
+        _state.value = _state.value.copy(isMusicEnabled = !_state.value.isMusicEnabled)
+    }
 
     override fun onEntranceAnimationCompleted() {
         entranceCompleted = true

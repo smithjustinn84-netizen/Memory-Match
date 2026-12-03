@@ -2,8 +2,15 @@ package io.github.smithjustinn.ui.start
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -24,7 +31,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -38,8 +44,18 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onPlaced
@@ -55,18 +71,22 @@ import androidx.compose.ui.zIndex
 import io.github.smithjustinn.di.LocalAppGraph
 import io.github.smithjustinn.resources.Res
 import io.github.smithjustinn.resources.debug
+import io.github.smithjustinn.resources.lobby_shop_balance_description_format
+import io.github.smithjustinn.resources.mute_content_description
 import io.github.smithjustinn.resources.settings
 import io.github.smithjustinn.resources.shop_title
 import io.github.smithjustinn.resources.stats
-import io.github.smithjustinn.resources.wallet_label
+import io.github.smithjustinn.resources.unmute_content_description
 import io.github.smithjustinn.services.AudioService
 import io.github.smithjustinn.services.HapticFeedbackType
 import io.github.smithjustinn.services.HapticsService
 import io.github.smithjustinn.theme.PokerTheme
+import io.github.smithjustinn.ui.components.AdaptiveDensity
 import io.github.smithjustinn.ui.components.AppIcons
 import io.github.smithjustinn.ui.components.CardRoomBackdropState
 import io.github.smithjustinn.ui.components.CardRoomTableBackground
 import io.github.smithjustinn.ui.components.ShopIcons
+import io.github.smithjustinn.ui.extensions.pokerClickable
 import io.github.smithjustinn.ui.splash.SplashCue
 import io.github.smithjustinn.ui.splash.SplashCurtainOverlay
 import io.github.smithjustinn.ui.splash.SplashTimeline
@@ -85,14 +105,26 @@ import io.github.smithjustinn.utils.formatGrouped
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 
+private const val ADAPTIVE_MAX_FONT_SCALE = 1.15f
 private const val MEDALLION_SIZE_DP = 44
-private const val MEDALLION_ICON_SIZE_DP = 22
-private const val MEDALLION_BORDER_WIDTH_DP = 1
-private const val MEDALLION_TOP_BORDER_ALPHA = 0.42f
-private const val MEDALLION_BOTTOM_BORDER_ALPHA = 0.16f
-private const val MEDALLION_BG_ALPHA = 0.62f
+private const val MEDALLION_COMPACT_SIZE_DP = 40
+private const val MEDALLION_COMPACT_GAP_DP = 6
+private const val COMPACT_TOP_BAR_WIDTH_DP = 380
+private const val MEDALLION_ICON_SIZE_DP = 21
+private const val MEDALLION_BORDER_WIDTH_DP = 1.5f
+private const val MEDALLION_TOP_BORDER_ALPHA = 0.55f
+private const val MEDALLION_BOTTOM_BORDER_ALPHA = 0.35f
+private const val MEDALLION_SPECULAR_ALPHA = 0.52f
+private const val MEDALLION_SPECULAR_STROKE_DP = 1f
+private const val MEDALLION_SPECULAR_FADE_STOP = 0.45f
+private const val MEDALLION_SHADOW_DP = 4
+private const val MEDALLION_PRESS_SCALE = 0.93f
 private const val PILL_START_PADDING_DP = 12
-private const val PILL_ICON_SIZE_DP = 20
+private const val PILL_ICON_SIZE_DP = 19
+private const val PILL_CONTENT_GAP_DP = 6
+private const val PILL_DIVIDER_WIDTH_DP = 1
+private const val PILL_DIVIDER_HEIGHT_DP = 16
+private const val PILL_DIVIDER_ALPHA = 0.3f
 private const val CONTENT_MAX_WIDTH_DP = 500
 private const val LANDSCAPE_MAX_HEIGHT_DP = 560
 private const val COMPACT_PORTRAIT_HEIGHT_DP = 720
@@ -124,11 +156,14 @@ private data class TopBarActions(
     val onSettingsClick: () -> Unit,
     val onShopClick: () -> Unit,
     val onDebugClick: () -> Unit,
+    val onToggleMusic: () -> Unit,
 )
 
 private class MorphAnchorState {
     var rootCenterX by mutableFloatStateOf(0f)
     var rootCenterY by mutableFloatStateOf(0f)
+    var rootTopY by mutableFloatStateOf(0f)
+    var topBarBottomY by mutableFloatStateOf(0f)
     var heroRestCenterX by mutableFloatStateOf(0f)
     var heroRestCenterY by mutableFloatStateOf(0f)
     var hasMeasuredHero by mutableStateOf(false)
@@ -213,22 +248,28 @@ fun StartContent(
                     audioService.playEffect(AudioService.SoundEffect.CLICK)
                     component.onDebugClick()
                 },
+                onToggleMusic = {
+                    audioService.playEffect(AudioService.SoundEffect.CLICK)
+                    component.onToggleMusic()
+                },
             )
         }
 
-    StartStage(
-        state = state,
-        setupCallbacks = setupCallbacks,
-        topBarActions = topBarActions,
-        timeProvider = timeProvider,
-        introActive = introActive,
-        onSkipSplash = { skipRequested = true },
-        onHeroFlourish = {
-            audioService.playEffect(AudioService.SoundEffect.FLIP)
-            hapticsService.performHapticFeedback(HapticFeedbackType.LIGHT)
-        },
-        modifier = modifier,
-    )
+    AdaptiveDensity(maxFontScale = ADAPTIVE_MAX_FONT_SCALE) {
+        StartStage(
+            state = state,
+            setupCallbacks = setupCallbacks,
+            topBarActions = topBarActions,
+            timeProvider = timeProvider,
+            introActive = introActive,
+            onSkipSplash = { skipRequested = true },
+            onHeroFlourish = {
+                audioService.playEffect(AudioService.SoundEffect.FLIP)
+                hapticsService.performHapticFeedback(HapticFeedbackType.LIGHT)
+            },
+            modifier = modifier,
+        )
+    }
 }
 
 @Composable
@@ -334,19 +375,24 @@ private fun StartStage(
                     val pos = coords.positionInRoot()
                     anchor.rootCenterX = pos.x + coords.size.width / 2f
                     anchor.rootCenterY = pos.y + coords.size.height / 2f
+                    anchor.rootTopY = pos.y
                 },
     ) {
         val isLandscape = maxWidth > maxHeight && maxHeight < LANDSCAPE_MAX_HEIGHT_DP.dp
         val isCompact = isLandscape || maxHeight < COMPACT_PORTRAIT_HEIGHT_DP.dp || state.hasSavedGame
+        val compactTopBar = state.isDebugMenuAvailable && maxWidth < COMPACT_TOP_BAR_WIDTH_DP.dp
         val cardWidth = computeHeroCardWidth(maxWidth, maxHeight, isLandscape, state.hasSavedGame)
         val splashScale = if (isLandscape) SPLASH_SCALE_LANDSCAPE else SPLASH_SCALE_PORTRAIT
 
         val backdropState =
-            remember(timeProvider, isLandscape) {
+            remember(timeProvider, isLandscape, anchor) {
                 CardRoomBackdropState(
                     lampIntensity = { splashLampIntensity(timeProvider()) },
                     lampFocusYFraction = { splashLampFocusY(timeProvider(), isLandscape) },
                     inlayAlpha = { splashMorphProgress(timeProvider()) },
+                    inlayLandscape = isLandscape,
+                    // Measured, so the arch clears the top bar whatever the status bar inset is.
+                    inlayTopClearancePx = { (anchor.topBarBottomY - anchor.rootTopY).coerceAtLeast(0f) },
                     motesAlpha = { splashMotesAlpha(timeProvider()) },
                 )
             }
@@ -363,13 +409,18 @@ private fun StartStage(
             StartTopActions(
                 actions = topBarActions,
                 totalBalance = state.totalBalance,
+                isMusicEnabled = state.isMusicEnabled,
                 isDebugMenuAvailable = state.isDebugMenuAvailable,
+                compact = compactTopBar,
                 modifier =
-                    Modifier.graphicsLayer {
-                        val reveal = splashTopBarReveal(timeProvider())
-                        alpha = reveal
-                        translationY = (1f - reveal) * -TOP_BAR_REVEAL_OFFSET_DP.dp.toPx()
-                    },
+                    Modifier
+                        .onPlaced { coords ->
+                            anchor.topBarBottomY = coords.positionInRoot().y + coords.size.height
+                        }.graphicsLayer {
+                            val reveal = splashTopBarReveal(timeProvider())
+                            alpha = reveal
+                            translationY = (1f - reveal) * -TOP_BAR_REVEAL_OFFSET_DP.dp.toPx()
+                        },
             )
 
             StartBodyContent(
@@ -513,15 +564,17 @@ private fun StartBodyContent(
     } else {
         BoxWithConstraints(modifier = modifier) {
             val bodyMinHeight = maxHeight
-            val sectionGap = if (isCompact) spacing.medium else spacing.extraLarge
+            val sectionGap = if (isCompact) spacing.small else spacing.extraLarge
+            val verticalPadding = if (isCompact) spacing.small else spacing.medium
 
             Column(
                 modifier =
                     Modifier
                         .fillMaxWidth()
+                        .fadeTopEdge(verticalPadding)
                         .verticalScroll(rememberScrollState(), enabled = !introActive)
                         .heightIn(min = bodyMinHeight)
-                        .padding(horizontal = spacing.medium, vertical = spacing.medium),
+                        .padding(horizontal = spacing.medium, vertical = verticalPadding),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(sectionGap, Alignment.CenterVertically),
             ) {
@@ -547,14 +600,34 @@ private fun StartBodyContent(
     }
 }
 
+/**
+ * Fades the top [height] of the content to transparent. The scroll container clips the hero's
+ * halo at its top edge; without this the glow ends in a hard line under the top bar.
+ */
+private fun Modifier.fadeTopEdge(height: Dp): Modifier =
+    graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+        .drawWithContent {
+            drawContent()
+            val fadePx = height.toPx()
+            drawRect(
+                brush = Brush.verticalGradient(listOf(Color.Transparent, Color.Black), startY = 0f, endY = fadePx),
+                size = Size(size.width, fadePx),
+                blendMode = BlendMode.DstIn,
+            )
+        }
+
 @Composable
 private fun StartTopActions(
     actions: TopBarActions,
     totalBalance: Long,
+    isMusicEnabled: Boolean,
     isDebugMenuAvailable: Boolean,
+    compact: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val spacing = PokerTheme.spacing
+    val medallionSize = if (compact) MEDALLION_COMPACT_SIZE_DP.dp else MEDALLION_SIZE_DP.dp
+    val clusterGap = if (compact) MEDALLION_COMPACT_GAP_DP.dp else spacing.small
 
     Row(
         modifier =
@@ -568,34 +641,38 @@ private fun StartTopActions(
             modifier = Modifier.weight(1f),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            // Weighted, so the wallet is measured first and the shop label gives way to long balances.
-            ShopPill(
-                onClick = actions.onShopClick,
-                modifier = Modifier.weight(1f, fill = false),
-            )
-
-            WalletBadge(
+            ShopWalletPill(
                 amount = totalBalance,
-                modifier = Modifier.padding(start = spacing.small),
+                onClick = actions.onShopClick,
+                height = medallionSize,
+                modifier = Modifier.weight(1f, fill = false),
             )
         }
 
-        Row(horizontalArrangement = Arrangement.spacedBy(spacing.small)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(clusterGap)) {
             MedallionIcon(
                 icon = AppIcons.Trophy,
                 onClick = actions.onStatsClick,
+                size = medallionSize,
                 contentDescription = stringResource(Res.string.stats),
             )
             MedallionIcon(
                 icon = AppIcons.Settings,
                 onClick = actions.onSettingsClick,
+                size = medallionSize,
                 contentDescription = stringResource(Res.string.settings),
+            )
+            MusicToggleMedallion(
+                isMusicEnabled = isMusicEnabled,
+                onClick = actions.onToggleMusic,
+                size = medallionSize,
             )
             if (isDebugMenuAvailable) {
                 MedallionIcon(
                     icon = AppIcons.VisibilityOff,
                     onClick = actions.onDebugClick,
-                    tint = Color.Red,
+                    size = medallionSize,
+                    tint = PokerTheme.colors.tacticalRed,
                     contentDescription = stringResource(Res.string.debug),
                 )
             }
@@ -604,146 +681,205 @@ private fun StartTopActions(
 }
 
 @Composable
-private fun MedallionIcon(
-    icon: ImageVector,
+private fun BeveledBrassChrome(
     onClick: () -> Unit,
+    contentDescription: String?,
     modifier: Modifier = Modifier,
-    tint: Color = PokerTheme.colors.goldenYellow,
-    contentDescription: String? = null,
+    content: @Composable () -> Unit,
 ) {
-    val hapticsService = LocalAppGraph.current.hapticsService
+    val colors = PokerTheme.colors
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val pressScale =
+        animateFloatAsState(
+            targetValue = if (isPressed) MEDALLION_PRESS_SCALE else 1f,
+            animationSpec = spring(stiffness = Spring.StiffnessMedium),
+            label = "medallionPressScale",
+        )
+    val fillBrush =
+        Brush.linearGradient(
+            colors = listOf(colors.feltGreenTop, colors.feltGreenDark),
+        )
+    val border = medallionBorder()
+    val champagne = colors.champagneGold
 
-    Surface(
-        onClick = {
-            hapticsService.performHapticFeedback(HapticFeedbackType.LIGHT)
-            onClick()
-        },
-        shape = CircleShape,
-        color = PokerTheme.colors.oakWood.copy(alpha = MEDALLION_BG_ALPHA),
-        border = medallionBorder(),
+    Box(
+        contentAlignment = Alignment.Center,
         modifier =
             modifier
-                .size(MEDALLION_SIZE_DP.dp)
-                .semantics(mergeDescendants = true) {
+                .graphicsLayer {
+                    val scale = pressScale.value
+                    scaleX = scale
+                    scaleY = scale
+                }.shadow(elevation = MEDALLION_SHADOW_DP.dp, shape = CircleShape)
+                .clip(CircleShape)
+                .background(fillBrush)
+                .drawBehind {
+                    // A highlight that follows the upper rim just inside the border, so it shows on
+                    // round medallions as well as on the pill.
+                    val strokePx = MEDALLION_SPECULAR_STROKE_DP.dp.toPx()
+                    val inset = MEDALLION_BORDER_WIDTH_DP.dp.toPx() + strokePx / 2f
+                    val rimHeight = size.height - inset * 2f
+                    drawRoundRect(
+                        brush =
+                            Brush.verticalGradient(
+                                0f to champagne.copy(alpha = MEDALLION_SPECULAR_ALPHA),
+                                MEDALLION_SPECULAR_FADE_STOP to Color.Transparent,
+                            ),
+                        topLeft = Offset(inset, inset),
+                        size = Size(size.width - inset * 2f, rimHeight),
+                        cornerRadius = CornerRadius(rimHeight / 2f),
+                        style = Stroke(width = strokePx),
+                    )
+                }.border(border = border, shape = CircleShape)
+                // The theme's indication, so keyboard focus and hover are visible, not only presses.
+                .pokerClickable(
+                    interactionSource = interactionSource,
+                    role = Role.Button,
+                    onClick = onClick,
+                ).semantics(mergeDescendants = true) {
                     if (contentDescription != null) {
                         this.contentDescription = contentDescription
                     }
                     role = Role.Button
                 },
     ) {
-        Box(contentAlignment = Alignment.Center) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = tint,
-                modifier = Modifier.size(MEDALLION_ICON_SIZE_DP.dp),
-            )
-        }
+        content()
+    }
+}
+
+@Composable
+private fun MedallionIcon(
+    icon: ImageVector,
+    onClick: () -> Unit,
+    size: Dp,
+    modifier: Modifier = Modifier,
+    tint: Color = PokerTheme.colors.goldenYellow,
+    contentDescription: String? = null,
+) {
+    BeveledBrassChrome(
+        onClick = onClick,
+        contentDescription = contentDescription,
+        modifier = modifier.size(size),
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = tint,
+            modifier = Modifier.size(MEDALLION_ICON_SIZE_DP.dp),
+        )
+    }
+}
+
+@Composable
+private fun MusicToggleMedallion(
+    isMusicEnabled: Boolean,
+    onClick: () -> Unit,
+    size: Dp,
+    modifier: Modifier = Modifier,
+) {
+    val label =
+        stringResource(
+            if (isMusicEnabled) {
+                Res.string.mute_content_description
+            } else {
+                Res.string.unmute_content_description
+            },
+        )
+
+    BeveledBrassChrome(
+        onClick = onClick,
+        contentDescription = label,
+        modifier = modifier.size(size),
+    ) {
+        Icon(
+            imageVector = if (isMusicEnabled) AppIcons.VolumeUp else AppIcons.VolumeOff,
+            contentDescription = null,
+            tint = if (isMusicEnabled) PokerTheme.colors.goldenYellow else PokerTheme.colors.sage,
+            modifier = Modifier.size(MEDALLION_ICON_SIZE_DP.dp),
+        )
     }
 }
 
 @Composable
 private fun medallionBorder(): BorderStroke {
-    val gold = PokerTheme.colors.goldenYellow
+    val colors = PokerTheme.colors
     return BorderStroke(
         width = MEDALLION_BORDER_WIDTH_DP.dp,
         brush =
             Brush.verticalGradient(
                 listOf(
-                    gold.copy(alpha = MEDALLION_TOP_BORDER_ALPHA),
-                    gold.copy(alpha = MEDALLION_BOTTOM_BORDER_ALPHA),
+                    colors.goldenYellow.copy(alpha = MEDALLION_TOP_BORDER_ALPHA),
+                    colors.goldDeep.copy(alpha = MEDALLION_BOTTOM_BORDER_ALPHA),
                 ),
             ),
     )
 }
 
+/** One pill for the bankroll and the shop it is spent in: both used to be separate buttons with the same action. */
 @Composable
-private fun ShopPill(
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val label = stringResource(Res.string.shop_title)
-    val hapticsService = LocalAppGraph.current.hapticsService
-
-    Surface(
-        onClick = {
-            hapticsService.performHapticFeedback(HapticFeedbackType.LIGHT)
-            onClick()
-        },
-        shape = CircleShape,
-        color = PokerTheme.colors.oakWood.copy(alpha = MEDALLION_BG_ALPHA),
-        border = medallionBorder(),
-        modifier =
-            modifier
-                .height(MEDALLION_SIZE_DP.dp)
-                .semantics {
-                    contentDescription = label
-                    role = Role.Button
-                },
-    ) {
-        // A label that does not fit wraps to a second line, which is dropped: the pill becomes a round icon.
-        FlowRow(
-            itemVerticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(PokerTheme.spacing.small),
-            verticalArrangement = Arrangement.Center,
-            maxLines = 1,
-            modifier = Modifier.padding(horizontal = PILL_START_PADDING_DP.dp),
-        ) {
-            Icon(
-                imageVector = ShopIcons.ShoppingCart,
-                contentDescription = null,
-                tint = PokerTheme.colors.goldenYellow,
-                modifier = Modifier.size(PILL_ICON_SIZE_DP.dp),
-            )
-            Text(
-                text = label,
-                style = PokerTheme.typography.labelLarge,
-                color = PokerTheme.colors.goldenYellow,
-                maxLines = 1,
-                softWrap = false,
-            )
-        }
-    }
-}
-
-@Composable
-private fun WalletBadge(
+private fun ShopWalletPill(
     amount: Long,
+    onClick: () -> Unit,
+    height: Dp,
     modifier: Modifier = Modifier,
 ) {
-    val walletLabel = stringResource(Res.string.wallet_label)
+    val colors = PokerTheme.colors
     val formattedAmount = formatGrouped(amount)
+    val accessibleLabel = stringResource(Res.string.lobby_shop_balance_description_format, formattedAmount)
 
-    Surface(
-        shape = CircleShape,
-        color = PokerTheme.colors.oakWood.copy(alpha = MEDALLION_BG_ALPHA),
-        border = medallionBorder(),
-        modifier =
-            modifier
-                .height(MEDALLION_SIZE_DP.dp)
-                .semantics(mergeDescendants = true) {
-                    contentDescription = "$walletLabel: $formattedAmount"
-                },
+    BeveledBrassChrome(
+        onClick = onClick,
+        contentDescription = accessibleLabel,
+        modifier = modifier.height(height),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(PokerTheme.spacing.small),
-            modifier = Modifier.padding(start = PILL_START_PADDING_DP.dp, end = PokerTheme.spacing.medium),
+            horizontalArrangement = Arrangement.spacedBy(PILL_CONTENT_GAP_DP.dp),
+            modifier = Modifier.padding(horizontal = PILL_START_PADDING_DP.dp),
         ) {
             Icon(
                 imageVector = ShopIcons.CasinoChip,
                 contentDescription = null,
-                tint = PokerTheme.colors.goldenYellow,
+                tint = colors.champagneGold,
                 modifier = Modifier.size(PILL_ICON_SIZE_DP.dp),
             )
-
             Text(
                 text = formattedAmount,
                 style = PokerTheme.typography.labelLarge.copy(fontFamily = PokerTheme.fonts.mono),
-                color = PokerTheme.colors.goldenYellow,
+                color = colors.champagneGold,
                 maxLines = 1,
                 softWrap = false,
             )
+            Box(
+                modifier =
+                    Modifier
+                        .size(width = PILL_DIVIDER_WIDTH_DP.dp, height = PILL_DIVIDER_HEIGHT_DP.dp)
+                        .background(colors.goldenYellow.copy(alpha = PILL_DIVIDER_ALPHA)),
+            )
+            // Weighted, so the balance is measured first. A label that does not fit wraps to a
+            // second line, which is dropped: only the cart is left.
+            FlowRow(
+                itemVerticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(PILL_CONTENT_GAP_DP.dp),
+                verticalArrangement = Arrangement.Center,
+                maxLines = 1,
+                modifier = Modifier.weight(1f, fill = false),
+            ) {
+                Icon(
+                    imageVector = ShopIcons.ShoppingCart,
+                    contentDescription = null,
+                    tint = colors.champagneGold,
+                    modifier = Modifier.size(PILL_ICON_SIZE_DP.dp),
+                )
+                Text(
+                    text = stringResource(Res.string.shop_title),
+                    style = PokerTheme.typography.labelLarge,
+                    color = colors.champagneGold,
+                    maxLines = 1,
+                    softWrap = false,
+                )
+            }
         }
     }
 }
