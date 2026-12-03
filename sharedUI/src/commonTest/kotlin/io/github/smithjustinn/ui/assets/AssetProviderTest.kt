@@ -58,8 +58,11 @@ class AssetProviderTest {
                 "theme_standard_charcoal",
                 "theme_pattern",
                 "theme_poker_red",
+                "theme_art_deco",
                 "theme_filigree",
                 "theme_ember",
+                "theme_botanical",
+                "theme_celestial",
             )
         backThemeIds.forEach { id ->
             assertNotNull(AssetProvider.getBackTheme(id), "Back theme ID '$id' should resolve")

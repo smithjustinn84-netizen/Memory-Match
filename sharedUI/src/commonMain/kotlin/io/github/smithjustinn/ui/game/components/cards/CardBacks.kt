@@ -110,6 +110,18 @@ object CardBacks {
     fun Filigree(modifier: Modifier = Modifier) = PreviewContainer(modifier) { FiligreeCardBack(OxbloodBack) }
 
     @Composable
+    fun ArtDeco(modifier: Modifier = Modifier) =
+        PreviewContainer(modifier) { ArtDecoCardBack(CardBackTheme.ART_DECO.getPreferredColor()) }
+
+    @Composable
+    fun Celestial(modifier: Modifier = Modifier) =
+        PreviewContainer(modifier) { CelestialCardBack(CardBackTheme.CELESTIAL.getPreferredColor()) }
+
+    @Composable
+    fun Botanical(modifier: Modifier = Modifier) =
+        PreviewContainer(modifier) { BotanicalCardBack(CardBackTheme.BOTANICAL.getPreferredColor()) }
+
+    @Composable
     fun Render(
         theme: CardTheme,
         modifier: Modifier = Modifier,
@@ -192,6 +204,9 @@ internal fun CardBack(
             CardBackTheme.POKER -> PokerCardBack(backColor)
             CardBackTheme.EMBER -> EmberCardBack(backColor)
             CardBackTheme.FILIGREE -> FiligreeCardBack(backColor, isHeatMode)
+            CardBackTheme.ART_DECO -> ArtDecoCardBack(backColor, isHeatMode)
+            CardBackTheme.CELESTIAL -> CelestialCardBack(backColor, isHeatMode)
+            CardBackTheme.BOTANICAL -> BotanicalCardBack(backColor, isHeatMode)
         }
     }
 }
@@ -545,6 +560,54 @@ internal fun EmberCardBack(baseColor: Color) {
             ArtInk.GOLD -> HeatGold
             ArtInk.AMBER -> HeatAmber
             ArtInk.CORAL -> HeatCoral
+            else -> palette.border
+        }
+    }
+}
+
+/** Gilded Deco: brass sunburst arches and stepped lattice, re-tinted automatically in heat mode. */
+@Composable
+internal fun ArtDecoCardBack(
+    baseColor: Color,
+    isHeatMode: Boolean = false,
+) {
+    val palette = rememberCardBackPalette(patternAlpha = 0f, isHeatMode)
+    ArtCardBack(ArtDecoArt, baseColor, palette) { ink ->
+        when (ink) {
+            ArtInk.BASE -> baseColor
+            ArtInk.GOLD -> palette.emblem
+            else -> palette.border
+        }
+    }
+}
+
+/** Midnight Celestial: antique astrolabe compass and crescent moons in brass and ivory. */
+@Composable
+internal fun CelestialCardBack(
+    baseColor: Color,
+    isHeatMode: Boolean = false,
+) {
+    val palette = rememberCardBackPalette(patternAlpha = 0f, isHeatMode)
+    ArtCardBack(CelestialArt, baseColor, palette) { ink ->
+        when (ink) {
+            ArtInk.BASE -> baseColor
+            ArtInk.GOLD -> palette.emblem
+            else -> palette.border
+        }
+    }
+}
+
+/** Botanical Parlour: Victorian laurel vines and central ivory rosette on deep hunter green. */
+@Composable
+internal fun BotanicalCardBack(
+    baseColor: Color,
+    isHeatMode: Boolean = false,
+) {
+    val palette = rememberCardBackPalette(patternAlpha = 0f, isHeatMode)
+    ArtCardBack(BotanicalArt, baseColor, palette) { ink ->
+        when (ink) {
+            ArtInk.BASE -> baseColor
+            ArtInk.GOLD -> palette.emblem
             else -> palette.border
         }
     }

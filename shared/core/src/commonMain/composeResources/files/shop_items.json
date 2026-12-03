@@ -48,6 +48,14 @@
     "hexColor": "#8E1C28"
   },
   {
+    "id": "theme_art_deco",
+    "name": "Gilded Deco",
+    "description": "Brass sunburst arches and stepped lattice on midnight teal.",
+    "price": 800,
+    "type": "THEME",
+    "hexColor": "#0D3B3E"
+  },
+  {
     "id": "theme_filigree",
     "name": "Filigree",
     "description": "Brass scrollwork engraved on oxblood.",
@@ -62,6 +70,22 @@
     "price": 2000,
     "type": "THEME",
     "hexColor": "#17161A"
+  },
+  {
+    "id": "theme_botanical",
+    "name": "Botanical Parlour",
+    "description": "Gilded laurel vines and an ivory rosette on hunter green.",
+    "price": 2000,
+    "type": "THEME",
+    "hexColor": "#113B2A"
+  },
+  {
+    "id": "theme_celestial",
+    "name": "Midnight Celestial",
+    "description": "Brass astrolabe compass and crescent moons on deep navy.",
+    "price": 2000,
+    "type": "THEME",
+    "hexColor": "#101B36"
   },
   {
     "id": "skin_classic",

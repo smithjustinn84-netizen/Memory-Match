@@ -12,6 +12,9 @@ class CardThemeTest {
         assertEquals(CardBackTheme.PATTERN, CardBackTheme.fromIdOrName("theme_pattern"))
         assertEquals(CardBackTheme.FILIGREE, CardBackTheme.fromIdOrName("theme_filigree"))
         assertEquals(CardBackTheme.EMBER, CardBackTheme.fromIdOrName("theme_ember"))
+        assertEquals(CardBackTheme.ART_DECO, CardBackTheme.fromIdOrName("theme_art_deco"))
+        assertEquals(CardBackTheme.CELESTIAL, CardBackTheme.fromIdOrName("theme_celestial"))
+        assertEquals(CardBackTheme.BOTANICAL, CardBackTheme.fromIdOrName("theme_botanical"))
 
         // Exact name match
         assertEquals(CardBackTheme.CLASSIC, CardBackTheme.fromIdOrName("CLASSIC"))

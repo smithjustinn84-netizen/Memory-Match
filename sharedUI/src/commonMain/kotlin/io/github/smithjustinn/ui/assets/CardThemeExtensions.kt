@@ -19,6 +19,9 @@ fun CardBackTheme.getPreferredColor(): Color =
         CardBackTheme.POKER -> OxbloodBack
         CardBackTheme.EMBER -> CoalBack
         CardBackTheme.FILIGREE -> OxbloodBack
+        CardBackTheme.ART_DECO -> ArtDecoTeal
+        CardBackTheme.CELESTIAL -> CelestialNavy
+        CardBackTheme.BOTANICAL -> BotanicalGreen
     }
 
 /**
@@ -39,3 +42,6 @@ fun String.toColor(): Color {
 }
 
 private val GeometricBlue = Color(0xFF1C3F6E)
+private val ArtDecoTeal = Color(0xFF0D3B3E)
+private val CelestialNavy = Color(0xFF101B36)
+private val BotanicalGreen = Color(0xFF113B2A)

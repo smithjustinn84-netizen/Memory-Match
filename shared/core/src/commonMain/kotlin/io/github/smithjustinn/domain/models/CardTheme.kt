@@ -12,6 +12,9 @@ enum class CardBackTheme(
     POKER("theme_poker"),
     EMBER("theme_ember"),
     FILIGREE("theme_filigree"),
+    ART_DECO("theme_art_deco"),
+    CELESTIAL("theme_celestial"),
+    BOTANICAL("theme_botanical"),
     ;
 
     companion object {
