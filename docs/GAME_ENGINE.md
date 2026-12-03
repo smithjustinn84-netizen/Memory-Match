@@ -16,7 +16,7 @@ The game engine is built on a **unidirectional data flow** architecture, often r
 | Component              | Role                                                              | Location                                    |
 | :--------------------- | :---------------------------------------------------------------- | :------------------------------------------ |
 | **`GameReducer`**      | All game rules, as a pure function. No coroutines, clocks or I/O. | `shared/core/.../GameReducer.kt`            |
-| **`GameSnapshot`**     | What the reducer reads and writes: game state, time, current scan. | `shared/core/.../GameReducer.kt`            |
+| **`GameSnapshot`**     | What the reducer reads and writes: game state and time. | `shared/core/.../GameReducer.kt`            |
 | **`GameCommand`**      | Work the reducer asks the host to do later (timer, delays).       | `shared/core/.../GameReducer.kt`            |
 | **`GameStateMachine`** | Thin host. Feeds actions to the reducer one at a time, publishes state, delivers effects, runs commands, saves. | `shared/core/.../GameStateMachine.kt`       |
 | **`MemoryGameState`**  | Immutable data model representing the game state.                 | `shared/core/.../models/MemoryGameState.kt` |
@@ -120,14 +120,13 @@ graph TD
 ### Purity
 *   The reducer takes a `GameSnapshot` and an action and returns a `GameTransition`. It never launches coroutines, waits or saves.
 *   Randomness (Mirage swaps, dealer comments) comes in through a `Random` parameter, so a seeded game replays exactly.
-*   Anything that has to happen later is returned as a `GameCommand`: `StartTimer`, `StopTimer`, `ScheduleMismatchReset` and `ScheduleScanEnd`.
-*   Once the game is over every action is ignored except `EndScan`, so revealed cards still turn back over.
-*   On load, `GameReducer.initialize` repairs a game saved mid-turn: a pending mismatch gets its reset (and Time Attack penalty) scheduled, and cards left up by an interrupted scan turn back over at once.
+*   Anything that has to happen later is returned as a `GameCommand`: `StartTimer`, `StopTimer`, and `ScheduleMismatchReset`.
+*   Once the game is over every action is ignored.
+*   On load, `GameReducer.initialize` repairs a game saved mid-turn: a pending mismatch gets its reset (and Time Attack penalty) scheduled, and cards left face up by a scan in an older version turn back over at once.
 
 ### Host
 *   **Ordering**: actions go through one channel and are reduced one at a time, in the order they were dispatched.
 *   **`GameTimer`**: runs on its own coroutine and dispatches `Tick`.
-*   **Scans**: each scan gets an id in the snapshot. `EndScan` for an older scan is ignored, so a new scan simply supersedes the old one.
 *   **Saving**: after each transition that changes the game or the time, the host saves through `GameStateSyncManager` (immediately for moves and game over, debounced otherwise).
 
 ### Effects System

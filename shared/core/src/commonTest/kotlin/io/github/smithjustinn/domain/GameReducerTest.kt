@@ -106,32 +106,6 @@ class GameReducerTest {
     }
 
     @Test
-    fun `a stale scan end is ignored and the latest one hides the cards`() {
-        val first = GameSnapshot(game(), 30).reduce(GameAction.ScanCards(1000))
-        val firstId = first.snapshot.scanId
-        val second = first.snapshot.reduce(GameAction.ScanCards(1000))
-        val secondId = second.snapshot.scanId
-
-        val stale = second.snapshot.reduce(GameAction.EndScan(firstId))
-        assertSame(second.snapshot, stale.snapshot)
-
-        val ended = second.snapshot.reduce(GameAction.EndScan(secondId))
-        assertEquals(0, ended.snapshot.game.faceUpUnmatched())
-        assertFalse(ended.snapshot.isScanning)
-
-        // A repeat of the same end does nothing.
-        assertSame(ended.snapshot, ended.snapshot.reduce(GameAction.EndScan(secondId)).snapshot)
-    }
-
-    @Test
-    fun `a scan still ends after the game is over`() {
-        val scanning = GameSnapshot(game(), 30).reduce(GameAction.ScanCards(1000)).snapshot
-        val over = scanning.copy(game = scanning.game.copy(isGameOver = true))
-        val ended = over.reduce(GameAction.EndScan(over.scanId))
-        assertEquals(0, ended.snapshot.game.faceUpUnmatched())
-    }
-
-    @Test
     fun `mismatch penalty clamps the clock at zero`() {
         val state = game()
         val (a, b) = state.pairIds()

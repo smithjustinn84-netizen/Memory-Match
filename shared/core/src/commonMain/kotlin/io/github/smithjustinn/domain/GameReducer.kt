@@ -1,6 +1,5 @@
 package io.github.smithjustinn.domain
 
-import io.github.smithjustinn.domain.models.CardState
 import io.github.smithjustinn.domain.models.DailyChallengeMutator
 import io.github.smithjustinn.domain.models.GameDomainEvent
 import io.github.smithjustinn.domain.models.GameMode
@@ -9,7 +8,6 @@ import io.github.smithjustinn.domain.services.MatchEvaluator
 import io.github.smithjustinn.domain.services.MutatorEngine
 import io.github.smithjustinn.domain.services.ScoreKeeper
 import io.github.smithjustinn.utils.TimeConstants
-import kotlinx.collections.immutable.mutate
 import kotlinx.collections.immutable.persistentListOf
 import kotlin.random.Random
 
@@ -17,14 +15,10 @@ import kotlin.random.Random
  * Everything the game logic reads and writes. [game] is what gets saved; [timeSeconds] is saved beside it.
  *
  * @property timeSeconds Seconds left in Time Attack, seconds elapsed otherwise.
- * @property scanId The id of the most recent card scan; an [GameAction.EndScan] for any other id is stale.
- * @property isScanning Whether that scan is still showing the cards.
  */
 data class GameSnapshot(
     val game: MemoryGameState,
     val timeSeconds: Long,
-    val scanId: Int = 0,
-    val isScanning: Boolean = false,
 ) {
     init {
         require(timeSeconds >= 0) { "Time cannot be negative" }
@@ -39,12 +33,6 @@ sealed interface GameCommand {
 
     /** Dispatch [GameAction.ProcessMismatch] after [delayMs]. */
     data class ScheduleMismatchReset(
-        val delayMs: Long,
-    ) : GameCommand
-
-    /** Dispatch [GameAction.EndScan] for [scanId] after [delayMs]. */
-    data class ScheduleScanEnd(
-        val scanId: Int,
         val delayMs: Long,
     ) : GameCommand
 }
@@ -70,7 +58,7 @@ object GameReducer {
      * Brings a freshly loaded game in line. A game saved mid-turn can hold cards that would otherwise
      * stay face up for good, since no card can be flipped while two are showing:
      * - cards marked as a mismatch get their reset (and any Time Attack penalty) scheduled as usual;
-     * - other face-up pairs were left by an interrupted scan, so they turn back over at once, free.
+     * - other face-up pairs were left by a card scan in an older version, so they turn back over at once, free.
      * Stale match highlights are cleared too.
      */
     fun initialize(snapshot: GameSnapshot): GameTransition =
@@ -89,14 +77,11 @@ object GameReducer {
         action: GameAction,
         random: Random = Random,
     ): GameTransition {
-        // Once the game is over only a scan may finish, so cards revealed by it still turn back over.
-        if (snapshot.game.isGameOver && action !is GameAction.EndScan) return GameTransition(snapshot)
+        if (snapshot.game.isGameOver) return GameTransition(snapshot)
         return step(snapshot, random) {
             when (action) {
                 GameAction.StartGame -> command(GameCommand.StartTimer)
                 is GameAction.FlipCard -> flipCard(action.cardId)
-                is GameAction.ScanCards -> scanCards(action.durationMs)
-                is GameAction.EndScan -> endScan(action.scanId)
                 GameAction.ProcessMismatch -> processMismatch()
                 is GameAction.AddTime -> addTime(action.seconds)
                 GameAction.Tick -> tick()
@@ -171,18 +156,6 @@ object GameReducer {
         +GameEffect.GameWon(game)
     }
 
-    private fun Step.scanCards(durationMs: Long) {
-        game = game.withCards { if (!it.isMatched && !it.isFaceUp) it.copy(isFaceUp = true) else it }
-        snapshot = snapshot.copy(scanId = snapshot.scanId + 1, isScanning = true)
-        command(GameCommand.ScheduleScanEnd(snapshot.scanId, durationMs))
-    }
-
-    private fun Step.endScan(scanId: Int) {
-        if (!snapshot.isScanning || scanId != snapshot.scanId) return
-        snapshot = snapshot.copy(isScanning = false)
-        game = game.withCards { if (!it.isMatched && it.isFaceUp) it.copy(isFaceUp = false) else it }
-    }
-
     private fun Step.processMismatch() {
         if (game.mode == GameMode.TIME_ATTACK) {
             val penalty = game.config.timeAttackMismatchPenalty
@@ -226,17 +199,6 @@ object GameReducer {
 
     private fun mismatchDelay(game: MemoryGameState): Long =
         if (DailyChallengeMutator.BLACKOUT in game.activeMutators) MISMATCH_DELAY_MS / 2 else MISMATCH_DELAY_MS
-
-    private inline fun MemoryGameState.withCards(crossinline transform: (CardState) -> CardState): MemoryGameState =
-        copy(
-            cards =
-                cards.mutate { list ->
-                    for (i in list.indices) {
-                        val updated = transform(list[i])
-                        if (updated !== list[i]) list[i] = updated
-                    }
-                },
-        )
 
     /** Accumulates one transition. */
     private class Step(

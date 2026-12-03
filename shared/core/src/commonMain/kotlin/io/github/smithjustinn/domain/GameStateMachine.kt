@@ -94,7 +94,6 @@ class GameStateMachine(
             GameCommand.StartTimer -> startTimer()
             GameCommand.StopTimer -> stopTimer()
             is GameCommand.ScheduleMismatchReset -> later(command.delayMs, GameAction.ProcessMismatch)
-            is GameCommand.ScheduleScanEnd -> later(command.delayMs, GameAction.EndScan(command.scanId))
         }
     }
 
