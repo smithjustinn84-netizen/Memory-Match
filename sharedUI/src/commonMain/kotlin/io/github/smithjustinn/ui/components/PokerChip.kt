@@ -47,7 +47,7 @@ fun PokerChip(
     text: String,
     contentColor: Color,
     isSelected: Boolean,
-    onClick: () -> Unit,
+    onClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
     chipSize: Dp = 60.dp,
     contentDescription: String? = null,
@@ -88,13 +88,28 @@ private fun PokerChipContent(
     glowColor: Color,
     elevation: Dp,
     interactionSource: MutableInteractionSource,
-    onClick: () -> Unit,
+    onClick: (() -> Unit)?,
     contentColor: Color,
     text: String,
     isSelected: Boolean,
     contentDescription: String?,
 ) {
     val hapticsService = LocalAppGraph.current.hapticsService
+    val selectableModifier =
+        if (onClick != null) {
+            Modifier.selectable(
+                selected = isSelected,
+                interactionSource = interactionSource,
+                indication = null,
+                onClick = {
+                    hapticsService.performHapticFeedback(HapticFeedbackType.LIGHT)
+                    onClick()
+                },
+                role = Role.RadioButton,
+            )
+        } else {
+            Modifier
+        }
 
     Box(
         contentAlignment = Alignment.Center,
@@ -121,16 +136,7 @@ private fun PokerChipContent(
                     if (contentDescription != null) {
                         this.contentDescription = contentDescription
                     }
-                }.selectable(
-                    selected = isSelected,
-                    interactionSource = interactionSource,
-                    indication = null,
-                    onClick = {
-                        hapticsService.performHapticFeedback(HapticFeedbackType.LIGHT)
-                        onClick()
-                    },
-                    role = Role.RadioButton,
-                ),
+                }.then(selectableModifier),
     ) {
         ChipFace(
             contentColor = contentColor,

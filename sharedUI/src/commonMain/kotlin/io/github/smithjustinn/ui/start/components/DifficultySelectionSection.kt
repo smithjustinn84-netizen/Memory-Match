@@ -7,10 +7,13 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -21,10 +24,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
+import io.github.smithjustinn.di.LocalAppGraph
 import io.github.smithjustinn.domain.models.DifficultyLevel
 import io.github.smithjustinn.domain.models.GameMode
 import io.github.smithjustinn.resources.Res
@@ -32,6 +39,7 @@ import io.github.smithjustinn.resources.pairs_format
 import io.github.smithjustinn.resources.resume_game
 import io.github.smithjustinn.resources.select_difficulty
 import io.github.smithjustinn.resources.start
+import io.github.smithjustinn.services.HapticFeedbackType
 import io.github.smithjustinn.theme.ChipBlue
 import io.github.smithjustinn.theme.ChipGreen
 import io.github.smithjustinn.theme.Ink
@@ -220,7 +228,7 @@ private fun DifficultySelector(
         }
 
         Row(
-            modifier = Modifier.fillMaxWidth().selectableGroup(),
+            modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max).selectableGroup(),
             horizontalArrangement = Arrangement.spacedBy(PokerTheme.spacing.small),
         ) {
             state.difficulties.forEach { level ->
@@ -229,7 +237,7 @@ private fun DifficultySelector(
                     isSelected = state.selectedDifficulty == level,
                     compact = compact,
                     onSelected = onDifficultySelected,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
                 )
             }
         }
@@ -271,9 +279,13 @@ private fun DifficultyItem(
         label = "difficultyTileBorder",
     )
 
+    val hapticsService = LocalAppGraph.current.hapticsService
     val tileTopPadding = if (compact) TILE_COMPACT_PADDING_DP.dp else PokerTheme.spacing.small
     val tileBottomPadding = if (compact) TILE_COMPACT_PADDING_DP.dp else TILE_BOTTOM_PADDING_DP.dp
     val tileSpacing = if (compact) PokerTheme.spacing.extraSmall else PokerTheme.spacing.small
+    val difficultyName = stringResource(level.type.displayNameRes)
+    val pairsDescription = stringResource(Res.string.pairs_format, level.pairs)
+    val description = "$pairsDescription, $difficultyName"
 
     Column(
         modifier =
@@ -284,21 +296,25 @@ private fun DifficultyItem(
                     width = TILE_RING_WIDTH_DP.dp,
                     color = tileBorder,
                     shape = tileShape,
-                ).padding(top = tileTopPadding, bottom = tileBottomPadding),
+                ).selectable(
+                    selected = isSelected,
+                    onClick = {
+                        hapticsService.performHapticFeedback(HapticFeedbackType.LIGHT)
+                        onSelected(level)
+                    },
+                    role = Role.RadioButton,
+                ).semantics { contentDescription = description }
+                .padding(top = tileTopPadding, bottom = tileBottomPadding),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(tileSpacing),
     ) {
-        val difficultyName = stringResource(level.type.displayNameRes)
-        val pairsDescription = stringResource(Res.string.pairs_format, level.pairs)
-        val description = "$pairsDescription, $difficultyName"
-
         PokerChip(
             text = level.pairs.toString(),
             contentColor = chipColor,
             isSelected = isSelected,
             chipSize = chipSize,
-            onClick = { onSelected(level) },
-            contentDescription = description,
+            onClick = null,
+            modifier = Modifier.clearAndSetSemantics { },
         )
 
         Text(

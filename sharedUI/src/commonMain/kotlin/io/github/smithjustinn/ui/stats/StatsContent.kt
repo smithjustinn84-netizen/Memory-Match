@@ -5,11 +5,14 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -165,7 +168,7 @@ private fun DifficultyTabs(
     onLevelSelected: (DifficultyLevel) -> Unit,
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth().selectableGroup(),
+        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max).selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(PokerTheme.spacing.small),
     ) {
         levels.forEach { level ->
@@ -173,7 +176,7 @@ private fun DifficultyTabs(
                 level = level,
                 isSelected = level == selectedLevel,
                 onSelected = { onLevelSelected(level) },
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).fillMaxHeight(),
             )
         }
     }
@@ -232,7 +235,7 @@ private fun DifficultyTab(
                 text = level.pairs.toString(),
                 contentColor = chipColor,
                 isSelected = isSelected,
-                onClick = select,
+                onClick = null,
                 chipSize = TAB_CHIP_SIZE_DP.dp,
             )
         }
