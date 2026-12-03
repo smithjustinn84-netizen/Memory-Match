@@ -31,11 +31,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -470,8 +472,12 @@ private fun VolumeSlider(
             tint = colors.goldenYellow,
             modifier = Modifier.size(VOLUME_ICON_SIZE_DP.dp),
         )
+        // material3 1.5 only accepts a custom thumb and track through the SliderState overload;
+        // keep it controlled by the caller's value, as the plain value overload does internally.
+        val sliderState = remember { SliderState(value = value) }
+        sliderState.value = value
         Slider(
-            value = value,
+            state = sliderState,
             onValueChange = onValueChange,
             modifier =
                 Modifier

@@ -1,4 +1,4 @@
-# Verified for 2026 KMP Standards
+# Verified for 2026 KMP Standards (deps refreshed 2026-12-02)
 [versions]
 # Build Tools
 agp = "9.5.3"
@@ -12,12 +12,13 @@ kover = "0.9.11"
 
 # Android SDK
 android-compileSdk = "37"
+android-compileSdkMinor = "1"
 android-minSdk = "26"
 android-targetSdk = "36"
 
 # UI & Compose
-compose-multiplatform = "1.12.2"
-material3 = "1.12.0-alpha03"
+compose-multiplatform = "1.13.0"
+material3 = "1.13.0"
 androidx-activity-compose = "1.13.0"
 androidx-core-splashscreen = "1.2.0"
 google-material = "1.14.0"
