@@ -224,8 +224,8 @@ class GameStateMachineCharacterizationTest : BaseLogicTest() {
                 "reset: moves=1 score=0 pot=0 combo=0 over=false won=false shield=false up=0 err=0 matched=0 lastSave=2 effects=[TimerUpdate(seconds=3)]"
         const val EXPECTED_WIN =
             "init: moves=0 score=0 pot=0 combo=0 over=false won=false shield=false up=0 err=0 matched=0 lastSave=20 effects=[]\n" +
-                "won: moves=2 score=5890 pot=0 combo=2 over=true won=true shield=false up=0 err=0 matched=4 lastSave=23 effects=[PlayFlipSound, PlayFlipSound, VibrateMatch, PlayMatchSound(combo=1), TimerUpdate(seconds=23), TimeGain(amount=3), PlayFlipSound, PlayFlipSound, VibrateMatch, PlayMatchSound(combo=2), EarnCurrency(amount=73), PlayWinSound, VibrateMatch, GameWon(score=5890)]\n" +
-                "breakdown=ScoreBreakdown(basePoints=200, comboBonus=50, timeBonus=1840, moveBonus=3800, dailyChallengeBonus=0, totalScore=5890, earnedCurrency=73)"
+                "won: moves=2 score=6460 pot=0 combo=2 over=true won=true shield=false up=0 err=0 matched=4 lastSave=23 effects=[PlayFlipSound, PlayFlipSound, VibrateMatch, PlayMatchSound(combo=1), TimerUpdate(seconds=23), TimeGain(amount=3), PlayFlipSound, PlayFlipSound, VibrateMatch, PlayMatchSound(combo=2), EarnCurrency(amount=80), PlayWinSound, VibrateMatch, GameWon(score=6460)]\n" +
+                "breakdown=ScoreBreakdown(basePoints=200, comboBonus=100, timeBonus=2760, moveBonus=3400, dailyChallengeBonus=0, totalScore=6460, earnedCurrency=80)"
         const val EXPECTED_TIMEOUT = "timeout: moves=0 score=0 pot=0 combo=0 over=true won=false shield=false up=0 err=0 matched=0 lastSave=0 effects=[TimerUpdate(seconds=1), VibrateTick, TimerUpdate(seconds=0), VibrateWarning, PlayLoseSound, GameOver]"
         const val EXPECTED_PENALTY_TIMEOUT = "penalty: moves=1 score=0 pot=0 combo=0 over=true won=false shield=false up=2 err=2 matched=0 lastSave=0 effects=[TimerUpdate(seconds=0), TimeLoss(amount=2), VibrateWarning, PlayLoseSound, GameOver]"
         const val EXPECTED_SHIELD =

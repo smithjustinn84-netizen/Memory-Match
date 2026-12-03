@@ -48,7 +48,7 @@ class ModelClassesTest {
     fun `ScoringConfig default values`() {
         val config = ScoringConfig()
         assertEquals(100, config.baseMatchPoints)
-        assertEquals(50, config.comboBonusPoints)
+        assertEquals(100, config.comboBonusPoints)
     }
 
     @Test

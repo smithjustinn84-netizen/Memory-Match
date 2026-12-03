@@ -55,7 +55,7 @@ Success breeds intensity. By matching multiple pairs in quick succession, you bu
 *   **Activation**: Reach a `3x` combo to trigger **Heat Mode**. Keep it going to an `8x` combo and you hit **The Nuts**, with its own sound and bonus (the winning match never counts, so it needs a board bigger than eight pairs).
 *   **Visual Transformation**: The felt cross-fades from green to ember red, with amber accents and coal-black card backs.
 *   **Tactile Feedback**: Haptics become significantly more pronounced, making every match feel explosive.
-*   **Rewards**: In Time Attack every match adds time (3 seconds, plus 2 more for each step of the combo), so long streaks keep a run alive. A mismatch costs 2 seconds.
+*   **Rewards**: In Time Attack every match adds time: 3 seconds, or 4 once a combo is running. A mismatch costs 2 seconds, so a run lives on accuracy.
 
 ### ✨ Key Features
 *   **The Shop**: Spend your hard-earned chips on exclusive **Card Backs** (11 themes), **Card Faces** (6 skins), and **Power-up Features** (**Four Color Deck**, **Heat Shield**, **Third Eye**) to customize your deck and gameplay, then switch between unlocked cosmetics in Settings.

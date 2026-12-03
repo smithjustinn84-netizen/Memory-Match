@@ -218,7 +218,7 @@ class MemoryGameIntegrationTest {
         val finalState = ScoringCalculator.applyFinalBonuses(state, remainingTime)
 
         assertEquals(40, finalState.scoreBreakdown.basePoints)
-        assertEquals((remainingTime * 80).toInt(), finalState.scoreBreakdown.timeBonus)
+        assertEquals((remainingTime * 120).toInt(), finalState.scoreBreakdown.timeBonus)
         assertTrue(finalState.scoreBreakdown.moveBonus > 0)
         assertEquals(finalState.score, finalState.scoreBreakdown.totalScore)
     }
@@ -227,9 +227,9 @@ class MemoryGameIntegrationTest {
     fun `calculateInitialTime should return correct values for difficulties`() {
         val config = ScoringConfig()
         assertEquals(25L, TimeAttackLogic.calculateInitialTime(6, config))
-        assertEquals(35L, TimeAttackLogic.calculateInitialTime(8, config))
-        assertEquals(45L, TimeAttackLogic.calculateInitialTime(10, config))
-        assertEquals(55L, TimeAttackLogic.calculateInitialTime(12, config))
+        assertEquals(32L, TimeAttackLogic.calculateInitialTime(8, config))
+        assertEquals(38L, TimeAttackLogic.calculateInitialTime(10, config))
+        assertEquals(44L, TimeAttackLogic.calculateInitialTime(12, config))
     }
 
     @Test
@@ -237,10 +237,10 @@ class MemoryGameIntegrationTest {
         val config = ScoringConfig()
         // Base gain (combo 1)
         assertEquals(3, TimeAttackLogic.calculateTimeGain(1, config))
-        // Combo 2
-        assertEquals(5, TimeAttackLogic.calculateTimeGain(2, config))
-        // Combo 3
-        assertEquals(7, TimeAttackLogic.calculateTimeGain(3, config))
+        // Combo 2: 3 + 2, capped at 4
+        assertEquals(4, TimeAttackLogic.calculateTimeGain(2, config))
+        // Combo 3: 3 + 4, capped at 4
+        assertEquals(4, TimeAttackLogic.calculateTimeGain(3, config))
     }
 
     @Test
@@ -545,21 +545,21 @@ class MemoryGameIntegrationTest {
         val (s3, _) = MatchEvaluator.flipCard(s2, pairs[1][0].id)
         val (s4, _) = MatchEvaluator.flipCard(s3, pairs[1][1].id)
         assertEquals(0, s4.score)
-        // 100 + (100 base + 50 combo) = 250
-        assertEquals(250, s4.currentPot)
+        // 100 + (100 base + 100 combo) = 300
+        assertEquals(300, s4.currentPot)
 
         // Match 3
         val (s5, _) = MatchEvaluator.flipCard(s4, pairs[2][0].id)
         val (s6, _) = MatchEvaluator.flipCard(s5, pairs[2][1].id)
         assertEquals(0, s6.score)
-        // 250 + (100 base + 50 * 2^2) = 250 + 300 = 550
-        assertEquals(550, s6.currentPot)
+        // 300 + (100 base + 100 * 2^2) = 300 + 500 = 800
+        assertEquals(800, s6.currentPot)
 
         // Match 4 (Milestone!)
         val (s7, _) = MatchEvaluator.flipCard(s6, pairs[3][0].id)
         val (s8, _) = MatchEvaluator.flipCard(s7, pairs[3][1].id)
-        // 550 + (100 base + 50 * 3^2) = 550 + 550 = 1100
-        assertEquals(1100, s8.score)
+        // 800 + (100 base + 100 * 3^2) = 800 + 1000 = 1800
+        assertEquals(1800, s8.score)
         assertEquals(0, s8.currentPot)
     }
 

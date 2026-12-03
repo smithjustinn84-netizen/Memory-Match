@@ -84,18 +84,18 @@ class ScoringCalculatorTest {
         val sharkResult = ScoringCalculator.applyFinalBonuses(sharkState, 0)
 
         // Time Attack uses simplified time bonus: 0 * 80 = 0
-        // Move Bonus: 8 / 8 * 3800 = 3800
-        // Total Score: 10000 + 3800 = 13800
+        // Move Bonus: 8 / 8 * 3400 = 3400
+        // Total Score: 10000 + 3400 = 13400
 
-        // Tourist: (13800 / 80) * 0.4 = 172 * 0.4 = 68
-        // Casual: (13800 / 80) * 1.0 = 172 * 1.0 = 172
-        // Master: (13800 / 80) * 1.75 = 172 * 1.75 = 301
-        // Shark: (13800 / 80) * 2.75 = 172 * 2.75 = 473
+        // Tourist: (13400 / 80) * 0.4 = 167 * 0.4 = 66
+        // Casual: (13400 / 80) * 1.0 = 167 * 1.0 = 167
+        // Master: (13400 / 80) * 1.75 = 167 * 1.75 = 292
+        // Shark: (13400 / 80) * 2.75 = 167 * 2.75 = 459
 
-        assertEquals(68, touristResult.scoreBreakdown.earnedCurrency)
-        assertEquals(172, casualResult.scoreBreakdown.earnedCurrency)
-        assertEquals(301, masterResult.scoreBreakdown.earnedCurrency)
-        assertEquals(473, sharkResult.scoreBreakdown.earnedCurrency)
+        assertEquals(66, touristResult.scoreBreakdown.earnedCurrency)
+        assertEquals(167, casualResult.scoreBreakdown.earnedCurrency)
+        assertEquals(292, masterResult.scoreBreakdown.earnedCurrency)
+        assertEquals(459, sharkResult.scoreBreakdown.earnedCurrency)
     }
 
     @Test

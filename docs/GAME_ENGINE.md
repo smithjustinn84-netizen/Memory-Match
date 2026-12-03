@@ -75,7 +75,7 @@ sequenceDiagram
             GSM->>UI: VibrateHeat
         end
         opt Time Attack
-            GSM->>UI: TimerUpdate, TimeGain(3 + 2 per combo step)
+            GSM->>UI: TimerUpdate, TimeGain(3 + 2 per combo step, at most 4 s)
         end
     else Last pair matched (GameWon)
         GSM->>UI: PlayFlipSound, VibrateMatch, PlayMatchSound(combo)

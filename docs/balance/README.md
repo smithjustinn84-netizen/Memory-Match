@@ -1,6 +1,6 @@
 # Balance simulation
 
-Simulated players play seeded games through the real `GameReducer`; `BalanceSimulationTest` checks the simulated host against `GameStateMachine`. [baseline.md](baseline.md) holds the numbers before December 2026's tuning and is kept as history. [current.md](current.md) holds what ships now: candidate A and the Daily Challenge time bonus. Double Down was removed on 3 December 2026; the baseline findings below still mention it. To regenerate it:
+Simulated players play seeded games through the real `GameReducer`; `BalanceSimulationTest` checks the simulated host against `GameStateMachine`. [baseline.md](baseline.md) holds the numbers before December 2026's tuning and is kept as history. [current.md](current.md) holds what ships now: candidate D (3 December 2026, replacing A) and the Daily Challenge time bonus. Double Down was removed on 3 December 2026; the baseline findings below still mention it. To regenerate it:
 
 `./gradlew :shared:core:jvmTest --tests '*BalanceReportTest*' -PbalanceReport=docs/balance/current.md`
 
@@ -25,7 +25,7 @@ Ranges cover WEAK to STRONG, at 1.0 s per flip with the peek on, unless stated.
 
 ## Tuning candidates
 
-Full tables and the targets are in [candidates.md](candidates.md). **A was adopted on 1 December 2026.** Daily Challenge was not part of the comparison. Under A its scores drop by about 47% for AVERAGE (Blackout: 9,325 to 4,935), because the smaller move bonus applies there and the Time Attack clock bonus does not; its chips drop about 5% (593 to 561).
+Full tables and the targets are in [candidates.md](candidates.md). **A was adopted on 1 December 2026 and replaced by D on 3 December 2026.** A met five targets; it left AVERAGE winning 98.5% on Shark and let STRONG finish Shark with more time than it started with. D is C with the combo bonus raised from 50 to 100 points: the bonus grows with the square of the streak, so it favours bigger boards and better play without touching the clock or win rates.
 
 | | 1 Move share | 2 Time share | 3 Win rates | 4 Clock | 5 Pay ratio | 6 Scores | 7 Casual pay |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -33,7 +33,10 @@ Full tables and the targets are in [candidates.md](candidates.md). **A was adopt
 | A: scores and pay | yes | yes | no | no | yes | yes | yes |
 | B: A + cap 4 + shorter start | no | yes | yes | yes | yes | no | yes |
 | C: B with more points for time | yes | yes | yes | yes | yes | no (Shark ties Master) | yes |
+| **D: C + combo 100** | yes | yes | yes | yes | yes | yes | yes |
+| D with combo 150 | yes | yes | yes | yes | yes | yes | no (+26%) |
 
+- Under D, AVERAGE scores 7,718 / 8,278 / 8,746 / 8,872 from Tourist to Shark. Shark leads Master by only 126 points (1.4%); on C, raising the base match points to 120 only opened a 29-point gap, and starting Shark at 45 s gained 70 points while pushing AVERAGE to 88.6% wins (neither is kept in the tables). Casual sits 11% below the baseline score and pays 10% more chips per minute.
 - A leaves win rates as they are. B and C make the bigger boards much harder for slow or weak players: with C, AVERAGE at 1.5 s per flip wins Shark 37% of the time (78% now), and WEAK at 1.0 s wins it 11% (33% now).
 - Capping combo time alone barely changes win rates. Cutting the base gain mostly costs WEAK.
 - The Nuts at a threshold of 5 becomes possible on Casual and stays rare for AVERAGE (1 to 4%). It stays impossible on Tourist.
@@ -41,7 +44,7 @@ Full tables and the targets are in [candidates.md](candidates.md). **A was adopt
 
 ## Daily Challenge time bonus
 
-Full tables and targets are in [daily.md](daily.md). **700 per pair and 50/s was adopted on 2 December 2026.** Only Daily Challenge reads `timeBonusPerPair` and `timePenaltyPerSecond`, so Time Attack is unaffected.
+Full tables and targets are in [daily.md](daily.md). **700 per pair and 50/s was adopted on 2 December 2026.** Only Daily Challenge reads `timeBonusPerPair` and `timePenaltyPerSecond`, so Time Attack is unaffected. D's move and combo changes also reach Daily Challenge; the "With D" row checks them and meets every target, with AVERAGE at 9,410 (4% above before A, against 8,646 under A alone).
 
 | Per pair, penalty | 1 Score | 2 Move share | 3 Time share | 4 Speed counts | 5 Bonus reached | 6 Chips |
 | --- | --- | --- | --- | --- | --- | --- |

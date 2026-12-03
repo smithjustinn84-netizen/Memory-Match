@@ -27,9 +27,9 @@ data class ScoringConfig(
     val timeAttackInitialTimeMap: Map<Int, Long> =
         mapOf(
             PAIR_COUNT_6 to INITIAL_TIME_25,
-            PAIR_COUNT_8 to INITIAL_TIME_35,
-            PAIR_COUNT_10 to INITIAL_TIME_45,
-            PAIR_COUNT_12 to INITIAL_TIME_55,
+            PAIR_COUNT_8 to INITIAL_TIME_32,
+            PAIR_COUNT_10 to INITIAL_TIME_38,
+            PAIR_COUNT_12 to INITIAL_TIME_44,
         ),
     /** Base time gain on match in Time Attack. */
     val timeAttackBaseGain: Int = DEFAULT_TIME_ATTACK_BASE_GAIN,
@@ -46,7 +46,7 @@ data class ScoringConfig(
     /** Points per second left on the clock when Time Attack is won. */
     val timeAttackPointsPerSecond: Int = DEFAULT_TIME_ATTACK_POINTS_PER_SECOND,
     /** Most seconds one match can add in Time Attack. */
-    val timeAttackMaxGain: Int = Int.MAX_VALUE,
+    val timeAttackMaxGain: Int = DEFAULT_TIME_ATTACK_MAX_GAIN,
     /** Points that earn one chip. */
     val pointsPerChip: Int = DEFAULT_POINTS_PER_CHIP,
     /** Chip multiplier for each difficulty in Time Attack. */
@@ -77,10 +77,10 @@ data class ScoringConfig(
 
     companion object {
         const val DEFAULT_BASE_MATCH_POINTS = 100
-        const val DEFAULT_COMBO_BONUS_POINTS = 50
+        const val DEFAULT_COMBO_BONUS_POINTS = 100
         const val DEFAULT_TIME_BONUS_PER_PAIR = 700
         const val DEFAULT_TIME_PENALTY_PER_SECOND = 50
-        const val DEFAULT_MOVE_BONUS_MULTIPLIER = 3800
+        const val DEFAULT_MOVE_BONUS_MULTIPLIER = 3400
         const val DEFAULT_HEAT_MODE_THRESHOLD = 3
         const val DEFAULT_THE_NUTS_THRESHOLD = 6
 
@@ -90,19 +90,20 @@ data class ScoringConfig(
         const val PAIR_COUNT_12 = 12
 
         const val INITIAL_TIME_25 = 25L
-        const val INITIAL_TIME_35 = 35L
-        const val INITIAL_TIME_45 = 45L
-        const val INITIAL_TIME_55 = 55L
+        const val INITIAL_TIME_32 = 32L
+        const val INITIAL_TIME_38 = 38L
+        const val INITIAL_TIME_44 = 44L
 
         const val DEFAULT_TIME_ATTACK_BASE_GAIN = 3
         const val DEFAULT_TIME_ATTACK_COMBO_BONUS_MULTIPLIER = 2
+        const val DEFAULT_TIME_ATTACK_MAX_GAIN = 4
         const val DEFAULT_TIME_ATTACK_MISMATCH_PENALTY = 2L
         const val DEFAULT_COMMENT_POT_ODDS_DIVISOR = 2
 
         const val DEFAULT_MATCH_MILESTONE_INTERVAL = 4
         const val DEFAULT_POT_MISMATCH_PENALTY = 0.25
 
-        const val DEFAULT_TIME_ATTACK_POINTS_PER_SECOND = 80
+        const val DEFAULT_TIME_ATTACK_POINTS_PER_SECOND = 120
         const val DEFAULT_POINTS_PER_CHIP = 80
         const val DEFAULT_DAILY_CHALLENGE_CHIPS = 500
 

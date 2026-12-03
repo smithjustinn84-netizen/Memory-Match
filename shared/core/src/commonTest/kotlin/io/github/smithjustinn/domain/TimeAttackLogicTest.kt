@@ -42,6 +42,7 @@ class TimeAttackLogicTest {
             ScoringConfig(
                 timeAttackBaseGain = 5,
                 timeAttackComboBonusMultiplier = 3,
+                timeAttackMaxGain = Int.MAX_VALUE,
             )
 
         // Case 1: Combo 1 (Base gain only)
@@ -55,5 +56,8 @@ class TimeAttackLogicTest {
 
         // Case 4: Combo 0 (Should not apply negative bonus, effectively base gain)
         assertEquals(5, TimeAttackLogic.calculateTimeGain(0, config))
+
+        // Case 5: The cap applies to the whole gain
+        assertEquals(6, TimeAttackLogic.calculateTimeGain(5, config.copy(timeAttackMaxGain = 6)))
     }
 }
