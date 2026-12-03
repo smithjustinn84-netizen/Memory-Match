@@ -34,4 +34,4 @@ Memory-Match follows a **Modular-Core** strategy:
 *   **Verification**: Always use `./mm.py done` to verify formatting and linting.
 
 ---
-*Last Updated: March 2026*
+*Last Updated: December 2026*

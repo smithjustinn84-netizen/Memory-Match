@@ -20,10 +20,10 @@ Execute this workflow to ensure the codebase is clean, formatted, and all tests 
 
 3. **Run All Unit Tests**:
    ```bash
-   ./run_tests.sh
+   ./mm.py test
    ```
 
 4. **Verify Build**:
    ```bash
-   ./gradlew assembleDebug
+   ./gradlew :androidApp:assembleDebug
    ```

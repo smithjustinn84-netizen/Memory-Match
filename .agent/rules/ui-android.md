@@ -6,7 +6,7 @@ globs: ["**/androidMain/**/*.kt"]
 # 🤖 Android Platform Specifics
 
 ## Architecture
-- **Single Activity**: Most logic should happen in `MainActivity`.
+- **Single Activity**: Most logic should happen in `AppActivity`.
 
 ## Context
 - Pass `ApplicationContext` via the Metro graph only when strictly required for platform APIs.

@@ -41,4 +41,4 @@ Draft how the DSL should look from the user's perspective.
 - Run unit tests to ensure functional parity with the original logic.
 
 ## Examples
-See [GameStateMachineDSL.kt](file:///Users/justinsmith/Projects/BlackJack/shared/core/src/commonMain/kotlin/io/github/smithjustinn/domain/GameStateMachineDSL.kt) for a real-world implementation.
+See [state_machine_dsl.kt](examples/state_machine_dsl.kt) for a worked example.

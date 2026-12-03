@@ -7,7 +7,7 @@ globs: ["**/*Test.kt"]
 
 ## Stack
 - **Turbine**: For Flow testing.
-- **Mokkery**: KSP-based mocking.
+- **Mokkery**: compiler-plugin mocking.
 - **Decompose**: Use `LifecycleRegistry` for component testing.
 - **Kermit**: Use `StaticConfig()` for logging in tests.
 

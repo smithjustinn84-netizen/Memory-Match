@@ -20,7 +20,6 @@ Our goal is to demonstrate how to build premium, production-quality apps that sh
 | **Android**    | Tier 1   | Native via Jetpack Compose & Material 3 | Stable                 |
 | **iOS**        | Tier 1   | Compose Multiplatform (UIKit Interop)   | Beta                   |
 | **Desktop**    | Dev Only | Compose for Desktop (JVM)               | Internal (Dev Harness) |
-| **Web (Wasm)** | Tier 3   | Compose for Web (Experimental)          | Planned                |
 
 ---
 
@@ -50,7 +49,7 @@ Before you begin, ensure your development environment meets these requirements:
 3.  **Run the App**:
     *   **Android**: Select `androidApp` configuration in AS or run `./gradlew :androidApp:installDebug`
     *   **Desktop (Dev Harness)**: `./gradlew :desktopApp:run` (or `./mm.py build desktop --hot`)
-    *   **iOS**: Open `iosApp/iosApp.xcworkspace` in Xcode and run.
+    *   **iOS**: Open `iosApp/iosApp.xcodeproj` in Xcode and run (or `./mm.py build ios`).
 
 ---
 
@@ -61,7 +60,7 @@ We follow a **Local-First, Modular-Core** strategy. The project is structured to
 ### Module Structure
 *   **`:shared:core`**:
     *   **Purpose**: The heart of the application. Contains common utilities, base classes, and core domain logic.
-    *   **Key Dependencies**: `kotlinx-coroutines`, `kotlinx-datetime`, `kermit` (logging).
+    *   **Key Dependencies**: `kotlinx-coroutines`, `kotlinx-serialization`, `kermit` (logging).
 *   **`:shared:data`**:
     *   **Purpose**: Data layer implementation. Handles persistence and repositories.
     *   **Key Tech**: `Room KMP` (Database).
@@ -94,13 +93,13 @@ We stay on the bleeding edge of the Kotlin ecosystem.
 
 | Category       | Technology            | Version | Notes                         |
 | :------------- | :-------------------- | :------ | :---------------------------- |
-| **Language**   | Kotlin                | 2.3.0+  | K2 Mode enabled.              |
-| **UI**         | Compose Multiplatform | 1.10.0+ | Use Strong Skipping mode.     |
+| **Language**   | Kotlin                | 2.5.0+  | K2 Mode enabled.              |
+| **UI**         | Compose Multiplatform | 1.13.0+ | Use Strong Skipping mode.     |
 | **Collections**| Immutable Collections | 0.4.0+  | Essential for Strong Skipping.|
-| **DI**         | Metro                 | 1.5+    | Compile-time graph, `AppGraph`.|
-| **Navigation** | Decompose             | 3.4.0+  | Platform-agnostic navigation. |
-| **DB**         | Room KMP              | 2.8.4+  | Type-safe SQLite.             |
-| **Testing**    | Turbine + Mokkery     | -       | Flow testing & KSP mocking.   |
+| **DI**         | Metro                 | 1.6+    | Compile-time graph, `AppGraph`.|
+| **Navigation** | Decompose             | 3.6.0+  | Platform-agnostic navigation. |
+| **DB**         | Room KMP              | 2.8.5+  | Type-safe SQLite.             |
+| **Testing**    | Turbine + Mokkery     | -       | Flow testing & compiler-plugin mocking. |
 
 ---
 
@@ -126,25 +125,22 @@ To maintain high quality and velocity, please strictly adhere to these protocols
 We use **Spotless** for formatting and **Detekt** for code quality.
 *   **Format Code**: `./gradlew spotlessApply`
 *   **Run Check**: `./gradlew detekt`
-*   **Auto-Correct**: `./gradlew detekt --auto-correct`
 
 ### 4. Testing
-*   **Run All Tests**: `./run_tests.sh`
-*   **Shared Logic**: `./gradlew :sharedUI:allTests`
+*   **Run All Tests**: `./mm.py test` (core, data and sharedUI, iOS simulator included)
+*   **Quick JVM run**: `./mm.py test jvm`
 
 ### 5. Code Coverage (Kover)
-We enforce a minimum of **80% line coverage** in domain and data layers. Currently, the project sits at **90.9% overall coverage**.
+`koverVerify` enforces the `minBound` set in the root `build.gradle.kts` (currently 60% line coverage). UI, theme and DI code are excluded.
 *   **Generate Report**: `./gradlew koverHtmlReport` (Open `build/reports/kover/html/index.html`)
 *   **Verify Coverage**: `./gradlew koverVerify`
-*   **Detailed Research**: See **[KOVER_COVERAGE_RESEARCH.md](docs/KOVER_COVERAGE_RESEARCH.md)** and **[KOVER_COVERAGE_SUMMARY.md](docs/KOVER_COVERAGE_SUMMARY.md)**.
 
 ---
 
 ## 📚 Feature-Specific Guides
 
 *   **[GAME_ENGINE.md](docs/GAME_ENGINE.md)**: Detailed mapping of the card game engine, states, and flows.
-*   **[REWARDED_ADS_GUIDE.md](docs/REWARDED_ADS_GUIDE.md)**: Implementation details for rewarded ads integration.
-*   **[KOVER_COVERAGE_RESEARCH.md](docs/KOVER_COVERAGE_RESEARCH.md)**: Research on KMP coverage and exclusion strategies.
+*   **[docs/balance](docs/balance/README.md)**: Scoring and economy balance reports.
 
 ---
 

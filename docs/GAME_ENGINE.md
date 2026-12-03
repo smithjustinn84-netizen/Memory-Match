@@ -22,10 +22,10 @@ The game engine is built on a **unidirectional data flow** architecture, often r
 | **`MemoryGameState`**  | Immutable data model representing the game state.                 | `shared/core/.../models/MemoryGameState.kt` |
 | **`GameFactory`**      | Creates initial game state.                                       | `shared/core/.../services/GameFactory.kt`   |
 | **`MatchEvaluator`**   | Evaluates card matches and flips.                                 | `shared/core/.../services/MatchEvaluator.kt`|
-| **`ScoreKeeper`**      | Calculates scores and bonuses.                                    | `shared/core/.../services/ScoreKeeper.kt`   |
+| **`ScoringCalculator`** | Calculates scores, bonuses and chip payouts.                    | `shared/core/.../ScoringCalculator.kt`      |
 | **`MutatorEngine`**    | Applies game mutators (e.g., Daily Challenge).                    | `shared/core/.../services/MutatorEngine.kt` |
 | **`GameAction`**       | Sealed class representing inputs (e.g., `FlipCard`, `Tick`).      | `shared/core/.../GameEvents.kt`             |
-| **`GameEffect`**       | Sealed class representing outputs (e.g., `PlaySound`).            | `shared/core/.../GameEvents.kt`             |
+| **`GameEffect`**       | Sealed class representing outputs (e.g., `PlayFlipSound`).        | `shared/core/.../GameEvents.kt`             |
 
 ---
 

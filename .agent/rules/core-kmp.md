@@ -16,5 +16,5 @@ globs: ["**/*.kt"]
     - **Use Expect/Actual Only For**: Simple platform bridges (e.g. `expect fun getPlatformName(): String`).
 
 ## 3. Architecture components
-- **ViewModels**: MUST be in `commonMain`. No platform-specific ViewModels.
+- **Components**: Decompose components (and their state) MUST be in `commonMain`. No platform-specific screen logic.
 - **Resource Access**: Always use `composeResources` (e.g. `Res.string.key`, `Res.drawable.icon`). Do not use `R.id` or `UIImage` directly in shared code.

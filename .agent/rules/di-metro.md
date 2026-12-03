@@ -5,7 +5,7 @@ globs: ["**/*.kt"]
 
 # 💉 Metro DI & AppGraph Pattern
 
-The project uses **Metro (1.5+)**, a compile-time dependency injection framework, with an **AppGraph** interface as the UI layer's view of the graph. There is no Koin in the build; do not add it.
+The project uses **Metro (1.6+)**, a compile-time dependency injection framework, with an **AppGraph** interface as the UI layer's view of the graph. There is no Koin in the build; do not add it.
 
 ## Guidelines
 1. **Scope**: Everything lives in the single application scope, `AppScope` (`shared/core/.../di/AppScope.kt`).

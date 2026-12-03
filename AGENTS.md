@@ -22,13 +22,13 @@ Memory-Match follows **Progressive Disclosure** to keep context lean.
 -   **`./mm.py done`**: Verify, format, and prepare commit message.
 -   **`./mm.py build [android|ios|desktop|metadata]`**: Efficiently check compilation (iOS builds the arm64 simulator app).
 -   **`./mm.py build desktop --hot`**: Run desktop with Compose Hot Reload (UI edits apply live).
--   **`./mm.py test [all|shared|android|desktop]`**: Run specialized test suites.
+-   **`./mm.py test [all|jvm]`**: Run the core, data and sharedUI tests (`all` adds the iOS simulator run; `jvm` is the quick check).
 
 ---
 
 ## 📏 3. Quick Reference
 
--   **DI**: Metro 1.5+ (`@Inject`, `@Provides`, `@SingleIn(AppScope::class)`); dependencies reach UI through `AppGraph`.
+-   **DI**: Metro 1.6+ (`@Inject`, `@Provides`, `@SingleIn(AppScope::class)`); dependencies reach UI through `AppGraph`.
 -   **UI**: Compose Multiplatform + Decompose (persistent collections).
 -   **Platforms**: Android and iOS are the shipped end-user targets. `:desktopApp` is a **development-only** harness (always debug, no native packaging, no-op audio/haptics/ads) used for fast compilation checks, Compose Hot Reload, `hotMcpServer`, and JVM tests.
 -   **Checklist**: **[Feature Creation (.agent/rules/feature-creation.md)](.agent/rules/feature-creation.md)**.
@@ -50,7 +50,7 @@ The look is defined in `sharedUI/src/commonMain/kotlin/io/github/smithjustinn/th
 
 ## ✅ 5. Verifying UI Changes
 
--   **Lint and tests**: `./gradlew spotlessApply detekt :sharedUI:jvmTest` must pass (`./mm.py done` runs the first two).
+-   **Lint and tests**: `./gradlew spotlessApply detekt` and `./mm.py test jvm` must pass (`./mm.py done` runs the first two).
 -   **Live preview**: `./mm.py build desktop --hot` runs the desktop app with Compose Hot Reload.
 -   **Driving the app**: while it runs, `./gradlew :desktopApp:hotMcpServer` exposes an MCP server (semantic tree, click, screenshot) for checking screens without the mouse.
 -   **Phone widths**: check HUD and tile layouts at about 390dp wide (iOS simulator or a narrow window); the desktop window hides overflow problems.

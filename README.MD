@@ -151,7 +151,7 @@ We use a **Component-Based MVI** pattern powered by **Decompose**, ensuring stri
 | `:shared:data`   | The "Memory". Manages the `Room` database and repositories.                                |
 | `:sharedUI`      | The "Body". All `Compose` UI, `Decompose` components, and platform abstractions.           |
 | `:androidApp`    | Android entry point, `AndroidManifest`, and specific platform initialization.              |
-| `:iosApp`        | iOS Swift entry point (UIKit wrapper) and Xcode project configuration.                     |
+| `iosApp/`        | iOS Swift entry point and Xcode project (built by Xcode, not a Gradle module).             |
 | `:desktopApp`    | Development-only JVM harness (UI inspection & JVM testing; no-op audio/haptics/ads).       |
 
 ---
@@ -166,7 +166,7 @@ We use a **Component-Based MVI** pattern powered by **Decompose**, ensuring stri
 | **DI**          | **Metro**                 | 1.6.1       | Compile-time dependency graph, KMP-native           |
 | **Navigation**  | **Decompose**             | 3.6.2       | Lifecycle-aware, platform-agnostic navigation       |
 | **Persistence** | **Room (KMP)**            | 2.8.5       | Type-safe SQLite, Bundled Drivers                   |
-| **Testing**     | **Turbine + Mokkery**     | 1.2.1 / 3.7.0 | Flow-first testing, KSP-based mocking             |
+| **Testing**     | **Turbine + Mokkery**     | 1.2.1 / 3.7.0 | Flow-first testing, compiler-plugin mocking       |
 
 ---
 
@@ -192,15 +192,12 @@ Quality is baked into the foundation. We use a multi-layered testing approach to
 - **Platform Unit Tests**: Specific implementations (e.g., Room migrations, Android-specific logic) have dedicated tests in their respective modules.
 
 ### 🚀 Running Tests
-You can run all tests across the entire project with a single command:
+All tests live in `:shared:core`, `:shared:data` and `:sharedUI`. Run them with a single command:
 ```bash
 ./mm.py test
 ```
 
-Alternatively, run specific module tests:
-- **Shared Module**: `./gradlew :sharedUI:allTests`
-- **Android App**: `./gradlew :androidApp:testDebugUnitTest`
-- **Desktop App**: `./gradlew :desktopApp:test`
+`./mm.py test` covers the JVM and iOS simulator targets; `./mm.py test jvm` is the quick JVM-only run. A single module works too, e.g. `./gradlew :shared:core:jvmTest`.
 
 ---
 

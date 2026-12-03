@@ -392,16 +392,6 @@ def handle_context(args):
     print(f"{Colors.BOLD}Nearest Bookmark:{Colors.NC} {Colors.PURPLE}{bookmarks}{Colors.NC}")
     print(f"{Colors.BOLD}Status:{Colors.NC} {Colors.YELLOW}{len(modified_files)}{Colors.NC} files changed in the working copy")
     
-    # Coverage Info
-    report_path = PROJECT_ROOT / "docs/KOVER_COVERAGE_SUMMARY.md"
-    if report_path.exists():
-        with open(report_path, "r") as f:
-            for line in f:
-                if "Mission Accomplished" in line or "Line Coverage" in line:
-                    coverage_text = line.strip().replace('#', '').strip()
-                    print(f"{Colors.BOLD}Coverage:{Colors.NC} {Colors.GREEN}{coverage_text}{Colors.NC}")
-                    break
-
     print(f"\n{Colors.CYAN}{Colors.BOLD}Impacted Modules:{Colors.NC}")
     mapping = {
         "shared/core/": f"{Colors.BLUE}[CORE]{Colors.NC} Business Logic & Models",

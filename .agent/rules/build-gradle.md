@@ -5,7 +5,7 @@ globs: ["**/gradle.properties", "**/*.gradle.kts", "**/*.toml"]
 
 # 🐘 Gradle 2026 Best Practices
 
-Follow these rules for all `gradle.properties` files in 2026 to ensure maximum performance, stability, and compatibility with Kotlin 2.3+ and Compose Multiplatform 1.10+.
+Follow these rules for all `gradle.properties` files in 2026 to ensure maximum performance, stability, and compatibility with Kotlin 2.5+ and Compose Multiplatform 1.13+.
 
 ## 1. Core Performance Flags
 - `org.gradle.jvmargs`: Minimum 8GB for modern KMP projects. Use `-XX:+UseParallelGC` for better build performance.
@@ -19,8 +19,7 @@ Project Isolation is critical for large-scale performance and IDE responsiveness
 
 ## 3. Kotlin & KMP Ergonomics
 - `kotlin.daemon.jvmargs`: Match the Gradle JVM args (e.g., `-Xmx8G`).
-- `kotlin.incremental.wasm=true`: Essential if targeting WASM.
-- `ksp.useKSP2=true`: KSP1 is deprecated; always use KSP2.
+- KSP 2.3+ is KSP2-only, so `ksp.useKSP2` is no longer needed; only add `kotlin.incremental.wasm` if a wasm target exists.
 
 ## 4. Android & Compose Multiplatform
 - `android.nonTransitiveRClass=true`: Faster builds, less R class pollution.
@@ -47,11 +46,10 @@ org.gradle.unsafe.isolated-projects=true
 # Kotlin
 kotlin.daemon.jvmargs=-Xmx8G
 kotlin.native.jvmArgs=-Xmx8G
-kotlin.incremental.wasm=true
 kotlin.daemon.performance.metrics=true
 
 # KSP
-ksp.useKSP2=true
+ksp.incremental=true
 
 # Android
 android.nonTransitiveRClass=true

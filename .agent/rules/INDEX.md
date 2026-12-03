@@ -8,7 +8,7 @@ To maintain the high quality of the Memory-Match project, follow these specializ
 *   **[Core General](core-general.md)**: High-level protocol, Kotlin/Compose versions, and prohibited patterns.
 *   **[Core KMP](core-kmp.md)**: Shared code standards, `expect/actual` usage, and commonMain restrictions.
 *   **[Core Kotlin](core-kotlin.md)**: Idiomatic Kotlin patterns (2026), DSL markers, and error handling.
-*   **[Core Logging](core-logging.md)**: Standardizing Kermit 3.x for unified cross-platform logs.
+*   **[Core Logging](core-logging.md)**: Standardizing Kermit 2.x for unified cross-platform logs.
 *   **[DI Metro](di-metro.md)**: Compile-time dependency injection with Metro and the `AppGraph` interface.
 *   **[DI Room Integration](di-room-integration.md)**: Specific patterns for injecting Room databases into shared logic.
 
@@ -24,21 +24,23 @@ To maintain the high quality of the Memory-Match project, follow these specializ
 
 ## 💾 3. Data
 *   **[Data Room](data-room.md)**: Persistence rules, migrations, and Room KMP usage.
+*   **[Room Schema Sync](data-room-validation.md)**: Steps for every schema change (version bump, migration, migration test).
 
 ---
 
 ## 🧪 4. Testing & Quality
 *   **[Test General](test-general.md)**: Overall testing strategy and suite organization.
 *   **[Test Turbine](test-turbine.md)**: Validating Flows and state transitions.
-*   **[Test Mokkery](test-mokkery.md)**: KSP-based mocking standards.
+*   **[Test Mokkery](test-mokkery.md)**: Compiler-plugin mocking standards.
 *   **[Test Decompose](test-decompose.md)**: Specialized patterns for lifecycle-aware component testing.
 *   **[Core Linting](core-linting.md)**: Detekt and Spotless configuration.
+*   **[Quality](quality.md)**: Zero-tolerance lint policy and complexity limits.
 
 ---
 
 ## 🛠️ 5. Specialized Workflows
 *   **[Feature Creation](feature-creation.md)**: Mandatory checklist for adding new components.
-*   **[Protection Rules](protection.md)**: Files that must never be deleted/moved.
+*   **[Gradle](build-gradle.md)**: `gradle.properties` and build script conventions.
 *   **[Shop Economy](shop-economy.md)**: Adding items to the in-game shop.
 
 ---

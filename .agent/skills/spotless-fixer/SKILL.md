@@ -17,7 +17,7 @@ Run the check task to see what needs fixing:
 ### 1b. (Optional) Use Helper Script
 You can also use the included helper script to automate the process:
 ```bash
-/Users/justinsmith/.gemini/antigravity/skills/spotless-fixer/scripts/fix_spotless.sh --apply
+.agent/skills/spotless-fixer/scripts/fix_spotless.sh --apply
 ```
 Pay close attention to the output for files that cannot be automatically fixed.
 

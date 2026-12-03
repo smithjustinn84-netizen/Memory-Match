@@ -14,5 +14,5 @@ globs: ["**/*UI.kt", "**/*Screen.kt", "**/*Component.kt", "**/*Content.kt", "**/
 
 ## 🔊 UI Events (Audio, Haptics, Nav)
 - **Immediate Feedback**: Trigger directly from Composable (on click).
-- **Logic Result Events**: Trigger via `Channel(Channel.BUFFERED)` in `ScreenModel`.
+- **Logic Result Events**: Trigger via `Channel(Channel.BUFFERED)` in the Decompose component.
 - **Collection**: Use `LaunchedEffect(Unit)` in the Composable to collect events.

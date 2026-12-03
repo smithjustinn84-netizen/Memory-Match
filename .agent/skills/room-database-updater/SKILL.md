@@ -49,8 +49,8 @@ Add the new migration object to the `addMigrations` call in each platform's UI m
 Always test the migration by running the app and ensuring existing data is preserved and the new schema is applied. Consider writing a Room migration test if the schema changes are complex.
 
 ## Resources
-- [Migration Snippet](file:///Users/justinsmith/.gemini/antigravity/skills/room-database-updater/resources/migration-snippet.kt)
-- [Migration Registry Snippet](file:///Users/justinsmith/.gemini/antigravity/skills/room-database-updater/resources/migration-registry.kt)
+- [Migration Snippet](resources/migration-snippet.kt)
+- [Migration Registry Snippet](resources/migration-registry.kt)
 
 ## Common Migration Commands
 - **Add Column**: `ALTER TABLE table_name ADD COLUMN column_name TYPE NOT NULL DEFAULT default_value`
