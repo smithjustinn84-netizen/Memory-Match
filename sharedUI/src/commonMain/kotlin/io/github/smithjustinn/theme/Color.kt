@@ -43,6 +43,7 @@ internal val HeatOnAmber = Color(0xFF1F0709)
 internal val HeatAmberDeep = Color(0xFFB8641A)
 internal val HeatMahoganySurface = Color(0xFF3B120C) // Warm ember-mahogany tray top in Heat Mode
 internal val HeatMahoganyDark = Color(0xFF1A0705) // Deep ember-mahogany tray base in Heat Mode
+internal val HeatChampagne = Color(0xFFFFE8C2) // Pale ember highlight: foil top and bevels in Heat Mode
 internal val HeatBronzeShadow = Color(0xFF6B320B) // Warm ember-bronze button lip in Heat Mode
 
 // Heat Mode Felt Palette

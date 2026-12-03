@@ -105,6 +105,6 @@ internal val HeatAppColors =
         onSurface = HeatAmber,
         mahoganySurface = HeatMahoganySurface,
         mahoganyDark = HeatMahoganyDark,
-        champagneGold = HeatGold,
+        champagneGold = HeatChampagne,
         bronzeShadow = HeatBronzeShadow,
     )
