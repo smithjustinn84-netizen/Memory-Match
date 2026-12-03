@@ -4,10 +4,13 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -16,10 +19,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.GridItemSpan
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -236,58 +237,94 @@ private fun ShopItemsGrid(
             Triple(SHOP_SECTION_UPGRADES_KEY, stringResource(Res.string.shop_section_upgrades), upgrades),
         )
 
-    LazyVerticalGrid(
-        columns = GridCells.Adaptive(minSize = SHOP_ITEM_MIN_WIDTH_DP.dp),
-        contentPadding =
-            PaddingValues(
-                start = 16.dp,
-                top = 16.dp,
-                end = 16.dp,
-                bottom = 16.dp + PokerTheme.spacing.medium, // Base padding + safe area space
-            ),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-        modifier = modifier.navigationBarsPadding(),
-    ) {
-        item(key = "ad_reward", span = { GridItemSpan(maxLineSpan) }) {
-            ShopAdRewardCard(
-                isAvailable = state.isRewardedAdAvailable,
-                onWatchAd = onWatchAd,
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
+    BoxWithConstraints(modifier = modifier) {
+        // The column count GridCells.Adaptive would pick, so items can share a row of equal height.
+        val contentWidth = maxWidth - SHOP_PADDING_DP.dp * 2
+        val columns =
+            ((contentWidth + SHOP_GAP_DP.dp) / (SHOP_ITEM_MIN_WIDTH_DP + SHOP_GAP_DP).dp).toInt().coerceAtLeast(1)
 
-        sections.forEach { (sectionKey, title, sectionItems) ->
-            if (sectionItems.isNotEmpty()) {
-                item(key = sectionKey, span = { GridItemSpan(maxLineSpan) }) {
-                    ShopSectionHeader(title = title)
-                }
+        LazyColumn(
+            contentPadding =
+                PaddingValues(
+                    start = SHOP_PADDING_DP.dp,
+                    top = SHOP_PADDING_DP.dp,
+                    end = SHOP_PADDING_DP.dp,
+                    bottom = SHOP_PADDING_DP.dp + PokerTheme.spacing.medium, // Base padding + safe area space
+                ),
+            verticalArrangement = Arrangement.spacedBy(SHOP_GAP_DP.dp),
+            modifier = Modifier.fillMaxSize().navigationBarsPadding(),
+        ) {
+            item(key = "ad_reward") {
+                ShopAdRewardCard(
+                    isAvailable = state.isRewardedAdAvailable,
+                    onWatchAd = onWatchAd,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
 
-                // Bolt: Add stable keys to LazyGrid items to prevent unnecessary recompositions
-                // when list state changes (e.g., items added/removed).
-                items(
-                    items = sectionItems,
-                    key = { item -> item.id },
-                ) { item ->
-                    val shopItemState =
-                        resolveShopItemState(
-                            item = item,
+            sections.forEach { (sectionKey, title, sectionItems) ->
+                if (sectionItems.isNotEmpty()) {
+                    item(key = sectionKey) {
+                        ShopSectionHeader(title = title)
+                    }
+
+                    items(
+                        items = sectionItems.chunked(columns),
+                        key = { row -> row.joinToString(separator = "|") { it.id } },
+                    ) { row ->
+                        ShopItemRow(
+                            row = row,
+                            columns = columns,
                             activeThemeId = activeThemeId,
                             activeSkinId = activeSkinId,
-                            unlockedItemIds = state.unlockedItemIds,
-                            balance = state.balance,
+                            state = state,
+                            onBuyItem = onBuyItem,
+                            onEquipItem = onEquipItem,
                         )
-
-                    ShopItemCard(
-                        item = item,
-                        shopItemState = shopItemState,
-                        onBuy = { onBuyItem(item) },
-                        onEquip = { onEquipItem(item) },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
+                    }
                 }
             }
         }
+    }
+}
+
+/**
+ * One row of shop items, as tall as its tallest item, so descriptions wrap to as many lines as they
+ * need and the buttons in a row still line up.
+ */
+@Composable
+private fun ShopItemRow(
+    row: List<ShopItem>,
+    columns: Int,
+    activeThemeId: String,
+    activeSkinId: String,
+    state: ShopState,
+    onBuyItem: (ShopItem) -> Unit,
+    onEquipItem: (ShopItem) -> Unit,
+) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(SHOP_GAP_DP.dp),
+        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+    ) {
+        row.forEach { item ->
+            val shopItemState =
+                resolveShopItemState(
+                    item = item,
+                    activeThemeId = activeThemeId,
+                    activeSkinId = activeSkinId,
+                    unlockedItemIds = state.unlockedItemIds,
+                    balance = state.balance,
+                )
+
+            ShopItemCard(
+                item = item,
+                shopItemState = shopItemState,
+                onBuy = { onBuyItem(item) },
+                onEquip = { onEquipItem(item) },
+                modifier = Modifier.weight(1f).fillMaxHeight(),
+            )
+        }
+        repeat(columns - row.size) { Spacer(modifier = Modifier.weight(1f)) }
     }
 }
 
@@ -366,7 +403,7 @@ fun ShopItemCard(
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             // AppCard already pads the sides; doubling it here left no room for prices on phones.
-            modifier = Modifier.padding(vertical = spacing.extraSmall),
+            modifier = Modifier.fillMaxHeight().padding(vertical = spacing.extraSmall),
         ) {
             ShopItemPreview(
                 itemId = item.id,
@@ -382,7 +419,7 @@ fun ShopItemCard(
                 modifier = Modifier.fillMaxWidth(),
             )
 
-            Spacer(modifier = Modifier.height(spacing.medium))
+            Spacer(modifier = Modifier.height(spacing.medium).weight(1f))
 
             ShopActionButton(
                 shopItemState = shopItemState,
@@ -440,10 +477,6 @@ private fun ShopItemInfo(
                 text = description,
                 style = MaterialTheme.typography.labelMedium,
                 color = PokerTheme.colors.sage,
-                // Always two lines tall, so the buttons in a row of items line up.
-                minLines = 2,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.Center,
             )
         }
@@ -567,6 +600,8 @@ private fun ShopAdRewardCard(
 
 // Two columns fit a 360dp phone (328dp of content less the gap).
 private const val SHOP_ITEM_MIN_WIDTH_DP = 148
+private const val SHOP_PADDING_DP = 16
+private const val SHOP_GAP_DP = 16
 private const val HEADER_TITLE_SP = 26
 private const val HEADER_TITLE_LINE_HEIGHT_SP = 32
 private const val HEADER_START_PADDING_DP = 10
