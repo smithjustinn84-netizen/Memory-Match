@@ -101,6 +101,10 @@ private const val EMBLEM_STROKE_FRACTION = 0.085f
 private const val SQRT_2 = 1.4142135f
 private const val ART_INSET_FRACTION = 0.09f
 
+// Strokes that thicken hairline art, in the art's own units (Filigree is 2549 wide, Celestial 549).
+private const val FILIGREE_OUTLINE_UNITS = 44f
+private const val CELESTIAL_OUTLINE_UNITS = 2f
+
 private val CardBackShape = RoundedCornerShape(CARD_CORNER_RADIUS_DP.dp)
 
 @Composable
@@ -633,14 +637,17 @@ private fun Density.createPanel(
         addRoundRect(RoundRect(Rect(Offset.Zero, size).deflate(inset), radius))
     }
 
-/** Filigree: brass scrollwork, mirrored top to bottom. The gold follows the theme, so heat mode re-tints it. */
+/**
+ * Filigree: brass scrollwork on mahogany, mirrored top to bottom, outlined so it holds up on a phone grid.
+ * The gold follows the theme, so heat mode re-tints it.
+ */
 @Composable
 internal fun FiligreeCardBack(
     baseColor: Color,
     isHeatMode: Boolean = false,
 ) {
     val palette = rememberCardBackPalette(patternAlpha = 0f, isHeatMode)
-    ArtCardBack(FiligreeArt, baseColor, palette) { ink ->
+    ArtCardBack(FiligreeArt, baseColor, palette, outlineWidth = FILIGREE_OUTLINE_UNITS) { ink ->
         if (ink == ArtInk.BASE) baseColor else palette.emblem
     }
 }
@@ -683,7 +690,7 @@ internal fun CelestialCardBack(
     isHeatMode: Boolean = false,
 ) {
     val palette = rememberCardBackPalette(patternAlpha = 0f, isHeatMode)
-    ArtCardBack(CelestialArt, baseColor, palette) { ink ->
+    ArtCardBack(CelestialArt, baseColor, palette, outlineWidth = CELESTIAL_OUTLINE_UNITS) { ink ->
         when (ink) {
             ArtInk.BASE -> baseColor
             ArtInk.GOLD -> palette.emblem
@@ -710,13 +717,15 @@ internal fun BotanicalCardBack(
 
 /**
  * A back whose middle is vector [art], scaled to fit inside the border and centred. It takes the
- * place of the emblem, so only the border is drawn over it.
+ * place of the emblem, so only the border is drawn over it. A non-zero [outlineWidth], in art
+ * units, also strokes every coloured layer, thickening hairline art so it still reads on a phone grid.
  */
 @Composable
 private fun ArtCardBack(
     art: CardArt,
     baseColor: Color,
     palette: CardBackPalette,
+    outlineWidth: Float = 0f,
     inkColor: (ArtInk) -> Color,
 ) {
     Spacer(
@@ -729,7 +738,8 @@ private fun ArtCardBack(
                     val scale = min((size.width - inset * 2) / art.width, (size.height - inset * 2) / art.height)
                     val left = (size.width - art.width * scale) / 2
                     val top = (size.height - art.height * scale) / 2
-                    val layers = art.paths.map { (ink, path) -> path to inkColor(ink) }
+                    val layers = art.paths.map { (ink, path) -> Triple(path, inkColor(ink), ink != ArtInk.BASE) }
+                    val outline = if (outlineWidth > 0f) Stroke(width = outlineWidth) else null
 
                     onDrawBehind {
                         drawRect(baseColor)
@@ -737,7 +747,10 @@ private fun ArtCardBack(
                             translate(left, top)
                             scale(scale, scale, pivot = Offset.Zero)
                         }) {
-                            layers.forEach { (path, color) -> drawPath(path, color) }
+                            layers.forEach { (path, color, isInk) ->
+                                drawPath(path, color)
+                                if (outline != null && isInk) drawPath(path, color, style = outline)
+                            }
                         }
                         drawBackBorder(palette)
                     }

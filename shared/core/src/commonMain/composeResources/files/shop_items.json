@@ -58,10 +58,10 @@
   {
     "id": "theme_filigree",
     "name": "Filigree",
-    "description": "Brass scrollwork engraved on oxblood.",
+    "description": "Brass scrollwork engraved on mahogany.",
     "price": 2000,
     "type": "THEME",
-    "hexColor": "#7A1F2B"
+    "hexColor": "#4A2618"
   },
   {
     "id": "theme_ember",

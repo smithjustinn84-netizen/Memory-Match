@@ -15,6 +15,7 @@ class CardThemeExtensionsTest {
         assertEquals(Color(0xFF0D3B3E), CardBackTheme.ART_DECO.getPreferredColor())
         assertEquals(Color(0xFF101B36), CardBackTheme.CELESTIAL.getPreferredColor())
         assertEquals(Color(0xFF113B2A), CardBackTheme.BOTANICAL.getPreferredColor())
+        assertEquals(Color(0xFF4A2618), CardBackTheme.FILIGREE.getPreferredColor())
     }
 
     @Test
