@@ -90,6 +90,7 @@ Testing conventions: **[.agent/rules/test-general.md](.agent/rules/test-general.
 *   **[docs/balance/README.md](docs/balance/README.md)**: scoring and economy simulation.
 *   **[docs/adr/README.md](docs/adr/README.md)**: architecture decisions.
 *   **[tools/audio/README.md](tools/audio/README.md)**: regenerating sound effects.
+*   **[tools/store_art/README.md](tools/store_art/README.md)**: refreshing README screenshots and store graphics.
 
 ## Working with AI agents
 
