@@ -2,7 +2,8 @@
 
 **Status:** Superseded in part (2026-12-03): the shipped effects and music are now generated
 with fal.ai (`a3899d84`, `45552aa8`, `9484861f`). The runtime decisions below (`rate`,
-`AudioPitch`, `MusicFader`) still apply; the offline synthesis does not.
+`AudioPitch`, `MusicFader`) still apply; the offline synthesis does not, and
+`tools/audio/generate_sfx.py` was removed (it remains in history at `b74d2415`).
 **Originally accepted:** implemented in `b74d2415`, 2026-11-16
 **Date:** 2026-11-19
 **Deciders:** Justin Smith (maintainer)

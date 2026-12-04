@@ -56,7 +56,7 @@ Tokens, fonts and components are listed in [ui-compose.md § Design system](.age
 -   Read colours, type and shapes from `PokerTheme`; a hardcoded hex misses the Heat palette. Never `FontFamily.Serif` or `FontFamily.Monospace`.
 -   Reuse `PokerButton`, `AppCard`, `PillSegmentedControl` and `PokerChip` before writing a new control.
 -   Sentence case for buttons and labels; uppercase only for small section labels and HUD captions.
--   Bundled fonts ship with their OFL licences; sound effects and music are generated with fal.ai (see [tools/audio/README.md](tools/audio/README.md)); don't run `generate_sfx.py` over them.
+-   Bundled fonts ship with their OFL licences; sound effects and music are generated with fal.ai (see [tools/audio/README.md](tools/audio/README.md)).
 
 ---
 
