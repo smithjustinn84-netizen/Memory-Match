@@ -8,6 +8,8 @@ data class AppColors(
     val surface: Color,
     // Custom Gameplay Colors
     val tacticalRed: Color,
+    // Red for warning text and icons on dark surfaces; tacticalRed is for ink on card stock
+    val alertRed: Color,
     val goldenYellow: Color,
     val bonusGreen: Color,
     val softBlue: Color,
@@ -44,6 +46,7 @@ internal val LightAppColors =
     AppColors(
         surface = CasinoBlack,
         tacticalRed = TacticalRed,
+        alertRed = AlertRed,
         goldenYellow = ModernGold,
         bonusGreen = BonusGreen,
         softBlue = SoftBlue,
@@ -85,6 +88,7 @@ internal val DarkAppColors =
 internal val HeatAppColors =
     DarkAppColors.copy(
         goldenYellow = HeatGold,
+        alertRed = HeatAlertRose,
         softBlue = HeatAmber,
         bonusGreen = HeatCoral,
         feltGreen = HeatFeltRed,

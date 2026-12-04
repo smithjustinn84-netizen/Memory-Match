@@ -6,6 +6,7 @@ import androidx.compose.ui.graphics.Color
 
 // Core Brand & UI Colors
 internal val TacticalRed = Color(0xFFB92C38)
+internal val AlertRed = Color(0xFFFF6B6B) // Warning text on mahogany and felt (6:1 on the tray)
 internal val Silver = Color(0xFFD5D8D6)
 internal val Bronze = Color(0xFFC08A5A)
 internal val Brass = Color(0xFFB58A2E)
@@ -36,6 +37,7 @@ internal val EmeraldGreenDark = Color(0xFF06231A) // Table edge (not black)
 internal val HeatAmber = Color(0xFFFFA94D)
 internal val HeatGold = Color(0xFFFFD08A)
 internal val HeatCoral = Color(0xFFFF7A59)
+internal val HeatAlertRose = Color(0xFFFF6680) // Warning text in Heat Mode: rose, so it doesn't read as an ember
 internal val HeatSage = Color(0xFFD9B8B0) // Secondary text on heat felt
 internal val HeatRaisedSurface = Color(0xFF170A0A)
 internal val HeatGlass = Color(0xC7170A0A) // 78% for HUD panels

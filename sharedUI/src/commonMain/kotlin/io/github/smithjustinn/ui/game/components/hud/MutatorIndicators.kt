@@ -200,7 +200,7 @@ private fun getMutatorConfig(mutator: DailyChallengeMutator): MutatorConfig =
             MutatorConfig(
                 icon = AppIcons.VisibilityOff,
                 labelRes = Res.string.mutator_blackout,
-                color = PokerTheme.colors.tacticalRed,
+                color = PokerTheme.colors.alertRed,
             )
         DailyChallengeMutator.MIRAGE ->
             MutatorConfig(

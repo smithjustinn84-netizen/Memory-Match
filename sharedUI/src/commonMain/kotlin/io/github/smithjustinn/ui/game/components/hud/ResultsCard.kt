@@ -108,6 +108,7 @@ private const val STAMP_BORDER_DP = 1.5f
 private val TitleLineHeight = 48.sp
 private val TitleTracking = (-0.01).em
 private val TotalLabelFontSize = 14.sp
+private val TotalLabelMinFontSize = 9.sp
 private val TotalLabelTracking = 0.1.em
 private val TotalValueFontSize = 44.sp
 
@@ -379,6 +380,13 @@ private fun TotalPayout(
                 text = stringResource(Res.string.total_payout_chips).uppercase(),
                 style = monoBold.copy(fontSize = TotalLabelFontSize, letterSpacing = TotalLabelTracking),
                 color = PokerTheme.colors.ink,
+                // Two lines at most: a big total on a narrow phone shrinks the label rather than splitting "PAYOUT".
+                maxLines = 2,
+                autoSize =
+                    TextAutoSize.StepBased(
+                        minFontSize = TotalLabelMinFontSize,
+                        maxFontSize = TotalLabelFontSize,
+                    ),
                 modifier = Modifier.weight(1f).alignByBaseline(),
             )
             val totalColor = if (isBust) PokerTheme.colors.tacticalRed else PokerTheme.colors.ink

@@ -74,7 +74,7 @@ fun LeaderboardSection(
                             fontFamily = PokerTheme.fonts.mono,
                             letterSpacing = LABEL_LETTER_SPACING_EM.em,
                         ),
-                    color = PokerTheme.colors.sage,
+                    color = PokerTheme.colors.sageLight,
                     maxLines = 1,
                 )
             },

@@ -395,7 +395,7 @@ private fun MuteButton(
                     Res.string.unmute_content_description
                 },
             ),
-        tint = if (isAudioEnabled) PokerTheme.colors.goldenYellow else PokerTheme.colors.tacticalRed,
+        tint = if (isAudioEnabled) PokerTheme.colors.goldenYellow else PokerTheme.colors.alertRed,
         onClick = onClick,
         compact = compact,
         modifier = modifier,

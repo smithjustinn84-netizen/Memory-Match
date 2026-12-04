@@ -100,10 +100,10 @@ private fun animateTimerColor(
 ): State<Color> {
     val targetValue =
         when {
-            showTimeLoss -> PokerTheme.colors.tacticalRed
+            showTimeLoss -> PokerTheme.colors.alertRed
             showTimeGain && isMegaBonus -> PokerTheme.colors.goldenYellow
             showTimeGain -> PokerTheme.colors.bonusGreen
-            isLowTime -> PokerTheme.colors.tacticalRed
+            isLowTime -> PokerTheme.colors.alertRed
             else -> PokerTheme.colors.ivory
         }
 
@@ -244,7 +244,7 @@ private fun TimeLossIndicator(
         Text(
             text = stringResource(Res.string.timer_minus_seconds_format, timeLossAmount),
             style = feedbackStyle(),
-            color = PokerTheme.colors.tacticalRed,
+            color = PokerTheme.colors.alertRed,
             maxLines = 1,
             modifier = Modifier.padding(start = 6.dp),
         )
