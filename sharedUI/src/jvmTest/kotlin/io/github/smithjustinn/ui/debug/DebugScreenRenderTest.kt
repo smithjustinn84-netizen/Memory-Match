@@ -62,17 +62,17 @@ class DebugScreenRenderTest {
             mainClock.advanceTimeBy(SETTLE_MS)
             waitForIdle()
 
-            onNodeWithText("Debug Menu").assertIsDisplayed()
+            onNodeWithText("Debug").assertIsDisplayed()
             onNodeWithText("12,450").assertIsDisplayed()
             onNodeWithContentDescription("Back").assertIsDisplayed()
             onNodeWithText("ECONOMY").assertIsDisplayed()
             onNodeWithText("Balance: 12450").assertIsDisplayed()
-            onNodeWithText("+1000 Coins").assertIsDisplayed()
-            onNodeWithText("+10k Coins").assertIsDisplayed()
-            onNodeWithText("Reset Balance to 0").assertIsDisplayed()
+            onNodeWithText("+1,000 chips").assertIsDisplayed()
+            onNodeWithText("+10k chips").assertIsDisplayed()
+            onNodeWithText("Reset balance to 0").assertIsDisplayed()
             onNodeWithText("ADS").assertIsDisplayed()
             onNodeWithText("Idle").assertIsDisplayed()
-            onNodeWithText("Show Rewarded Ad").assertIsDisplayed()
+            onNodeWithText("Show rewarded ad").assertIsDisplayed()
             maybeSaveSnapshot("debug_portrait_390x844.png")
         }
 
@@ -102,27 +102,27 @@ class DebugScreenRenderTest {
             mainClock.advanceTimeBy(SETTLE_MS)
             waitForIdle()
 
-            onNodeWithText("+1000 Coins").performClick()
+            onNodeWithText("+1,000 chips").performClick()
             mainClock.advanceTimeBy(SETTLE_MS)
             waitForIdle()
             onNodeWithText("Balance: 1000").assertIsDisplayed()
             onNodeWithText("1,000").assertIsDisplayed()
 
-            onNodeWithText("+10k Coins").performClick()
+            onNodeWithText("+10k chips").performClick()
             mainClock.advanceTimeBy(SETTLE_MS)
             waitForIdle()
             onNodeWithText("Balance: 11000").assertIsDisplayed()
             onNodeWithText("11,000").assertIsDisplayed()
 
-            onNodeWithText("Reset Balance to 0").performClick()
+            onNodeWithText("Reset balance to 0").performClick()
             mainClock.advanceTimeBy(SETTLE_MS)
             waitForIdle()
             onNodeWithText("Balance: 0").assertIsDisplayed()
 
-            onNodeWithText("Show Rewarded Ad").performClick()
+            onNodeWithText("Show rewarded ad").performClick()
             mainClock.advanceTimeBy(SETTLE_MS)
             waitForIdle()
-            onNodeWithText("Reward Earned: 200").assertIsDisplayed()
+            onNodeWithText("Reward earned: 200").assertIsDisplayed()
 
             onNodeWithContentDescription("Back").performClick()
             mainClock.advanceTimeBy(SETTLE_MS)
@@ -160,10 +160,10 @@ class DebugScreenRenderTest {
             mainClock.advanceTimeBy(SETTLE_MS)
             waitForIdle()
 
-            onNodeWithText("Debug Menu").assertIsDisplayed()
+            onNodeWithText("Debug").assertIsDisplayed()
             onNodeWithText("99,999").assertIsDisplayed()
             onNodeWithText("Error: No fill").assertIsDisplayed()
-            onNodeWithText("Show Rewarded Ad").assertIsDisplayed()
+            onNodeWithText("Show rewarded ad").assertIsDisplayed()
         }
 
     private fun createTestContext(): MokkeryTestContext =
