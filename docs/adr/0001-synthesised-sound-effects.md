@@ -1,6 +1,9 @@
 # ADR-0001: Generate sound effects from code
 
-**Status:** Accepted (implemented in `b74d2415`, 2026-11-16)
+**Status:** Superseded in part (2026-12-03): the shipped effects and music are now generated
+with fal.ai (`a3899d84`, `45552aa8`, `9484861f`). The runtime decisions below (`rate`,
+`AudioPitch`, `MusicFader`) still apply; the offline synthesis does not.
+**Originally accepted:** implemented in `b74d2415`, 2026-11-16
 **Date:** 2026-11-19
 **Deciders:** Justin Smith (maintainer)
 

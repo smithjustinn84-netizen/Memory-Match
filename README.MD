@@ -61,7 +61,7 @@ Success breeds intensity. By matching multiple pairs in quick succession, you bu
 *   **The Shop**: Spend your hard-earned chips on exclusive **Card Backs** (11 themes), **Card Faces** (6 skins), and **Power-up Features** (**Four Color Deck**, **Heat Shield**, **Third Eye**) to customize your deck and gameplay, then switch between unlocked cosmetics in Settings.
 *   **Peek Mode**: Get a 3-second look at the cards before the game starts (toggle in Settings).
 *   **Poker-Style Commentary**: A dealer who comments on your play ("River magic!", "Good Pot Odds!", "Flopped a set!").
-*   **Card Room Audio**: Sound effects generated from code (`tools/audio/generate_sfx.py`, see [ADR 0001](docs/adr/0001-synthesised-sound-effects.md)), played with overlapping voices on Android (SoundPool) and iOS (AVAudioPlayer pools). The match sound climbs in pitch with the combo.
+*   **Card Room Audio**: Sound effects and adaptive music (lounge, calm and Heat tracks that crossfade) generated with [fal.ai](https://fal.ai), played with overlapping voices on Android (SoundPool) and iOS (AVAudioPlayer pools). The match sound climbs in pitch with the combo.
 *   **Heat Effects**: A flame shader rises behind the board in Heat Mode; the menu screens (Settings, Shop, Stats) use a slow aurora background.
 *   **Tactile Haptics**: Haptic feedback for every interaction (UIKit feedback generators on iOS, VibratorManager on Android), stronger in Heat Mode.
 *   **State Persistence**: Your progress is automatically saved locally using **Room KMP**, allowing you to resume any game exactly where you left off.

@@ -32,4 +32,4 @@ The look is defined in `sharedUI/src/commonMain/kotlin/io/github/smithjustinn/th
 -   **Components**: reuse `PokerButton` (primary = gold foil with a bronze lip, otherwise outlined), `AppCard` (raised panel), `PillSegmentedControl`, `PokerChip`.
 -   **Copy**: sentence case for buttons and labels; uppercase only for small section labels and HUD captions.
 -   **Fonts**: bundled under `sharedUI/src/commonMain/composeResources/font/`; their OFL licence texts live in `composeResources/files/licenses/` and must ship with them.
--   **Sound**: effects are generated offline by `tools/audio/generate_sfx.py` ([ADR 0001](../../docs/adr/0001-synthesised-sound-effects.md)); regenerate them rather than dropping in new files.
+-   **Sound**: effects and music are generated with fal.ai ([tools/audio/README.md](../../tools/audio/README.md)). `generate_sfx.py` made an earlier set; running it overwrites the shipped files.
