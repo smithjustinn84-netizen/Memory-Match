@@ -99,7 +99,5 @@ interface AudioService {
                 MusicMood.CALM -> Res.string.audio_music
                 MusicMood.HEAT -> Res.string.audio_music_heat
             }
-
-        val MUSIC: StringResource = Res.string.audio_music
     }
 }

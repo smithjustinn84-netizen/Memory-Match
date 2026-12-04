@@ -26,7 +26,7 @@ globs: ["**/*Content.kt", "**/*Component.kt", "**/ui/**/*.kt", "**/theme/**/*.kt
 
 The look is defined in `sharedUI/src/commonMain/kotlin/io/github/smithjustinn/theme/`. Read tokens from `PokerTheme`; do not hardcode them.
 
--   **Colours**: `PokerTheme.colors`: felt greens, `goldenYellow` (brass gold), `champagneGold` (highlights and foil), `bronzeShadow` (primary button lip), `mahoganySurface`/`mahoganyDark` (the start screen's setup tray), `chipBlue`/`chipGreen` (difficulty chips), `ivory`, `sage`, `ink`, `cardStock`, `raisedSurface`, `hudBackground`. Heat mode swaps the palette, so tokens give the ember look for free; a hardcoded hex will not.
+-   **Colours**: `PokerTheme.colors`: felt greens, `goldenYellow` (brass gold), `champagneGold` (highlights and foil), `bronzeShadow` (primary button lip), `mahoganySurface`/`mahoganyDark` (the start screen's setup tray), `chipBlue`/`chipGreen` (difficulty chips), `ivory`, `sage`, `ink`, `cardStock`, `raisedSurface`. Heat mode swaps the palette, so tokens give the ember look for free; a hardcoded hex will not.
 -   **Type**: `PokerTheme.fonts.display` (Fraunces, titles), `.body` (Inter), `.mono` (JetBrains Mono, numerals and scores). Never use `FontFamily.Serif` or `FontFamily.Monospace`.
 -   **Shapes**: `PokerTheme.shapes.small/medium/large` = 6/14/20dp.
 -   **Components**: reuse `PokerButton` (primary = gold foil with a bronze lip, otherwise outlined), `AppCard` (raised panel), `PillSegmentedControl`, `PokerChip`.

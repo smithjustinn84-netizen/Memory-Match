@@ -1,4 +1,4 @@
-package io.github.smithjustinn.ui.components
+package io.github.smithjustinn.testing
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -9,11 +9,12 @@ import io.github.smithjustinn.theme.FELT_TEXTURE_ALPHA
 import io.github.smithjustinn.theme.PokerTheme
 
 /**
- * Applies the standard "Premium Poker Felt" background to a Composable: radial table vignette
- * layered with a seamless woven wool baize grain.
+ * Test backdrop: the felt radial vignette with the woven baize grain. Unlike
+ * [io.github.smithjustinn.ui.components.CardRoomTableBackground] it has no animated lamp or dust,
+ * so captures settle at once.
  */
 @Composable
-fun Modifier.pokerBackground(): Modifier {
+internal fun Modifier.pokerBackground(): Modifier {
     val colors = PokerTheme.colors
     val feltBrush = PokerTheme.textures.feltBrush
     return this.drawWithCache {

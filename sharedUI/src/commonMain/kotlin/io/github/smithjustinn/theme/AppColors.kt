@@ -6,7 +6,6 @@ import androidx.compose.ui.graphics.Color
 @Immutable
 data class AppColors(
     val surface: Color,
-    val onSurface: Color,
     // Custom Gameplay Colors
     val tacticalRed: Color,
     val goldenYellow: Color,
@@ -20,7 +19,6 @@ data class AppColors(
     val oakWood: Color,
     val pillSelected: Color,
     val pillUnselected: Color,
-    val hudBackground: Color,
     val silver: Color,
     val bronze: Color,
     val tableShadow: Color,
@@ -45,7 +43,6 @@ data class AppColors(
 internal val LightAppColors =
     AppColors(
         surface = CasinoBlack,
-        onSurface = ModernGold,
         tacticalRed = TacticalRed,
         goldenYellow = ModernGold,
         bonusGreen = BonusGreen,
@@ -57,7 +54,6 @@ internal val LightAppColors =
         oakWood = CasinoBlack,
         pillSelected = Ivory,
         pillUnselected = GlassBlack,
-        hudBackground = GlassBlack,
         silver = Silver,
         bronze = Bronze,
         tableShadow = TableShadow,
@@ -96,13 +92,11 @@ internal val HeatAppColors =
         feltGreenCenter = HeatFeltRedCenter,
         feltGreenTop = HeatFeltRedTop,
         pillSelected = HeatAmber,
-        hudBackground = HeatGlass,
         pillUnselected = HeatGlass,
         sage = HeatSage,
         onGold = HeatOnAmber,
         goldDeep = HeatAmberDeep,
         raisedSurface = HeatRaisedSurface,
-        onSurface = HeatAmber,
         mahoganySurface = HeatMahoganySurface,
         mahoganyDark = HeatMahoganyDark,
         champagneGold = HeatChampagne,

@@ -98,10 +98,8 @@ internal const val FONT_SIZE_DISPLAY = 48f
 internal const val BASE_CARD_WIDTH = 80f
 
 // Size ratios and scaling
-// CARD_ASPECT_RATIO is now shared from GameGridMetrics.kt
 private const val GLOW_SIZE_MULTIPLIER = 0.75f
 private const val GLOW_SOLID_STOP = 0.5f
-internal const val HALF_DIVISOR = 2
 private const val SHAKE_REPEAT_COUNT = 3
 
 data class CardVisualState(
