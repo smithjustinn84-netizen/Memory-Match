@@ -115,7 +115,7 @@
     <string name="hud_heat_label">HEAT</string>
     <string name="hud_combo_label">COMBO</string>
     <string name="hud_pairs_found_format">%1$d of %2$d pairs found</string>
-    <string name="total_payout_chips">Payout in chips</string>
+    <string name="total_payout">Payout</string>
     <string name="score_match_points_label">Match points</string>
     <string name="score_combo_bonus_label">Combo bonus</string>
     <string name="mode_time_attack_caps">Time Attack</string>

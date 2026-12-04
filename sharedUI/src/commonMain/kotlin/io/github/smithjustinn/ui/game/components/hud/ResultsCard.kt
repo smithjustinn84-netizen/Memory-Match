@@ -70,7 +70,7 @@ import io.github.smithjustinn.resources.score_time_bonus
 import io.github.smithjustinn.resources.share_receipt
 import io.github.smithjustinn.resources.time_label
 import io.github.smithjustinn.resources.times_up
-import io.github.smithjustinn.resources.total_payout_chips
+import io.github.smithjustinn.resources.total_payout
 import io.github.smithjustinn.theme.CARD_PAPER_TEXTURE_ALPHA
 import io.github.smithjustinn.theme.PokerTheme
 import io.github.smithjustinn.ui.components.AppIcons
@@ -108,7 +108,7 @@ private const val STAMP_BORDER_DP = 1.5f
 private val TitleLineHeight = 48.sp
 private val TitleTracking = (-0.01).em
 private val TotalLabelFontSize = 14.sp
-private val TotalLabelMinFontSize = 9.sp
+private val TotalLabelMinFontSize = 11.sp
 private val TotalLabelTracking = 0.1.em
 private val TotalValueFontSize = 44.sp
 
@@ -377,11 +377,13 @@ private fun TotalPayout(
             horizontalArrangement = Arrangement.spacedBy(RECEIPT_ROW_GAP_DP.dp),
         ) {
             Text(
-                text = stringResource(Res.string.total_payout_chips).uppercase(),
+                text = stringResource(Res.string.total_payout).uppercase(),
                 style = monoBold.copy(fontSize = TotalLabelFontSize, letterSpacing = TotalLabelTracking),
                 color = PokerTheme.colors.ink,
-                // Two lines at most: a big total on a narrow phone shrinks the label rather than splitting "PAYOUT".
-                maxLines = 2,
+                // The chip icon names the currency, so one word is enough; a big total on a narrow phone
+                // shrinks it, never below 11sp.
+                maxLines = 1,
+                softWrap = false,
                 autoSize =
                     TextAutoSize.StepBased(
                         minFontSize = TotalLabelMinFontSize,
