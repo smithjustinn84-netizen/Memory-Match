@@ -6,7 +6,7 @@ How to work in this repository without wasting context or stepping on other agen
 
 ## 1. Read only what the task needs
 
-1.  Start at **[AGENTS.md](../AGENTS.md)**: scope, CLI, design system, version control.
+1.  Start at **[AGENTS.md](../AGENTS.md)**: scope, CLI, design rules, version control.
 2.  Run `./mm.py context` to see what the current change touches.
 3.  Open the rule for your layer from the **[Rules Index](rules/INDEX.md)**.
 4.  Read **[GEMINI.md](../GEMINI.md)** or **[docs/GAME_ENGINE.md](../docs/GAME_ENGINE.md)** only when you need the architecture or the game rules.

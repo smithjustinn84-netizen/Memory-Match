@@ -37,7 +37,7 @@ All Kotlin lives under `io.github.smithjustinn`.
 - **Components**: each screen has an `XComponent` interface and a `DefaultXComponent` that implements `ComponentContext`, exposes `StateFlow` state, and launches coroutines in `componentScope`. `DefaultRootComponent` owns the `ChildStack` (start, game, settings, stats, shop, debug).
 - **Content**: `XContent` composables render state and call the component. They hold no game logic.
 - **Effects**: game effects (sound, haptics) reach the UI through the game component; immediate feedback such as a click sound is played from the composable.
-- **Theme**: `PokerTheme` tokens (see AGENTS.md §4). Heat mode swaps the palette.
+- **Theme**: `PokerTheme` tokens (see [ui-compose.md](.agent/rules/ui-compose.md#design-system-card-room)). Heat mode swaps the palette.
 
 ---
 
