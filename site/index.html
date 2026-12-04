@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Memory Match: Blackjack Edition</title>
+  <meta name="description" content="A card-room memory game for Android and iOS, built with Kotlin Multiplatform and Compose Multiplatform.">
+  <meta property="og:title" content="Memory Match: Blackjack Edition">
+  <meta property="og:description" content="Flip, match and keep the combo alive. A card-room memory game for Android and iOS.">
+  <meta property="og:image" content="img/hero.jpg">
+  <meta name="theme-color" content="#0B3B2B">
+  <link rel="icon" type="image/png" href="img/icon.png">
+  <link rel="preload" href="fonts/fraunces_bold.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="hero">
+    <nav class="top">
+      <a class="brand" href="#"><img src="img/icon.png" alt="" width="32" height="32">Memory Match</a>
+      <a class="nav-link" href="https://github.com/smithjustinn84-netizen/Memory-Match">GitHub</a>
+    </nav>
+
+    <div class="hero-body">
+      <div class="hero-copy">
+        <p class="eyebrow">Blackjack edition</p>
+        <h1>Memory Match</h1>
+        <p class="lede">A memory game dealt on green felt. Flip cards, string matches together and push the table into Heat Mode while the dealer keeps score.</p>
+        <div class="actions">
+          <a class="button primary" href="https://github.com/smithjustinn84-netizen/Memory-Match">View the source</a>
+          <a class="button ghost" href="#features">How it plays</a>
+        </div>
+        <p class="platforms">Android and iOS · Kotlin Multiplatform</p>
+      </div>
+      <img class="hero-art" src="img/hero.jpg" width="1600" height="900"
+           alt="Memory Match title on green felt beside three phone screens: the lobby, a board mid-game, and Heat Mode">
+    </div>
+  </header>
+
+  <main>
+    <section id="features" class="section">
+      <p class="eyebrow">How it plays</p>
+      <h2>Classic pairs, card-room stakes</h2>
+      <div class="cards">
+        <article class="feature">
+          <span class="chip" aria-hidden="true">♠</span>
+          <h3>Time Attack</h3>
+          <p>Race the clock. Each match adds 3 seconds, or 4 while a combo is running. A mismatch costs 2, so the run lives on accuracy.</p>
+        </article>
+        <article class="feature">
+          <span class="chip" aria-hidden="true">♦</span>
+          <h3>Daily Challenge</h3>
+          <p>One fixed board a day, the same for everyone, with a rule twist such as Blackout or Mirage. Your best scores stay on the device.</p>
+        </article>
+        <article class="feature">
+          <span class="chip heat" aria-hidden="true">♥</span>
+          <h3>Heat Mode</h3>
+          <p>Chain matches to build a combo. Hit 3x and the felt burns from green to ember red, the haptics hit harder, and The Nuts waits further up.</p>
+        </article>
+        <article class="feature">
+          <span class="chip" aria-hidden="true">♣</span>
+          <h3>The Shop</h3>
+          <p>Spend chips on card backs, card faces and table perks like the Four Color Deck, then switch your look any time in Settings.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section heat-band">
+      <div class="heat-copy">
+        <p class="eyebrow">Heat Mode</p>
+        <h2>Keep the streak, feel the heat</h2>
+        <p>A flame shader rises behind the board, the match sound climbs in pitch with every pair, and a dealer calls the action: “River magic!”, “Flopped a set!”</p>
+      </div>
+      <img src="img/promo_heat_mode.jpg" width="1600" height="900" loading="lazy"
+           alt="Heat Mode title on ember-red felt beside two phone screens: a board mid-run and the Game Complete receipt">
+    </section>
+
+    <section class="section">
+      <p class="eyebrow">Screens</p>
+      <h2>The card room</h2>
+      <p class="sub">Deep felt, brass gold and ivory card stock, set in Fraunces, Inter and JetBrains Mono.</p>
+      <div class="gallery">
+        <figure><img src="img/start.png" width="540" height="1174" loading="lazy" alt="Start lobby with difficulty poker chips, the Time Attack and Daily Challenge selector and the Start new game button"><figcaption>Lobby</figcaption></figure>
+        <figure><img src="img/game.png" width="540" height="1174" loading="lazy" alt="A board of Classic Oxblood card backs under the HUD showing time, pot and score"><figcaption>The deal</figcaption></figure>
+        <figure><img src="img/match.png" width="540" height="1174" loading="lazy" alt="Gameplay with two pairs cleared, the dealer saying Eagle eyes!, a time gain and a 2x combo"><figcaption>Matches</figcaption></figure>
+        <figure><img src="img/results.png" width="540" height="1174" loading="lazy" alt="Game Complete receipt after a Heat Mode run, with the score breakdown, chip payout and a New high score stamp"><figcaption>Payout</figcaption></figure>
+        <figure><img src="img/shop.png" width="540" height="1174" loading="lazy" alt="The Shop with the chip balance and card faces to equip or buy"><figcaption>Shop</figcaption></figure>
+        <figure><img src="img/high-scores.png" width="540" height="1174" loading="lazy" alt="High Scores screen listing the top scores with time and moves"><figcaption>High scores</figcaption></figure>
+        <figure><img src="img/settings.png" width="540" height="1174" loading="lazy" alt="Settings with card back and symbol style pickers, sound and memory peek toggles"><figcaption>Settings</figcaption></figure>
+      </div>
+    </section>
+
+    <section class="section tech">
+      <p class="eyebrow">Under the felt</p>
+      <h2>One codebase, two phones</h2>
+      <ul class="tech-list">
+        <li><strong>Kotlin Multiplatform</strong> shares the game rules, data and UI across Android and iOS.</li>
+        <li><strong>Compose Multiplatform</strong> and Decompose components drive every screen.</li>
+        <li><strong>A pure reducer</strong> runs the game, so each deal can be replayed from a seed.</li>
+        <li><strong>Room KMP</strong> saves your game locally, so you can pick up where you left off.</li>
+        <li><strong>Synthesised sound</strong>: every effect is generated from code, not sampled.</li>
+      </ul>
+      <a class="button primary" href="https://github.com/smithjustinn84-netizen/Memory-Match">Read the code on GitHub</a>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Memory Match · Built with Kotlin Multiplatform</p>
+    <p class="fine">Fonts: <a href="fonts/Fraunces-OFL.txt">Fraunces</a>, <a href="fonts/Inter-OFL.txt">Inter</a> and <a href="fonts/JetBrainsMono-OFL.txt">JetBrains Mono</a>, under the SIL Open Font License.</p>
+  </footer>
+</body>
+</html>
