@@ -32,12 +32,27 @@ android {
                 .toInt()
 
         applicationId = "io.github.smithjustinn.androidApp"
-        versionCode = 1
+        // CI passes -Pmm.versionCode so every Play upload gets a higher code.
+        versionCode = providers.gradleProperty("mm.versionCode").orNull?.toInt() ?: 1
         versionName = "1.0.0"
+    }
+
+    // Upload key for Play, supplied by CI. Without it the release build stays unsigned.
+    val uploadKeystore = providers.environmentVariable("MM_UPLOAD_KEYSTORE").orNull
+    signingConfigs {
+        if (uploadKeystore != null) {
+            create("upload") {
+                storeFile = file(uploadKeystore)
+                storePassword = providers.environmentVariable("MM_UPLOAD_KEYSTORE_PASSWORD").get()
+                keyAlias = providers.environmentVariable("MM_UPLOAD_KEY_ALIAS").get()
+                keyPassword = providers.environmentVariable("MM_UPLOAD_KEY_PASSWORD").get()
+            }
+        }
     }
 
     buildTypes {
         release {
+            if (uploadKeystore != null) signingConfig = signingConfigs.getByName("upload")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
