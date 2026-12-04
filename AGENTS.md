@@ -63,6 +63,7 @@ Tokens, fonts and components are listed in [ui-compose.md § Design system](.age
 ## 5. Verifying Changes
 
 -   **Lint and tests**: `./mm.py done` (Spotless and Detekt) and `./mm.py test jvm` must pass.
+-   **CI**: `.github/workflows/ci.yml` runs lint, JVM tests and the Android and desktop builds on Linux, plus iOS simulator tests and an unsigned simulator app build on macOS. Kotlin/Native is stricter than the JVM: test names cannot contain `,` `.` `:` and similar, so run `./mm.py test` (all) before pushing test changes.
 -   **Platform graph**: after changing DI, compile a platform target (`./mm.py build desktop`); the metadata build does not check the Metro graph.
 -   **Live preview**: `./mm.py build desktop --hot` runs the desktop app with Compose Hot Reload.
 -   **Driving the app**: while it runs, `./gradlew :desktopApp:hotMcpServer` exposes an MCP server (semantic tree, click, screenshot) for checking screens without the mouse.

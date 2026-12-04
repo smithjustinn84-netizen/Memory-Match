@@ -92,7 +92,7 @@ class GameReducerTest {
     }
 
     @Test
-    fun `mismatch schedules its reset, with the blackout mutator halving the delay`() {
+    fun `mismatch schedules its reset and the blackout mutator halving the delay`() {
         val state = game()
         val (a, b) = state.pairIds()
         val mismatch = arrayOf(GameAction.FlipCard(a.first), GameAction.FlipCard(b.first))
