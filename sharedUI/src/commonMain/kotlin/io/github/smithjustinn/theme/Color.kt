@@ -38,6 +38,7 @@ internal val HeatAmber = Color(0xFFFFA94D)
 internal val HeatGold = Color(0xFFFFD08A)
 internal val HeatCoral = Color(0xFFFF7A59)
 internal val HeatAlertRose = Color(0xFFFF6680) // Warning text in Heat Mode: rose, so it doesn't read as an ember
+internal val HeatGainAqua = Color(0xFF74DDF0) // Heat time gain: cool, apart from the rose loss and the flames
 internal val HeatSage = Color(0xFFD9B8B0) // Secondary text on heat felt
 internal val HeatRaisedSurface = Color(0xFF170A0A)
 internal val HeatGlass = Color(0xC7170A0A) // 78% for HUD panels
