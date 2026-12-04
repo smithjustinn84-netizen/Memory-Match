@@ -6,7 +6,7 @@
 
 [![Kotlin 2.5.0](https://img.shields.io/badge/Kotlin-2.5.0-purple?logo=kotlin)](https://kotlinlang.org/)
 [![Compose Multiplatform 1.13.0](https://img.shields.io/badge/Compose_Multiplatform-1.13.0-blue?logo=jetpackcompose)](https://www.jetbrains.com/lp/compose-multiplatform/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://opensource.org/licenses/MIT)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 **A high-performance, cross-platform memory game built with Kotlin Multiplatform, showcasing modern 2026 development standards.**
 
@@ -52,7 +52,7 @@ Memory-Match goes beyond a simple card game by introducing high-stakes mechanics
 
 ### 🔥 Combo-Driven "Heat" System
 Success breeds intensity. By matching multiple pairs in quick succession, you build a **Combo Multiplier**.
-*   **Activation**: Reach a `3x` combo to trigger **Heat Mode**. Keep it going to an `8x` combo and you hit **The Nuts**, with its own sound and bonus (the winning match never counts, so it needs a board bigger than eight pairs).
+*   **Activation**: Reach a `3x` combo to trigger **Heat Mode**. Keep it going to a `7x` combo and you hit **The Nuts**, with its own sound and effect but no extra points (the winning match never counts, so it needs a board of at least eight pairs).
 *   **Visual Transformation**: The felt cross-fades from green to ember red, with amber accents and coal-black card backs.
 *   **Tactile Feedback**: Haptics become significantly more pronounced, making every match feel explosive.
 *   **Rewards**: In Time Attack every match adds time: 3 seconds, or 4 once a combo is running. A mismatch costs 2 seconds, so a run lives on accuracy.
@@ -288,6 +288,9 @@ git clone https://github.com/smithjustinn/Memory-Match.git
 # Format, lint, and prepare commit
 ./mm.py done
 ```
+
+### Licence
+The code is released under the [MIT License](LICENSE). The fonts below keep their own licence.
 
 ### Fonts
 The app bundles [Fraunces](https://fonts.google.com/specimen/Fraunces), [Inter](https://fonts.google.com/specimen/Inter) and [JetBrains Mono](https://fonts.google.com/specimen/JetBrains+Mono), each under the SIL Open Font License 1.1. The licence texts ship with the app in [`sharedUI/src/commonMain/composeResources/files/licenses/`](sharedUI/src/commonMain/composeResources/files/licenses).
