@@ -86,7 +86,7 @@ data class ScoringConfig(
         const val DEFAULT_TIME_PENALTY_PER_SECOND = 50
         const val DEFAULT_MOVE_BONUS_MULTIPLIER = 3400
         const val DEFAULT_HEAT_MODE_THRESHOLD = 3
-        const val DEFAULT_THE_NUTS_THRESHOLD = 6
+        const val DEFAULT_THE_NUTS_THRESHOLD = 5
 
         const val PAIR_COUNT_6 = 6
         const val PAIR_COUNT_8 = 8

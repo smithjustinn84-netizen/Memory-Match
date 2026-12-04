@@ -37,7 +37,7 @@ The game engine is built on a **unidirectional data flow** architecture, often r
 *   **`cards`**: `PersistentList<CardState>`; each card carries `isFaceUp`, `isMatched` and `isError`.
 *   **`mode`**: `TIME_ATTACK` or `DAILY_CHALLENGE`. **`difficulty`** and **`pairCount`** set the board.
 *   **`moves`**, **`score`**, **`currentPot`**: progress. A mismatch takes a share of the pot (`potMismatchPenalty`).
-*   **`comboMultiplier`**: consecutive matches. Heat Mode is on once a match brings it to `heatModeThreshold` (3). The Nuts fires when the combo before a match is above `theNutsThreshold` (6), so on the match that reaches 8x; the winning match counts as `GameWon` instead.
+*   **`comboMultiplier`**: consecutive matches. Heat Mode is on once a match brings it to `heatModeThreshold` (3). The Nuts fires when the combo before a match is above `theNutsThreshold` (5), so on the match that reaches 7x; the winning match counts as `GameWon` instead.
 *   **`activeMutators`**: Daily Challenge mutators (`BLACKOUT`, `MIRAGE`).
 *   **`isHeatShieldAvailable`**: the Heat Shield shop feature, used once per game.
 *   **`seed`**: replays the same deal from a deep link.

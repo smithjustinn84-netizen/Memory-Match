@@ -18,7 +18,7 @@ class ScoringConfigTest {
         assertEquals(4, config.timeAttackMaxGain)
         assertEquals(80, config.pointsPerChip)
         assertEquals(3, config.heatModeThreshold)
-        assertEquals(6, config.theNutsThreshold)
+        assertEquals(5, config.theNutsThreshold)
     }
 
     @Test
