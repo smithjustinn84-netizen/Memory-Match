@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="screenshots/hero.jpg" width="100%" alt="Memory Match Hero Banner">
+  <img src="screenshots/hero.jpg" width="100%" alt="Memory Match title on green felt beside three phone screens: the lobby, a board mid-game, and Heat Mode">
 </p>
 
 # 🧩 Memory-Match: Blackjack Edition
@@ -29,15 +29,15 @@ Memory-Match is not just a game; it's a reference implementation for **Clean Arc
 The "Card Room" look: deep felt, brass gold and ivory card stock, set in Fraunces, Inter and JetBrains Mono.
 
 <p align="center">
-  <img src="screenshots/start.png" width="180" alt="Start lobby screen with textured green felt, difficulty poker chips, Time Attack and Daily Challenge selector, and Start new game button">
-  <img src="screenshots/game.png" width="180" alt="4x4 game board with Filigree card backs, top HUD showing time, pot, and score, and bottom pairs progress bar">
-  <img src="screenshots/match.png" width="180" alt="Active gameplay showing matched pairs with gold shimmer, flipped Jack of Diamonds, dealer commentary bubble, and 2x combo pill">
-  <img src="screenshots/results.png" width="180" alt="Game Complete casino receipt overlay in Heat mode showing score breakdown, chip payout, and new high score stamp">
+  <img src="screenshots/start.png" width="180" alt="Start lobby on green felt with the Memory Match title cards, a mahogany tray of difficulty poker chips, the Time Attack and Daily Challenge selector, and the gold Start new game button">
+  <img src="screenshots/game.png" width="180" alt="4x4 board of Classic Oxblood card backs under the mahogany HUD showing time, pot and score, with the pairs progress bar below">
+  <img src="screenshots/match.png" width="180" alt="Gameplay with two pairs cleared, a face-up Queen of Clubs, the dealer saying Eagle eyes!, a +4s time gain and a 2x combo">
+  <img src="screenshots/results.png" width="180" alt="Game Complete casino receipt after a Heat Mode run, with the score breakdown, a 207-chip payout and a New high score stamp">
 </p>
 <p align="center">
-  <img src="screenshots/settings.png" width="180" alt="Settings screen with card back style and symbol style pickers, audio sliders, and memory peek toggle">
-  <img src="screenshots/high-scores.png" width="180" alt="High Scores screen filtered by Time Attack and difficulty showing top score, time, and moves">
-  <img src="screenshots/shop.png" width="180" alt="The Shop screen showing chip balance, rewarded ad card, and unlockable card faces">
+  <img src="screenshots/settings.png" width="180" alt="Settings screen with card back and symbol style pickers, the sound effects slider, game music and memory peek toggles">
+  <img src="screenshots/high-scores.png" width="180" alt="High Scores screen filtered to Time Attack and Casual Player, listing the top three scores with time and moves">
+  <img src="screenshots/shop.png" width="180" alt="The Shop with the chip balance, a free chips rewarded ad card, and card faces to equip or buy">
 </p>
 
 ---
