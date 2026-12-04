@@ -44,6 +44,7 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
@@ -136,9 +137,11 @@ private class MorphAnchorState {
     var rootCenterX by mutableFloatStateOf(0f)
     var rootCenterY by mutableFloatStateOf(0f)
     var rootTopY by mutableFloatStateOf(0f)
+    var rootWidth by mutableFloatStateOf(0f)
     var topBarBottomY by mutableFloatStateOf(0f)
     var heroRestCenterX by mutableFloatStateOf(0f)
     var heroRestCenterY by mutableFloatStateOf(0f)
+    var heroWidth by mutableFloatStateOf(0f)
     var hasMeasuredHero by mutableStateOf(false)
 }
 
@@ -349,6 +352,7 @@ private fun StartStage(
                     anchor.rootCenterX = pos.x + coords.size.width / 2f
                     anchor.rootCenterY = pos.y + coords.size.height / 2f
                     anchor.rootTopY = pos.y
+                    anchor.rootWidth = coords.size.width.toFloat()
                 },
     ) {
         val isLandscape = maxWidth > maxHeight && maxHeight < LANDSCAPE_MAX_HEIGHT_DP.dp
@@ -464,6 +468,7 @@ private fun StartBodyContent(
             )
         }
 
+    val splashMarginPx = with(LocalDensity.current) { PokerTheme.spacing.medium.toPx() }
     val heroModifier =
         Modifier
             .zIndex(HERO_Z_INDEX)
@@ -471,13 +476,17 @@ private fun StartBodyContent(
                 val pos = coords.positionInRoot()
                 anchor.heroRestCenterX = pos.x + coords.size.width / 2f
                 anchor.heroRestCenterY = pos.y + coords.size.height / 2f
+                anchor.heroWidth = coords.size.width.toFloat()
                 anchor.hasMeasuredHero = true
             }.graphicsLayer {
                 val morph = splashMorphProgress(timeProvider())
                 if (anchor.hasMeasuredHero && morph < 1f) {
                     translationX = lerp(anchor.rootCenterX - anchor.heroRestCenterX, 0f, morph)
                     translationY = lerp(anchor.rootCenterY - anchor.heroRestCenterY, 0f, morph)
-                    val scale = lerp(splashScale, 1f, morph)
+                    // On a narrow phone the enlarged title would run edge to edge, so the lockup
+                    // keeps the Start screen's side margin.
+                    val widthLimit = (anchor.rootWidth - 2 * splashMarginPx) / anchor.heroWidth
+                    val scale = lerp(splashScale.coerceAtMost(widthLimit).coerceAtLeast(1f), 1f, morph)
                     scaleX = scale
                     scaleY = scale
                 }
