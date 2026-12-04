@@ -1,6 +1,8 @@
 package io.github.smithjustinn.ui.shop
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -10,21 +12,24 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -35,14 +40,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import io.github.smithjustinn.di.LocalAppGraph
 import io.github.smithjustinn.domain.models.CardBackTheme
@@ -63,16 +69,18 @@ import io.github.smithjustinn.resources.shop_section_card_backs
 import io.github.smithjustinn.resources.shop_section_card_faces
 import io.github.smithjustinn.resources.shop_section_upgrades
 import io.github.smithjustinn.resources.shop_title
-import io.github.smithjustinn.services.AudioService
 import io.github.smithjustinn.services.HapticFeedbackType
 import io.github.smithjustinn.theme.PokerTheme
 import io.github.smithjustinn.ui.assets.AssetProvider
 import io.github.smithjustinn.ui.components.AppCard
-import io.github.smithjustinn.ui.components.AppIcons
-import io.github.smithjustinn.ui.components.AuroraEffect
+import io.github.smithjustinn.ui.components.BrassMedallionPill
+import io.github.smithjustinn.ui.components.ParlorBackdrop
+import io.github.smithjustinn.ui.components.ParlorSectionHeader
+import io.github.smithjustinn.ui.components.ParlorTopBar
 import io.github.smithjustinn.ui.components.PokerButton
 import io.github.smithjustinn.ui.components.ShopIcons
-import io.github.smithjustinn.ui.components.pokerBackground
+import io.github.smithjustinn.ui.components.brassMedallionBorder
+import io.github.smithjustinn.ui.components.mahoganyPanelChrome
 import io.github.smithjustinn.utils.formatGrouped
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
@@ -85,7 +93,6 @@ fun ShopContent(
     val state by component.state.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     val hapticsService = LocalAppGraph.current.hapticsService
-    val audioService = LocalAppGraph.current.audioService
 
     LaunchedEffect(state.error) {
         state.error?.let { error ->
@@ -99,28 +106,19 @@ fun ShopContent(
         }
     }
 
-    Box(
-        modifier =
-            modifier
-                .fillMaxSize()
-                .pokerBackground(),
-    ) {
-        AuroraEffect(
-            modifier = Modifier.align(Alignment.BottomCenter),
-        )
-
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .statusBarsPadding(),
-        ) {
-            ShopHeader(
-                balance = state.balance,
-                onBackClicked = {
-                    audioService.playEffect(AudioService.SoundEffect.CLICK)
-                    component.onBackClicked()
+    ParlorBackdrop(modifier = modifier) {
+        Column(modifier = Modifier.fillMaxSize()) {
+            ParlorTopBar(
+                title = stringResource(Res.string.shop_title),
+                onBackClick = component::onBackClicked,
+                backContentDescription = stringResource(Res.string.shop_back_description),
+                trailingContent = {
+                    ShopBankrollPill(balance = state.balance)
                 },
+                modifier =
+                    Modifier.windowInsetsPadding(
+                        WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
+                    ),
             )
 
             ShopItemsGrid(
@@ -141,71 +139,105 @@ fun ShopContent(
             )
         }
 
-        SnackbarHost(
+        ShopSnackbarHost(
             hostState = snackbarHostState,
-            modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding(),
+            modifier =
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .windowInsetsPadding(
+                        WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal),
+                    ).padding(horizontal = PokerTheme.spacing.medium, vertical = PokerTheme.spacing.small),
         )
     }
 }
 
 @Composable
-private fun ShopHeader(
+private fun ShopBankrollPill(
     balance: Long,
-    onBackClicked: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .padding(
-                    start = HEADER_START_PADDING_DP.dp,
-                    end = PokerTheme.spacing.medium,
-                    top = PokerTheme.spacing.small,
-                    bottom = PokerTheme.spacing.small,
-                ),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        val backDesc = stringResource(Res.string.shop_back_description)
-        IconButton(
-            onClick = onBackClicked,
-            modifier = Modifier.size(BACK_BUTTON_SIZE_DP.dp).semantics { contentDescription = backDesc },
-        ) {
-            Icon(
-                imageVector = AppIcons.ChevronLeft,
-                contentDescription = null,
-                tint = PokerTheme.colors.ivory,
-            )
-        }
-        Spacer(modifier = Modifier.width(PokerTheme.spacing.small))
-        Text(
-            text = stringResource(Res.string.shop_title),
-            style =
-                PokerTheme.typography.headlineSmall.copy(
-                    fontSize = HEADER_TITLE_SP.sp,
-                    lineHeight = HEADER_TITLE_LINE_HEIGHT_SP.sp,
-                ),
-            color = PokerTheme.colors.ivory,
-            modifier = Modifier.semantics { heading() },
-        )
-        Spacer(modifier = Modifier.weight(1f))
+    val colors = PokerTheme.colors
+    val bankrollDescription = stringResource(Res.string.shop_bankroll_description)
 
-        // Bankroll Display
+    BrassMedallionPill(
+        onClick = {},
+        contentDescription = bankrollDescription,
+        height = BANKROLL_PILL_HEIGHT_DP.dp,
+        modifier = modifier,
+    ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(BANKROLL_PILL_GAP_DP.dp),
+            modifier = Modifier.padding(horizontal = BANKROLL_PILL_HORIZONTAL_PADDING_DP.dp),
         ) {
             Icon(
                 imageVector = ShopIcons.CasinoChip,
-                contentDescription = stringResource(Res.string.shop_bankroll_description),
-                tint = PokerTheme.colors.goldenYellow,
-                modifier = Modifier.size(24.dp),
+                contentDescription = null,
+                tint = colors.goldenYellow,
+                modifier = Modifier.size(BANKROLL_ICON_SIZE_DP.dp),
             )
-            Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = formatGrouped(balance),
                 style = PokerTheme.typography.labelLarge.copy(fontFamily = PokerTheme.fonts.mono),
-                color = PokerTheme.colors.goldenYellow,
+                color = colors.champagneGold,
+                maxLines = 1,
+                softWrap = false,
             )
+        }
+    }
+}
+
+@Composable
+private fun ShopSnackbarHost(
+    hostState: SnackbarHostState,
+    modifier: Modifier = Modifier,
+) {
+    SnackbarHost(
+        hostState = hostState,
+        modifier = modifier,
+    ) { data ->
+        val colors = PokerTheme.colors
+        val spacing = PokerTheme.spacing
+        val shape = RoundedCornerShape(SNACKBAR_CORNER_RADIUS_DP.dp)
+
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(spacing.small),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .mahoganyPanelChrome(
+                        shape = shape,
+                        cornerRadius = SNACKBAR_CORNER_RADIUS_DP.dp,
+                        innerInset = SNACKBAR_INNER_INSET_DP.dp,
+                        elevation = SNACKBAR_ELEVATION_DP.dp,
+                    ).padding(horizontal = spacing.medium, vertical = SNACKBAR_VERTICAL_PADDING_DP.dp),
+        ) {
+            Icon(
+                imageVector = ShopIcons.CasinoChip,
+                contentDescription = null,
+                tint = colors.champagneGold,
+                modifier = Modifier.size(SNACKBAR_ICON_SIZE_DP.dp),
+            )
+            Text(
+                text = data.visuals.message,
+                style = PokerTheme.typography.bodyMedium,
+                color = colors.ivory,
+                modifier = Modifier.weight(1f),
+            )
+            val actionLabel = data.visuals.actionLabel
+            if (actionLabel != null) {
+                Text(
+                    text = actionLabel,
+                    style = PokerTheme.typography.labelLarge,
+                    color = colors.champagneGold,
+                    modifier =
+                        Modifier
+                            .clip(PokerTheme.shapes.small)
+                            .clickable(onClick = data::performAction)
+                            .padding(horizontal = spacing.small, vertical = spacing.extraSmall),
+                )
+            }
         }
     }
 }
@@ -249,10 +281,15 @@ private fun ShopItemsGrid(
                     start = SHOP_PADDING_DP.dp,
                     top = SHOP_PADDING_DP.dp,
                     end = SHOP_PADDING_DP.dp,
-                    bottom = SHOP_PADDING_DP.dp + PokerTheme.spacing.medium, // Base padding + safe area space
+                    bottom = SHOP_PADDING_DP.dp + PokerTheme.spacing.medium,
                 ),
             verticalArrangement = Arrangement.spacedBy(SHOP_GAP_DP.dp),
-            modifier = Modifier.fillMaxSize().navigationBarsPadding(),
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .windowInsetsPadding(
+                        WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal),
+                    ),
         ) {
             item(key = "ad_reward") {
                 ShopAdRewardCard(
@@ -265,7 +302,10 @@ private fun ShopItemsGrid(
             sections.forEach { (sectionKey, title, sectionItems) ->
                 if (sectionItems.isNotEmpty()) {
                     item(key = sectionKey) {
-                        ShopSectionHeader(title = title)
+                        ParlorSectionHeader(
+                            title = title,
+                            modifier = Modifier.padding(top = SECTION_HEADER_TOP_PADDING_DP.dp),
+                        )
                     }
 
                     items(
@@ -301,10 +341,11 @@ private fun ShopItemRow(
     state: ShopState,
     onBuyItem: (ShopItem) -> Unit,
     onEquipItem: (ShopItem) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(SHOP_GAP_DP.dp),
-        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+        modifier = modifier.fillMaxWidth().height(IntrinsicSize.Min),
     ) {
         row.forEach { item ->
             val shopItemState =
@@ -355,23 +396,6 @@ private fun resolveShopItemState(
 }
 
 @Composable
-private fun ShopSectionHeader(
-    title: String,
-    modifier: Modifier = Modifier,
-) {
-    Text(
-        text = title.uppercase(),
-        style = PokerTheme.typography.labelMedium.copy(letterSpacing = SECTION_LABEL_LETTER_SPACING_EM.em),
-        color = PokerTheme.colors.goldenYellow,
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .padding(top = SECTION_HEADER_TOP_PADDING_DP.dp)
-                .semantics { heading() },
-    )
-}
-
-@Composable
 fun ShopItemCard(
     item: ShopItem,
     shopItemState: ShopItemState,
@@ -379,10 +403,41 @@ fun ShopItemCard(
     onEquip: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val colors = PokerTheme.colors
+    val spacing = PokerTheme.spacing
     val isEquipped = shopItemState is ShopItemState.Equipped
     val isUnlockedFeature = shopItemState is ShopItemState.UnlockedFeature
     val isOwned = shopItemState is ShopItemState.Owned || isEquipped || isUnlockedFeature
     val canClick = !isEquipped && !isUnlockedFeature
+    val cardBorder =
+        when {
+            isEquipped ->
+                BorderStroke(
+                    width = EQUIPPED_BORDER_WIDTH_DP.dp,
+                    brush =
+                        Brush.verticalGradient(
+                            colors =
+                                listOf(
+                                    colors.champagneGold,
+                                    colors.goldenYellow,
+                                    colors.goldDeep,
+                                ),
+                        ),
+                )
+            isUnlockedFeature ->
+                BorderStroke(
+                    width = UNLOCKED_BORDER_WIDTH_DP.dp,
+                    brush =
+                        Brush.verticalGradient(
+                            colors =
+                                listOf(
+                                    colors.bonusGreen.copy(alpha = UNLOCKED_BORDER_TOP_ALPHA),
+                                    colors.goldenYellow.copy(alpha = UNLOCKED_BORDER_BOTTOM_ALPHA),
+                                ),
+                        ),
+                )
+            else -> null
+        }
 
     AppCard(
         modifier =
@@ -391,27 +446,21 @@ fun ShopItemCard(
                 .clickable(enabled = canClick) {
                     if (isOwned) onEquip() else onBuy()
                 },
-        backgroundColor = getCardBackgroundColor(shopItemState),
-        border =
-            if (isEquipped) {
-                BorderStroke(2.dp, PokerTheme.colors.goldenYellow)
-            } else {
-                null
-            },
+        border = cardBorder,
+        contentPadding = PaddingValues(SHOP_CARD_PADDING_DP.dp),
     ) {
-        val spacing = PokerTheme.spacing
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            // AppCard already pads the sides; doubling it here left no room for prices on phones.
             modifier = Modifier.fillMaxHeight().padding(vertical = spacing.extraSmall),
         ) {
             ShopItemPreview(
                 itemId = item.id,
                 hexColor = item.hexColor,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = spacing.medium),
+                isEquipped = isEquipped,
+                modifier = Modifier.fillMaxWidth(),
             )
 
-            Spacer(modifier = Modifier.height(spacing.medium))
+            Spacer(modifier = Modifier.height(SHOP_CARD_SECTION_GAP_DP.dp))
 
             ShopItemInfo(
                 name = item.name,
@@ -419,7 +468,7 @@ fun ShopItemCard(
                 modifier = Modifier.fillMaxWidth(),
             )
 
-            Spacer(modifier = Modifier.height(spacing.medium).weight(1f))
+            Spacer(modifier = Modifier.height(SHOP_CARD_SECTION_GAP_DP.dp).weight(1f))
 
             ShopActionButton(
                 shopItemState = shopItemState,
@@ -435,16 +484,82 @@ fun ShopItemCard(
 private fun ShopItemPreview(
     itemId: String,
     hexColor: String?,
+    isEquipped: Boolean,
     modifier: Modifier = Modifier,
 ) {
+    val colors = PokerTheme.colors
+    val spacing = PokerTheme.spacing
+    val bayShape = PokerTheme.shapes.medium
+    val feltBrush =
+        Brush.verticalGradient(
+            colors =
+                listOf(
+                    colors.feltGreenDark,
+                    colors.feltGreen,
+                    colors.feltGreenTop,
+                ),
+        )
+    val rimAlpha = if (isEquipped) PREVIEW_BAY_EQUIPPED_BORDER_ALPHA else PREVIEW_BAY_BORDER_ALPHA
+    val bayBorder =
+        BorderStroke(
+            width = PREVIEW_BAY_BORDER_WIDTH_DP.dp,
+            brush =
+                Brush.verticalGradient(
+                    colors =
+                        listOf(
+                            colors.goldDeep.copy(alpha = rimAlpha),
+                            colors.goldenYellow.copy(alpha = rimAlpha),
+                        ),
+                ),
+        )
+    val shadowColor = colors.tableShadow
+    val spotlightColor = colors.champagneGold
+
     Box(
-        modifier = modifier,
+        modifier =
+            modifier
+                .clip(bayShape)
+                .background(feltBrush)
+                .drawBehind {
+                    val insetShadowHeight = PREVIEW_BAY_TOP_SHADOW_DP.dp.toPx().coerceAtMost(size.height)
+                    if (insetShadowHeight > 0f && size.width > 0f) {
+                        drawRect(
+                            brush =
+                                Brush.verticalGradient(
+                                    colors = listOf(shadowColor, Color.Transparent),
+                                    startY = 0f,
+                                    endY = insetShadowHeight,
+                                ),
+                            size = Size(size.width, insetShadowHeight),
+                        )
+                    }
+                    if (isEquipped) {
+                        val radius = size.minDimension * PREVIEW_EQUIPPED_GLOW_RADIUS_FACTOR
+                        if (radius > 0f) {
+                            drawCircle(
+                                brush =
+                                    Brush.radialGradient(
+                                        colors =
+                                            listOf(
+                                                spotlightColor.copy(alpha = PREVIEW_EQUIPPED_GLOW_ALPHA),
+                                                Color.Transparent,
+                                            ),
+                                        center = center,
+                                        radius = radius,
+                                    ),
+                                radius = radius,
+                                center = center,
+                            )
+                        }
+                    }
+                }.border(border = bayBorder, shape = bayShape)
+                .padding(horizontal = spacing.small, vertical = spacing.extraSmall),
         contentAlignment = Alignment.Center,
     ) {
         AssetProvider.CardPreview(
             shopItemId = itemId,
             hexColor = hexColor,
-            modifier = Modifier.fillMaxWidth(0.85f),
+            modifier = Modifier.fillMaxWidth(PREVIEW_CARD_WIDTH_FRACTION),
         )
     }
 }
@@ -455,6 +570,7 @@ private fun ShopItemInfo(
     description: String,
     modifier: Modifier = Modifier,
 ) {
+    val colors = PokerTheme.colors
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier,
@@ -462,7 +578,7 @@ private fun ShopItemInfo(
         Text(
             text = name,
             style = PokerTheme.typography.titleMedium,
-            color = PokerTheme.colors.ivory,
+            color = colors.ivory,
             // One line, shrinking on narrow phones, so every card in a row keeps the same height.
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -472,11 +588,11 @@ private fun ShopItemInfo(
         )
 
         if (description.isNotEmpty()) {
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(PokerTheme.spacing.extraSmall))
             Text(
                 text = description,
-                style = MaterialTheme.typography.labelMedium,
-                color = PokerTheme.colors.sage,
+                style = PokerTheme.typography.labelMedium,
+                color = colors.sage,
                 textAlign = TextAlign.Center,
             )
         }
@@ -490,14 +606,12 @@ private fun ShopActionButton(
     onEquip: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val colors = PokerTheme.colors
     when (shopItemState) {
         is ShopItemState.Equipped -> {
-            PokerButton(
+            ShopStatusBadge(
                 text = stringResource(Res.string.shop_item_active),
-                onClick = {},
-                enabled = false,
-                containerColor = PokerTheme.colors.bonusGreen.copy(alpha = 0.4f),
-                contentColor = Color.White,
+                isEquipped = true,
                 modifier = modifier,
             )
         }
@@ -505,16 +619,15 @@ private fun ShopActionButton(
             PokerButton(
                 text = stringResource(Res.string.shop_item_equip),
                 onClick = onEquip,
+                containerColor = colors.feltGreen,
+                contentColor = colors.champagneGold,
                 modifier = modifier,
             )
         }
         is ShopItemState.UnlockedFeature -> {
-            PokerButton(
+            ShopStatusBadge(
                 text = stringResource(Res.string.shop_item_unlocked),
-                onClick = {},
-                enabled = false,
-                containerColor = PokerTheme.colors.bonusGreen.copy(alpha = 0.4f),
-                contentColor = Color.White,
+                isEquipped = false,
                 modifier = modifier,
             )
         }
@@ -523,21 +636,82 @@ private fun ShopActionButton(
                 text = formatGrouped(shopItemState.price),
                 leadingIcon = ShopIcons.CasinoChip,
                 onClick = onBuy,
+                isPrimary = shopItemState.canAfford,
+                showSheen = shopItemState.canAfford,
+                containerColor = colors.mahoganyDark,
+                contentColor = if (shopItemState.canAfford) colors.onGold else colors.sage,
                 modifier = modifier,
-                contentColor = if (shopItemState.canAfford) PokerTheme.colors.goldenYellow else PokerTheme.colors.sage,
             )
         }
     }
 }
 
 @Composable
-private fun getCardBackgroundColor(shopItemState: ShopItemState): Color =
-    when (shopItemState) {
-        is ShopItemState.Equipped -> PokerTheme.colors.surface.copy(alpha = 0.95f)
-        is ShopItemState.Owned -> PokerTheme.colors.surface.copy(alpha = 0.85f)
-        is ShopItemState.UnlockedFeature -> PokerTheme.colors.surface.copy(alpha = 0.95f)
-        is ShopItemState.Locked -> PokerTheme.colors.surface
+private fun ShopStatusBadge(
+    text: String,
+    isEquipped: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val colors = PokerTheme.colors
+    val shape = PokerTheme.shapes.medium
+    val fillBrush =
+        Brush.verticalGradient(
+            colors =
+                if (isEquipped) {
+                    listOf(colors.feltGreenTop, colors.feltGreenDark)
+                } else {
+                    listOf(colors.feltGreen, colors.feltGreenDark)
+                },
+        )
+    val borderBrush =
+        Brush.verticalGradient(
+            colors =
+                if (isEquipped) {
+                    listOf(
+                        colors.champagneGold.copy(alpha = BADGE_BORDER_TOP_ALPHA),
+                        colors.goldenYellow.copy(alpha = BADGE_BORDER_BOTTOM_ALPHA),
+                    )
+                } else {
+                    listOf(
+                        colors.bonusGreen.copy(alpha = BADGE_BORDER_TOP_ALPHA),
+                        colors.goldenYellow.copy(alpha = BADGE_BORDER_BOTTOM_ALPHA),
+                    )
+                },
+        )
+    val iconTint = if (isEquipped) colors.goldenYellow else colors.bonusGreen
+    val textColor = if (isEquipped) colors.champagneGold else colors.ivory
+
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center,
+        modifier =
+            modifier
+                .height(ACTION_BUTTON_HEIGHT_DP.dp)
+                .clip(shape)
+                .background(fillBrush)
+                .border(
+                    width = STATUS_BADGE_BORDER_WIDTH_DP.dp,
+                    brush = borderBrush,
+                    shape = shape,
+                ).padding(horizontal = STATUS_BADGE_HORIZONTAL_PADDING_DP.dp),
+    ) {
+        Icon(
+            imageVector = ShopIcons.CheckCircle,
+            contentDescription = null,
+            tint = iconTint,
+            modifier = Modifier.size(STATUS_BADGE_ICON_SIZE_DP.dp),
+        )
+        Spacer(modifier = Modifier.width(STATUS_BADGE_ICON_GAP_DP.dp))
+        Text(
+            text = text,
+            style = PokerTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+            color = textColor,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f, fill = false),
+        )
     }
+}
 
 @Composable
 private fun ShopAdRewardCard(
@@ -545,40 +719,50 @@ private fun ShopAdRewardCard(
     onWatchAd: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val colors = PokerTheme.colors
+    val spacing = PokerTheme.spacing
+    val adBorder =
+        if (isAvailable) {
+            BorderStroke(
+                width = AD_AVAILABLE_BORDER_WIDTH_DP.dp,
+                brush =
+                    Brush.verticalGradient(
+                        colors =
+                            listOf(
+                                colors.bonusGreen.copy(alpha = AD_BORDER_TOP_ALPHA),
+                                colors.goldenYellow.copy(alpha = AD_BORDER_BOTTOM_ALPHA),
+                            ),
+                    ),
+            )
+        } else {
+            null
+        }
+
     AppCard(
         modifier =
             modifier
                 .fillMaxWidth()
                 .clickable(enabled = isAvailable) { onWatchAd() },
-        backgroundColor = PokerTheme.colors.surface.copy(alpha = 0.9f),
-        border = if (isAvailable) BorderStroke(1.dp, PokerTheme.colors.bonusGreen) else null,
+        border = adBorder,
     ) {
-        val spacing = PokerTheme.spacing
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(spacing.medium),
+            modifier = Modifier.fillMaxWidth(),
         ) {
-            Icon(
-                imageVector = ShopIcons.CasinoChip,
-                contentDescription = null,
-                tint =
-                    if (isAvailable) {
-                        PokerTheme.colors.goldenYellow
-                    } else {
-                        PokerTheme.colors.onSurface.copy(alpha = AD_ICON_DISABLED_ALPHA)
-                    },
-                modifier = Modifier.size(AD_ICON_SIZE_DP.dp),
-            )
-            Column {
+            AdRewardMedallion(isAvailable = isAvailable)
+
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = stringResource(Res.string.shop_ad_reward_title),
                     style = PokerTheme.typography.titleMedium,
-                    color = PokerTheme.colors.ivory,
+                    color = colors.ivory,
                 )
+                Spacer(modifier = Modifier.height(AD_TEXT_GAP_DP.dp))
                 Text(
                     text = stringResource(Res.string.shop_ad_reward_description),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = PokerTheme.colors.sage,
+                    style = PokerTheme.typography.labelMedium,
+                    color = colors.sage,
                 )
             }
         }
@@ -592,8 +776,57 @@ private fun ShopAdRewardCard(
                 ),
             onClick = onWatchAd,
             enabled = isAvailable,
-            modifier = Modifier.fillMaxWidth(),
             isPrimary = isAvailable,
+            showSheen = isAvailable,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+}
+
+@Composable
+private fun AdRewardMedallion(
+    isAvailable: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val colors = PokerTheme.colors
+    val medallionFill =
+        Brush.verticalGradient(
+            colors =
+                if (isAvailable) {
+                    listOf(colors.feltGreenTop, colors.feltGreenDark)
+                } else {
+                    listOf(colors.mahoganySurface, colors.mahoganyDark)
+                },
+        )
+    val medallionBorder =
+        if (isAvailable) {
+            brassMedallionBorder(AD_MEDALLION_BORDER_WIDTH_DP.dp)
+        } else {
+            BorderStroke(
+                width = AD_MEDALLION_BORDER_WIDTH_DP.dp,
+                color = colors.sage.copy(alpha = AD_ICON_DISABLED_ALPHA),
+            )
+        }
+
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier =
+            modifier
+                .size(AD_MEDALLION_SIZE_DP.dp)
+                .clip(CircleShape)
+                .background(medallionFill)
+                .border(border = medallionBorder, shape = CircleShape),
+    ) {
+        Icon(
+            imageVector = ShopIcons.CasinoChip,
+            contentDescription = null,
+            tint =
+                if (isAvailable) {
+                    colors.goldenYellow
+                } else {
+                    colors.sage.copy(alpha = AD_ICON_DISABLED_ALPHA)
+                },
+            modifier = Modifier.size(AD_ICON_SIZE_DP.dp),
         )
     }
 }
@@ -602,16 +835,46 @@ private fun ShopAdRewardCard(
 private const val SHOP_ITEM_MIN_WIDTH_DP = 148
 private const val SHOP_PADDING_DP = 16
 private const val SHOP_GAP_DP = 16
-private const val HEADER_TITLE_SP = 26
-private const val HEADER_TITLE_LINE_HEIGHT_SP = 32
-private const val HEADER_START_PADDING_DP = 10
-private const val BACK_BUTTON_SIZE_DP = 44
+private const val SHOP_CARD_PADDING_DP = 12
+private const val SHOP_CARD_SECTION_GAP_DP = 12
+private const val BANKROLL_PILL_HEIGHT_DP = 42
+private const val BANKROLL_PILL_HORIZONTAL_PADDING_DP = 12
+private const val BANKROLL_PILL_GAP_DP = 6
+private const val BANKROLL_ICON_SIZE_DP = 19
+private const val SNACKBAR_CORNER_RADIUS_DP = 16
+private const val SNACKBAR_INNER_INSET_DP = 3
+private const val SNACKBAR_ELEVATION_DP = 10
+private const val SNACKBAR_VERTICAL_PADDING_DP = 14
+private const val SNACKBAR_ICON_SIZE_DP = 20
+private const val EQUIPPED_BORDER_WIDTH_DP = 2f
+private const val UNLOCKED_BORDER_WIDTH_DP = 1.5f
+private const val UNLOCKED_BORDER_TOP_ALPHA = 0.65f
+private const val UNLOCKED_BORDER_BOTTOM_ALPHA = 0.35f
+private const val PREVIEW_BAY_BORDER_WIDTH_DP = 1f
+private const val PREVIEW_BAY_BORDER_ALPHA = 0.24f
+private const val PREVIEW_BAY_EQUIPPED_BORDER_ALPHA = 0.48f
+private const val PREVIEW_BAY_TOP_SHADOW_DP = 10
+private const val PREVIEW_EQUIPPED_GLOW_RADIUS_FACTOR = 0.65f
+private const val PREVIEW_EQUIPPED_GLOW_ALPHA = 0.16f
+private const val PREVIEW_CARD_WIDTH_FRACTION = 0.82f
+private const val ACTION_BUTTON_HEIGHT_DP = 56
+private const val STATUS_BADGE_BORDER_WIDTH_DP = 1.25f
+private const val STATUS_BADGE_HORIZONTAL_PADDING_DP = 10
+private const val STATUS_BADGE_ICON_SIZE_DP = 18
+private const val STATUS_BADGE_ICON_GAP_DP = 6
+private const val BADGE_BORDER_TOP_ALPHA = 0.7f
+private const val BADGE_BORDER_BOTTOM_ALPHA = 0.4f
 private const val NAME_MIN_SP = 12
 private const val NAME_MAX_SP = 16
-private const val AD_ICON_SIZE_DP = 48
-private const val AD_ICON_DISABLED_ALPHA = 0.3f
+private const val AD_AVAILABLE_BORDER_WIDTH_DP = 1.5f
+private const val AD_BORDER_TOP_ALPHA = 0.75f
+private const val AD_BORDER_BOTTOM_ALPHA = 0.45f
+private const val AD_MEDALLION_SIZE_DP = 48
+private const val AD_MEDALLION_BORDER_WIDTH_DP = 1f
+private const val AD_ICON_SIZE_DP = 26
+private const val AD_ICON_DISABLED_ALPHA = 0.35f
+private const val AD_TEXT_GAP_DP = 2
 private const val SECTION_HEADER_TOP_PADDING_DP = 8
-private const val SECTION_LABEL_LETTER_SPACING_EM = 0.08f
 private const val SHOP_SECTION_FACES_KEY = "section_card_faces"
 private const val SHOP_SECTION_BACKS_KEY = "section_card_backs"
 private const val SHOP_SECTION_UPGRADES_KEY = "section_upgrades"

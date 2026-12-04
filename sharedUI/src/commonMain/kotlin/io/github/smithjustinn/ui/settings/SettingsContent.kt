@@ -1,6 +1,6 @@
 package io.github.smithjustinn.ui.settings
 
-import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -26,15 +26,12 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -43,21 +40,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import io.github.smithjustinn.di.LocalAppGraph
 import io.github.smithjustinn.resources.Res
-import io.github.smithjustinn.resources.back_content_description
 import io.github.smithjustinn.resources.settings
 import io.github.smithjustinn.resources.settings_appearance
 import io.github.smithjustinn.resources.settings_card_back_style
@@ -84,10 +80,13 @@ import io.github.smithjustinn.services.HapticFeedbackType
 import io.github.smithjustinn.theme.PokerTheme
 import io.github.smithjustinn.ui.components.AppCard
 import io.github.smithjustinn.ui.components.AppIcons
-import io.github.smithjustinn.ui.components.AuroraEffect
+import io.github.smithjustinn.ui.components.BrassHairlineDivider
+import io.github.smithjustinn.ui.components.ParlorBackdrop
+import io.github.smithjustinn.ui.components.ParlorSectionHeader
+import io.github.smithjustinn.ui.components.ParlorTopBar
 import io.github.smithjustinn.ui.components.PokerButton
-import io.github.smithjustinn.ui.components.pokerBackground
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.roundToInt
 
 @Composable
 fun SettingsContent(
@@ -98,19 +97,21 @@ fun SettingsContent(
     val state by component.state.collectAsState()
     val audioService = graph.audioService
 
-    Box(
-        modifier =
-            modifier
-                .fillMaxSize()
-                .pokerBackground(),
-    ) {
-        AuroraEffect(
-            modifier = Modifier.align(Alignment.BottomCenter),
-        )
-
+    ParlorBackdrop(modifier = modifier) {
         Scaffold(
             containerColor = Color.Transparent,
-            topBar = { SettingsTopBar(audioService, component) },
+            topBar = {
+                ParlorTopBar(
+                    title = stringResource(Res.string.settings),
+                    onBackClick = component::onBack,
+                    modifier =
+                        Modifier.windowInsetsPadding(
+                            WindowInsets.safeDrawing.only(
+                                WindowInsetsSides.Top + WindowInsetsSides.Horizontal,
+                            ),
+                        ),
+                )
+            },
         ) { padding ->
             Box(modifier = Modifier.fillMaxSize().padding(padding)) {
                 Column(
@@ -119,72 +120,30 @@ fun SettingsContent(
                             .fillMaxSize()
                             .verticalScroll(rememberScrollState())
                             .padding(
-                                start = SCREEN_PADDING_DP.dp,
-                                end = SCREEN_PADDING_DP.dp,
+                                start = PokerTheme.spacing.medium,
+                                end = PokerTheme.spacing.medium,
                                 top = PokerTheme.spacing.small,
                                 bottom = PokerTheme.spacing.large,
-                            ).widthIn(max = MAX_CONTENT_WIDTH_DP.dp)
-                            .align(Alignment.TopCenter),
+                            ),
+                    horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(PokerTheme.spacing.medium),
                 ) {
-                    SettingsAppearanceSection(state, audioService, component)
-                    SettingsGameplaySection(state, audioService, component)
+                    val sectionModifier = Modifier.widthIn(max = MAX_CONTENT_WIDTH_DP.dp)
+                    SettingsAppearanceSection(
+                        state = state,
+                        audioService = audioService,
+                        component = component,
+                        modifier = sectionModifier,
+                    )
+                    SettingsGameplaySection(
+                        state = state,
+                        audioService = audioService,
+                        component = component,
+                        modifier = sectionModifier,
+                    )
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun SettingsTopBar(
-    audioService: AudioService,
-    component: SettingsComponent,
-) {
-    val hapticsService = LocalAppGraph.current.hapticsService
-    val colors = PokerTheme.colors
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .windowInsetsPadding(
-                    WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
-                ).padding(
-                    start = HEADER_START_PADDING_DP.dp,
-                    end = SCREEN_PADDING_DP.dp,
-                    top = PokerTheme.spacing.small,
-                    bottom = PokerTheme.spacing.small,
-                ),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(PokerTheme.spacing.small),
-    ) {
-        val backDesc = stringResource(Res.string.back_content_description)
-        IconButton(
-            onClick = {
-                hapticsService.performHapticFeedback(HapticFeedbackType.LIGHT)
-                audioService.playEffect(AudioService.SoundEffect.CLICK)
-                component.onBack()
-            },
-            modifier =
-                Modifier
-                    .size(BACK_BUTTON_SIZE_DP.dp)
-                    .semantics { contentDescription = backDesc },
-        ) {
-            Icon(
-                imageVector = AppIcons.ChevronLeft,
-                contentDescription = null,
-                tint = colors.ivory,
-            )
-        }
-        Text(
-            text = stringResource(Res.string.settings),
-            style =
-                PokerTheme.typography.headlineSmall.copy(
-                    fontSize = HEADER_TITLE_SP.sp,
-                    lineHeight = HEADER_TITLE_LINE_HEIGHT_SP.sp,
-                ),
-            color = colors.ivory,
-            modifier = Modifier.semantics { heading() },
-        )
     }
 }
 
@@ -193,13 +152,17 @@ private fun SettingsAppearanceSection(
     state: SettingsUIState,
     audioService: AudioService,
     component: SettingsComponent,
+    modifier: Modifier = Modifier,
 ) {
     val hapticsService = LocalAppGraph.current.hapticsService
     val playFeedback = {
         hapticsService.performHapticFeedback(HapticFeedbackType.LIGHT)
         audioService.playEffect(AudioService.SoundEffect.CLICK)
     }
-    SettingsSection(title = stringResource(Res.string.settings_appearance)) {
+    SettingsSection(
+        title = stringResource(Res.string.settings_appearance),
+        modifier = modifier,
+    ) {
         CosmeticPicker(
             title = stringResource(Res.string.settings_card_back_style),
             options = state.cardBacks,
@@ -209,7 +172,7 @@ private fun SettingsAppearanceSection(
             },
         )
 
-        SettingsHairline()
+        BrassHairlineDivider()
 
         CosmeticPicker(
             title = stringResource(Res.string.settings_symbol_style),
@@ -221,7 +184,7 @@ private fun SettingsAppearanceSection(
         )
 
         if (state.isFourColorUnlocked) {
-            SettingsHairline()
+            BrassHairlineDivider()
             SettingsToggle(
                 title = stringResource(Res.string.settings_four_color_deck),
                 description = stringResource(Res.string.settings_four_color_deck_desc),
@@ -234,7 +197,7 @@ private fun SettingsAppearanceSection(
         }
 
         if (state.isThirdEyeUnlocked) {
-            SettingsHairline()
+            BrassHairlineDivider()
             SettingsToggle(
                 title = stringResource(Res.string.settings_enable_third_eye),
                 description = stringResource(Res.string.settings_enable_third_eye_desc),
@@ -247,7 +210,7 @@ private fun SettingsAppearanceSection(
         }
 
         if (state.isHeatShieldUnlocked) {
-            SettingsHairline()
+            BrassHairlineDivider()
             SettingsToggle(
                 title = stringResource(Res.string.settings_enable_heat_shield),
                 description = stringResource(Res.string.settings_enable_heat_shield_desc),
@@ -266,13 +229,17 @@ private fun SettingsGameplaySection(
     state: SettingsUIState,
     audioService: AudioService,
     component: SettingsComponent,
+    modifier: Modifier = Modifier,
 ) {
     val hapticsService = LocalAppGraph.current.hapticsService
     val playFeedback = {
         hapticsService.performHapticFeedback(HapticFeedbackType.LIGHT)
         audioService.playEffect(AudioService.SoundEffect.CLICK)
     }
-    SettingsSection(title = stringResource(Res.string.settings_gameplay_audio)) {
+    SettingsSection(
+        title = stringResource(Res.string.settings_gameplay_audio),
+        modifier = modifier,
+    ) {
         AudioSetting(
             title = stringResource(Res.string.settings_sound_effects),
             description = stringResource(Res.string.settings_sound_effects_desc),
@@ -285,7 +252,7 @@ private fun SettingsGameplaySection(
             onVolumeChange = { component.setSoundVolume(it) },
         )
 
-        SettingsHairline()
+        BrassHairlineDivider()
 
         AudioSetting(
             title = stringResource(Res.string.settings_game_music),
@@ -299,7 +266,7 @@ private fun SettingsGameplaySection(
             onVolumeChange = { component.setMusicVolume(it) },
         )
 
-        SettingsHairline()
+        BrassHairlineDivider()
 
         SettingsToggle(
             title = stringResource(Res.string.settings_enable_peek),
@@ -311,7 +278,7 @@ private fun SettingsGameplaySection(
             },
         )
 
-        SettingsHairline()
+        BrassHairlineDivider()
 
         ResetWalkthroughRow(
             enabled = state.isWalkthroughCompleted,
@@ -324,19 +291,18 @@ private fun SettingsGameplaySection(
     }
 }
 
-/** An uppercase gold label above a raised panel whose rows are evenly spaced. */
+/** A Speakeasy parlor section header above a mahogany panel whose rows are evenly spaced. */
 @Composable
 private fun SettingsSection(
     title: String,
+    modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(SECTION_LABEL_GAP_DP.dp)) {
-        Text(
-            text = title.uppercase(),
-            style = PokerTheme.typography.labelMedium.copy(letterSpacing = LABEL_LETTER_SPACING_EM.em),
-            color = PokerTheme.colors.goldenYellow,
-            modifier = Modifier.semantics { heading() },
-        )
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(SECTION_LABEL_GAP_DP.dp),
+    ) {
+        ParlorSectionHeader(title = title)
         AppCard {
             Column(
                 verticalArrangement = Arrangement.spacedBy(PANEL_ROW_GAP_DP.dp),
@@ -344,14 +310,6 @@ private fun SettingsSection(
             )
         }
     }
-}
-
-@Composable
-private fun SettingsHairline() {
-    HorizontalDivider(
-        thickness = 1.dp,
-        color = PokerTheme.colors.ivory.copy(alpha = HAIRLINE_ALPHA),
-    )
 }
 
 @Composable
@@ -401,7 +359,7 @@ private fun ResetWalkthroughRow(
             onClick = onReset,
             modifier = Modifier.height(RESET_BUTTON_HEIGHT_DP.dp),
             enabled = enabled,
-            containerColor = Color.Transparent,
+            isPrimary = false,
         )
     }
 }
@@ -461,7 +419,7 @@ private fun VolumeSlider(
         Icon(
             imageVector = volumeIcon,
             contentDescription = null,
-            tint = colors.goldenYellow,
+            tint = if (value > 0f) colors.champagneGold else colors.sage,
             modifier = Modifier.size(VOLUME_ICON_SIZE_DP.dp),
         )
         // material3 1.5 only accepts a custom thumb and track through the SliderState overload;
@@ -476,17 +434,17 @@ private fun VolumeSlider(
                     .weight(1f)
                     .semantics { contentDescription = label },
             thumb = { VolumeThumb() },
-            track = { sliderState -> VolumeTrack(fraction = sliderState.value.coerceIn(0f, 1f)) },
+            track = { currentState -> VolumeTrack(fraction = currentState.value.coerceIn(0f, 1f)) },
         )
         Text(
-            text = stringResource(Res.string.settings_percentage_format, (value * PERCENT).toInt()),
+            text = stringResource(Res.string.settings_percentage_format, (value * PERCENT).roundToInt()),
             style =
                 PokerTheme.typography.labelMedium.copy(
                     fontFamily = PokerTheme.fonts.mono,
                     fontWeight = FontWeight.Medium,
                     fontSize = VOLUME_READOUT_SP.sp,
                 ),
-            color = colors.sageLight,
+            color = colors.champagneGold,
             textAlign = TextAlign.End,
             maxLines = 1,
             modifier = Modifier.width(VOLUME_READOUT_WIDTH_DP.dp),
@@ -496,29 +454,94 @@ private fun VolumeSlider(
 
 @Composable
 private fun VolumeThumb() {
+    val colors = PokerTheme.colors
+    val thumbFill =
+        Brush.verticalGradient(
+            colors = listOf(colors.ivory, colors.champagneGold),
+        )
+    val thumbRim =
+        Brush.verticalGradient(
+            colors =
+                listOf(
+                    colors.champagneGold,
+                    colors.bronzeShadow.copy(alpha = THUMB_RIM_BOTTOM_ALPHA),
+                ),
+        )
+
     Box(
         modifier =
             Modifier
                 .size(SLIDER_THUMB_SIZE_DP.dp)
                 .shadow(SLIDER_THUMB_ELEVATION_DP.dp, CircleShape)
-                .background(PokerTheme.colors.ivory, CircleShape),
+                .clip(CircleShape)
+                .background(thumbFill)
+                .drawBehind {
+                    val glintCenter = Offset(size.width / 2f, size.height * THUMB_GLINT_Y_FACTOR)
+                    val glintRadius = size.minDimension * THUMB_GLINT_RADIUS_FACTOR
+                    drawCircle(
+                        brush =
+                            Brush.radialGradient(
+                                colors = listOf(colors.ivory.copy(alpha = THUMB_GLINT_ALPHA), Color.Transparent),
+                                center = glintCenter,
+                                radius = glintRadius,
+                            ),
+                        radius = glintRadius,
+                        center = glintCenter,
+                    )
+                    drawCircle(
+                        color = colors.goldDeep.copy(alpha = THUMB_PIP_ALPHA),
+                        radius = THUMB_PIP_RADIUS_DP.dp.toPx(),
+                        center = center,
+                    )
+                }.border(width = THUMB_RIM_WIDTH_DP.dp, brush = thumbRim, shape = CircleShape),
     )
 }
 
 @Composable
 private fun VolumeTrack(fraction: Float) {
     val colors = PokerTheme.colors
-    val activeColor = colors.goldenYellow
+    val recessedTrackFill =
+        Brush.verticalGradient(
+            colors = listOf(colors.mahoganyDark, colors.feltGreenDark),
+        )
+    val activeBrassFill =
+        Brush.verticalGradient(
+            colors = listOf(colors.champagneGold, colors.goldenYellow, colors.goldDeep),
+        )
+    val trackBorder =
+        Brush.verticalGradient(
+            colors =
+                listOf(
+                    colors.goldenYellow.copy(alpha = TRACK_BORDER_TOP_ALPHA),
+                    colors.goldDeep.copy(alpha = TRACK_BORDER_BOTTOM_ALPHA),
+                ),
+        )
+
     Box(
         modifier =
             Modifier
                 .fillMaxWidth()
                 .height(SLIDER_TRACK_HEIGHT_DP.dp)
                 .clip(CircleShape)
-                .background(colors.feltGreenDark)
+                .background(recessedTrackFill)
                 .drawBehind {
-                    drawRect(color = activeColor, size = Size(size.width * fraction, size.height))
-                },
+                    val shadowHeight = size.height * TRACK_SHADOW_HEIGHT_FACTOR
+                    drawRect(
+                        brush =
+                            Brush.verticalGradient(
+                                colors = listOf(colors.tableShadow, Color.Transparent),
+                                startY = 0f,
+                                endY = shadowHeight,
+                            ),
+                        size = Size(size.width, shadowHeight),
+                    )
+                    if (fraction > 0f) {
+                        drawRect(
+                            brush = activeBrassFill,
+                            size = Size(size.width * fraction, size.height),
+                        )
+                    }
+                }.border(width = 1.dp, brush = trackBorder, shape = CircleShape),
     )
 }
 
@@ -555,50 +578,125 @@ private fun SettingsToggle(
 @Composable
 private fun SettingsSwitch(checked: Boolean) {
     val colors = PokerTheme.colors
-    // Kept as a State and read during placement, so the slide never recomposes the switch.
-    val thumbOffset =
-        animateDpAsState(
-            targetValue = if (checked) SWITCH_THUMB_TRAVEL_DP.dp else 0.dp,
-            label = "switchThumbOffset",
+    // Kept as a State and read during placement/draw, so the slide never recomposes the switch.
+    val checkedProgress =
+        animateFloatAsState(
+            targetValue = if (checked) 1f else 0f,
+            label = "switchProgress",
         )
+    val recessedTrackFill =
+        Brush.verticalGradient(
+            colors = listOf(colors.mahoganyDark, colors.feltGreenDark),
+        )
+    val activeBrassFill =
+        Brush.verticalGradient(
+            colors = listOf(colors.champagneGold, colors.goldenYellow, colors.goldDeep),
+        )
+    val trackBorder =
+        if (checked) {
+            Brush.verticalGradient(
+                colors =
+                    listOf(
+                        colors.champagneGold.copy(alpha = SWITCH_ON_BORDER_TOP_ALPHA),
+                        colors.bronzeShadow.copy(alpha = SWITCH_ON_BORDER_BOTTOM_ALPHA),
+                    ),
+            )
+        } else {
+            Brush.verticalGradient(
+                colors =
+                    listOf(
+                        colors.goldenYellow.copy(alpha = SWITCH_OFF_BORDER_TOP_ALPHA),
+                        colors.goldDeep.copy(alpha = SWITCH_OFF_BORDER_BOTTOM_ALPHA),
+                    ),
+            )
+        }
+    val thumbFill =
+        if (checked) {
+            Brush.verticalGradient(colors = listOf(colors.ivory, colors.champagneGold))
+        } else {
+            Brush.verticalGradient(
+                colors =
+                    listOf(
+                        colors.ivory.copy(alpha = SWITCH_OFF_THUMB_TOP_ALPHA),
+                        colors.sageLight,
+                    ),
+            )
+        }
+    val thumbRim =
+        if (checked) {
+            Brush.verticalGradient(
+                colors =
+                    listOf(
+                        colors.champagneGold,
+                        colors.bronzeShadow.copy(alpha = SWITCH_ON_THUMB_RIM_ALPHA),
+                    ),
+            )
+        } else {
+            Brush.verticalGradient(
+                colors =
+                    listOf(
+                        colors.ivory.copy(alpha = SWITCH_OFF_THUMB_RIM_TOP_ALPHA),
+                        colors.goldDeep.copy(alpha = SWITCH_OFF_THUMB_RIM_BOTTOM_ALPHA),
+                    ),
+            )
+        }
 
     Box(
         modifier =
             Modifier
                 .size(width = SWITCH_WIDTH_DP.dp, height = SWITCH_HEIGHT_DP.dp)
                 .clip(CircleShape)
-                .background(if (checked) colors.goldenYellow else colors.feltGreenDark)
-                .then(
-                    if (checked) {
-                        Modifier
-                    } else {
-                        Modifier.border(1.dp, colors.ivory.copy(alpha = SWITCH_OFF_BORDER_ALPHA), CircleShape)
-                    },
-                ).padding(SWITCH_PADDING_DP.dp),
+                .background(recessedTrackFill)
+                .drawBehind {
+                    val shadowHeight = size.height * TRACK_SHADOW_HEIGHT_FACTOR
+                    drawRect(
+                        brush =
+                            Brush.verticalGradient(
+                                colors = listOf(colors.tableShadow, Color.Transparent),
+                                startY = 0f,
+                                endY = shadowHeight,
+                            ),
+                        size = Size(size.width, shadowHeight),
+                    )
+                    val progress = checkedProgress.value
+                    if (progress > 0f) {
+                        drawRect(brush = activeBrassFill, alpha = progress)
+                    }
+                }.border(width = 1.dp, brush = trackBorder, shape = CircleShape)
+                .padding(SWITCH_PADDING_DP.dp),
         contentAlignment = Alignment.CenterStart,
     ) {
         Box(
             modifier =
                 Modifier
-                    .offset { IntOffset(thumbOffset.value.roundToPx(), 0) }
+                    .offset { IntOffset((checkedProgress.value * SWITCH_THUMB_TRAVEL_DP.dp.toPx()).roundToInt(), 0) }
                     .size(SWITCH_THUMB_SIZE_DP.dp)
-                    .background(if (checked) colors.onGold else colors.sage, CircleShape),
+                    .shadow(SWITCH_THUMB_ELEVATION_DP.dp, CircleShape)
+                    .clip(CircleShape)
+                    .background(thumbFill)
+                    .drawBehind {
+                        val glintCenter = Offset(size.width / 2f, size.height * THUMB_GLINT_Y_FACTOR)
+                        val glintRadius = size.minDimension * THUMB_GLINT_RADIUS_FACTOR
+                        drawCircle(
+                            brush =
+                                Brush.radialGradient(
+                                    colors = listOf(colors.ivory.copy(alpha = THUMB_GLINT_ALPHA), Color.Transparent),
+                                    center = glintCenter,
+                                    radius = glintRadius,
+                                ),
+                            radius = glintRadius,
+                            center = glintCenter,
+                        )
+                    }.border(width = SWITCH_THUMB_RIM_WIDTH_DP.dp, brush = thumbRim, shape = CircleShape),
         )
     }
 }
 
-private const val SCREEN_PADDING_DP = 20
 private const val MAX_CONTENT_WIDTH_DP = 600
-private const val HEADER_START_PADDING_DP = 10
-private const val BACK_BUTTON_SIZE_DP = 44
-private const val HEADER_TITLE_SP = 26
-private const val HEADER_TITLE_LINE_HEIGHT_SP = 32
 
 private const val SECTION_LABEL_GAP_DP = 10
-private const val LABEL_LETTER_SPACING_EM = 0.08f
 private const val PANEL_ROW_GAP_DP = 14
 private const val ROW_GAP_DP = 12
-private const val HAIRLINE_ALPHA = 0.1f
 private const val ROW_TITLE_SP = 15
 private const val ROW_DESCRIPTION_SP = 13
 private const val ROW_DESCRIPTION_LINE_HEIGHT_SP = 18
@@ -609,13 +707,34 @@ private const val PERCENT = 100
 private const val VOLUME_ICON_SIZE_DP = 18
 private const val VOLUME_READOUT_SP = 13
 private const val VOLUME_READOUT_WIDTH_DP = 44
-private const val SLIDER_TRACK_HEIGHT_DP = 6
+private const val SLIDER_TRACK_HEIGHT_DP = 8
 private const val SLIDER_THUMB_SIZE_DP = 22
-private const val SLIDER_THUMB_ELEVATION_DP = 3
+private const val SLIDER_THUMB_ELEVATION_DP = 4
+
+private const val TRACK_BORDER_TOP_ALPHA = 0.36f
+private const val TRACK_BORDER_BOTTOM_ALPHA = 0.20f
+private const val TRACK_SHADOW_HEIGHT_FACTOR = 0.5f
+
+private const val THUMB_RIM_WIDTH_DP = 1.5f
+private const val THUMB_RIM_BOTTOM_ALPHA = 0.72f
+private const val THUMB_GLINT_Y_FACTOR = 0.30f
+private const val THUMB_GLINT_RADIUS_FACTOR = 0.48f
+private const val THUMB_GLINT_ALPHA = 0.65f
+private const val THUMB_PIP_RADIUS_DP = 2.5f
+private const val THUMB_PIP_ALPHA = 0.42f
 
 private const val SWITCH_WIDTH_DP = 52
 private const val SWITCH_HEIGHT_DP = 32
 private const val SWITCH_PADDING_DP = 4
 private const val SWITCH_THUMB_SIZE_DP = 24
 private const val SWITCH_THUMB_TRAVEL_DP = 20
-private const val SWITCH_OFF_BORDER_ALPHA = 0.35f
+private const val SWITCH_THUMB_ELEVATION_DP = 3
+private const val SWITCH_THUMB_RIM_WIDTH_DP = 1.25f
+private const val SWITCH_ON_BORDER_TOP_ALPHA = 0.85f
+private const val SWITCH_ON_BORDER_BOTTOM_ALPHA = 0.65f
+private const val SWITCH_OFF_BORDER_TOP_ALPHA = 0.34f
+private const val SWITCH_OFF_BORDER_BOTTOM_ALPHA = 0.18f
+private const val SWITCH_OFF_THUMB_TOP_ALPHA = 0.92f
+private const val SWITCH_ON_THUMB_RIM_ALPHA = 0.75f
+private const val SWITCH_OFF_THUMB_RIM_TOP_ALPHA = 0.45f
+private const val SWITCH_OFF_THUMB_RIM_BOTTOM_ALPHA = 0.30f
