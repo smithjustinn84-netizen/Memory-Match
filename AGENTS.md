@@ -18,6 +18,7 @@ Entry point for coding agents (Claude Code, Gemini, Antigravity, Jules). Read th
 | Scoring and economy numbers | [docs/balance/README.md](docs/balance/README.md) |
 | Architecture decisions | [docs/adr/README.md](docs/adr/README.md) |
 | Setup for people | [ONBOARDING.md](ONBOARDING.md) |
+| Play internal releases, signing secrets | [docs/RELEASING.md](docs/RELEASING.md) |
 
 Versions live in `gradle/libs.versions.toml`; lint limits in `config/detekt/detekt.yml` and `.editorconfig`. Read them there rather than trusting a number copied into a doc.
 
