@@ -41,12 +41,15 @@ private const val SHADOW_SPOT_ALPHA = 0.6f
 private const val RIM_LIGHT_THRESHOLD = 0.1f
 private const val BORDER_SIZE_MULTIPLIER = 2f
 private const val FACE_EDGE_ALPHA = 0.12f
+private const val FACE_INNER_FRAME_INSET_DP = 3f
+private const val FACE_INNER_FRAME_STROKE_DP = 0.75f
+private const val FACE_INNER_FRAME_ALPHA = 0.26f
 
 private const val SLOT_STROKE_DP = 1.5f
 private const val SLOT_DASH_DP = 5
 private const val SLOT_GAP_DP = 4
-private const val SLOT_OUTLINE_ALPHA = 0.24f
-private const val SLOT_FILL_ALPHA = 0.35f
+private const val SLOT_OUTLINE_ALPHA = 0.22f
+private const val SLOT_FILL_ALPHA = 0.40f
 
 private const val BADGE_SIZE_DP = 20
 private const val BADGE_OVERHANG_DP = 6
@@ -117,6 +120,22 @@ fun Modifier.cardBorder(
                 }
 
             drawInsetCardStroke(color = color, width = width.toPx())
+
+            if (!visualState.isRecentlyMatched && !visualState.isError) {
+                val insetPx = FACE_INNER_FRAME_INSET_DP.dp.toPx()
+                val innerRadiusPx = (CARD_CORNER_RADIUS_DP - FACE_INNER_FRAME_INSET_DP).dp.toPx().coerceAtLeast(0f)
+                val innerWidth = (size.width - insetPx * 2f).coerceAtLeast(0f)
+                val innerHeight = (size.height - insetPx * 2f).coerceAtLeast(0f)
+                if (innerWidth > 0f && innerHeight > 0f) {
+                    drawRoundRect(
+                        color = primaryColor.copy(alpha = FACE_INNER_FRAME_ALPHA),
+                        topLeft = Offset(insetPx, insetPx),
+                        size = Size(innerWidth, innerHeight),
+                        cornerRadius = CornerRadius(innerRadiusPx, innerRadiusPx),
+                        style = Stroke(width = FACE_INNER_FRAME_STROKE_DP.dp.toPx()),
+                    )
+                }
+            }
         } else {
             // The back paints its own card-stock border; this only adds the rim light mid-flip.
             val rimLightAlpha = (1f - abs(currentRotation - HALF_ROTATION) / HALF_ROTATION).coerceIn(0f, 1f)
@@ -132,10 +151,10 @@ fun Modifier.cardBorder(
     }
 }
 
-/** The dashed outline left on the felt where a matched pair has been cleared. */
+/** The dashed brass-inlaid bay left on the felt where a matched pair has been cleared. */
 @Composable
 internal fun EmptyCardSlot(modifier: Modifier = Modifier) {
-    val outline = PokerTheme.colors.ivory.copy(alpha = SLOT_OUTLINE_ALPHA)
+    val outline = PokerTheme.colors.goldenYellow.copy(alpha = SLOT_OUTLINE_ALPHA)
     val fill = PokerTheme.colors.feltGreenDark.copy(alpha = SLOT_FILL_ALPHA)
 
     Spacer(

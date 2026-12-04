@@ -1,8 +1,10 @@
 package io.github.smithjustinn.ui.game
 
+import androidx.compose.runtime.Immutable
 import io.github.smithjustinn.domain.models.CardTheme
 import io.github.smithjustinn.domain.models.MemoryGameState
 
+@Immutable
 data class GameUIState(
     val game: MemoryGameState = MemoryGameState(),
     val elapsedTimeSeconds: Long = 0,

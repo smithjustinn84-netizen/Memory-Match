@@ -2,15 +2,8 @@ package io.github.smithjustinn.ui.start
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -20,7 +13,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -28,7 +20,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -44,26 +35,15 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInRoot
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
@@ -83,10 +63,11 @@ import io.github.smithjustinn.services.HapticsService
 import io.github.smithjustinn.theme.PokerTheme
 import io.github.smithjustinn.ui.components.AdaptiveDensity
 import io.github.smithjustinn.ui.components.AppIcons
+import io.github.smithjustinn.ui.components.BrassMedallionButton
+import io.github.smithjustinn.ui.components.BrassMedallionPill
 import io.github.smithjustinn.ui.components.CardRoomBackdropState
 import io.github.smithjustinn.ui.components.CardRoomTableBackground
 import io.github.smithjustinn.ui.components.ShopIcons
-import io.github.smithjustinn.ui.extensions.pokerClickable
 import io.github.smithjustinn.ui.splash.SplashCue
 import io.github.smithjustinn.ui.splash.SplashCurtainOverlay
 import io.github.smithjustinn.ui.splash.SplashTimeline
@@ -111,14 +92,6 @@ private const val MEDALLION_COMPACT_SIZE_DP = 40
 private const val MEDALLION_COMPACT_GAP_DP = 6
 private const val COMPACT_TOP_BAR_WIDTH_DP = 380
 private const val MEDALLION_ICON_SIZE_DP = 21
-private const val MEDALLION_BORDER_WIDTH_DP = 1.5f
-private const val MEDALLION_TOP_BORDER_ALPHA = 0.55f
-private const val MEDALLION_BOTTOM_BORDER_ALPHA = 0.35f
-private const val MEDALLION_SPECULAR_ALPHA = 0.52f
-private const val MEDALLION_SPECULAR_STROKE_DP = 1f
-private const val MEDALLION_SPECULAR_FADE_STOP = 0.45f
-private const val MEDALLION_SHADOW_DP = 4
-private const val MEDALLION_PRESS_SCALE = 0.93f
 private const val PILL_START_PADDING_DP = 12
 private const val PILL_ICON_SIZE_DP = 19
 private const val PILL_CONTENT_GAP_DP = 6
@@ -650,17 +623,19 @@ private fun StartTopActions(
         }
 
         Row(horizontalArrangement = Arrangement.spacedBy(clusterGap)) {
-            MedallionIcon(
+            BrassMedallionButton(
                 icon = AppIcons.Trophy,
+                contentDescription = stringResource(Res.string.stats),
                 onClick = actions.onStatsClick,
                 size = medallionSize,
-                contentDescription = stringResource(Res.string.stats),
+                iconSize = MEDALLION_ICON_SIZE_DP.dp,
             )
-            MedallionIcon(
+            BrassMedallionButton(
                 icon = AppIcons.Settings,
+                contentDescription = stringResource(Res.string.settings),
                 onClick = actions.onSettingsClick,
                 size = medallionSize,
-                contentDescription = stringResource(Res.string.settings),
+                iconSize = MEDALLION_ICON_SIZE_DP.dp,
             )
             MusicToggleMedallion(
                 isMusicEnabled = isMusicEnabled,
@@ -668,106 +643,16 @@ private fun StartTopActions(
                 size = medallionSize,
             )
             if (isDebugMenuAvailable) {
-                MedallionIcon(
+                BrassMedallionButton(
                     icon = AppIcons.VisibilityOff,
+                    contentDescription = stringResource(Res.string.debug),
                     onClick = actions.onDebugClick,
                     size = medallionSize,
+                    iconSize = MEDALLION_ICON_SIZE_DP.dp,
                     tint = PokerTheme.colors.tacticalRed,
-                    contentDescription = stringResource(Res.string.debug),
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun BeveledBrassChrome(
-    onClick: () -> Unit,
-    contentDescription: String?,
-    modifier: Modifier = Modifier,
-    content: @Composable () -> Unit,
-) {
-    val colors = PokerTheme.colors
-    val interactionSource = remember { MutableInteractionSource() }
-    val isPressed by interactionSource.collectIsPressedAsState()
-    val pressScale =
-        animateFloatAsState(
-            targetValue = if (isPressed) MEDALLION_PRESS_SCALE else 1f,
-            animationSpec = spring(stiffness = Spring.StiffnessMedium),
-            label = "medallionPressScale",
-        )
-    val fillBrush =
-        Brush.linearGradient(
-            colors = listOf(colors.feltGreenTop, colors.feltGreenDark),
-        )
-    val border = medallionBorder()
-    val champagne = colors.champagneGold
-
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier =
-            modifier
-                .graphicsLayer {
-                    val scale = pressScale.value
-                    scaleX = scale
-                    scaleY = scale
-                }.shadow(elevation = MEDALLION_SHADOW_DP.dp, shape = CircleShape)
-                .clip(CircleShape)
-                .background(fillBrush)
-                .drawBehind {
-                    // A highlight that follows the upper rim just inside the border, so it shows on
-                    // round medallions as well as on the pill.
-                    val strokePx = MEDALLION_SPECULAR_STROKE_DP.dp.toPx()
-                    val inset = MEDALLION_BORDER_WIDTH_DP.dp.toPx() + strokePx / 2f
-                    val rimHeight = size.height - inset * 2f
-                    drawRoundRect(
-                        brush =
-                            Brush.verticalGradient(
-                                0f to champagne.copy(alpha = MEDALLION_SPECULAR_ALPHA),
-                                MEDALLION_SPECULAR_FADE_STOP to Color.Transparent,
-                            ),
-                        topLeft = Offset(inset, inset),
-                        size = Size(size.width - inset * 2f, rimHeight),
-                        cornerRadius = CornerRadius(rimHeight / 2f),
-                        style = Stroke(width = strokePx),
-                    )
-                }.border(border = border, shape = CircleShape)
-                // The theme's indication, so keyboard focus and hover are visible, not only presses.
-                .pokerClickable(
-                    interactionSource = interactionSource,
-                    role = Role.Button,
-                    onClick = onClick,
-                ).semantics(mergeDescendants = true) {
-                    if (contentDescription != null) {
-                        this.contentDescription = contentDescription
-                    }
-                    role = Role.Button
-                },
-    ) {
-        content()
-    }
-}
-
-@Composable
-private fun MedallionIcon(
-    icon: ImageVector,
-    onClick: () -> Unit,
-    size: Dp,
-    modifier: Modifier = Modifier,
-    tint: Color = PokerTheme.colors.goldenYellow,
-    contentDescription: String? = null,
-) {
-    BeveledBrassChrome(
-        onClick = onClick,
-        contentDescription = contentDescription,
-        modifier = modifier.size(size),
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = tint,
-            modifier = Modifier.size(MEDALLION_ICON_SIZE_DP.dp),
-        )
     }
 }
 
@@ -787,32 +672,14 @@ private fun MusicToggleMedallion(
             },
         )
 
-    BeveledBrassChrome(
-        onClick = onClick,
+    BrassMedallionButton(
+        icon = if (isMusicEnabled) AppIcons.VolumeUp else AppIcons.VolumeOff,
         contentDescription = label,
-        modifier = modifier.size(size),
-    ) {
-        Icon(
-            imageVector = if (isMusicEnabled) AppIcons.VolumeUp else AppIcons.VolumeOff,
-            contentDescription = null,
-            tint = if (isMusicEnabled) PokerTheme.colors.goldenYellow else PokerTheme.colors.sage,
-            modifier = Modifier.size(MEDALLION_ICON_SIZE_DP.dp),
-        )
-    }
-}
-
-@Composable
-private fun medallionBorder(): BorderStroke {
-    val colors = PokerTheme.colors
-    return BorderStroke(
-        width = MEDALLION_BORDER_WIDTH_DP.dp,
-        brush =
-            Brush.verticalGradient(
-                listOf(
-                    colors.goldenYellow.copy(alpha = MEDALLION_TOP_BORDER_ALPHA),
-                    colors.goldDeep.copy(alpha = MEDALLION_BOTTOM_BORDER_ALPHA),
-                ),
-            ),
+        onClick = onClick,
+        modifier = modifier,
+        size = size,
+        iconSize = MEDALLION_ICON_SIZE_DP.dp,
+        tint = if (isMusicEnabled) PokerTheme.colors.goldenYellow else PokerTheme.colors.sage,
     )
 }
 
@@ -828,10 +695,11 @@ private fun ShopWalletPill(
     val formattedAmount = formatGrouped(amount)
     val accessibleLabel = stringResource(Res.string.lobby_shop_balance_description_format, formattedAmount)
 
-    BeveledBrassChrome(
+    BrassMedallionPill(
         onClick = onClick,
         contentDescription = accessibleLabel,
-        modifier = modifier.height(height),
+        modifier = modifier,
+        height = height,
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,

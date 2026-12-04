@@ -29,6 +29,15 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -49,7 +58,13 @@ private const val PULSE_SCALE_DEFAULT = 1.1f
 private const val PILL_HEIGHT_COMPACT = 28
 private const val PILL_HEIGHT_NORMAL = 36
 private const val PILL_HORIZONTAL_PADDING = 12
-private const val PILL_BORDER_ALPHA = 0.4f
+private const val PILL_SHADOW_DP = 4
+private const val PILL_BORDER_WIDTH_DP = 1.5f
+private const val PILL_TOP_BORDER_ALPHA = 0.75f
+private const val PILL_BOTTOM_BORDER_ALPHA = 0.45f
+private const val PILL_SPECULAR_STROKE_DP = 1f
+private const val PILL_SPECULAR_ALPHA = 0.48f
+private const val PILL_SPECULAR_FADE_STOP = 0.48f
 private const val LABEL_FONT_SIZE_COMPACT = 10
 private const val LABEL_FONT_SIZE_NORMAL = 12
 private const val LABEL_TRACKING_EM = 0.06f
@@ -124,6 +139,24 @@ private fun ComboBadgeContent(
     modifier: Modifier = Modifier,
 ) {
     val colors = PokerTheme.colors
+    val fillBrush =
+        Brush.verticalGradient(
+            colors =
+                if (state.isHeatMode) {
+                    listOf(colors.mahoganySurface, colors.mahoganyDark)
+                } else {
+                    listOf(colors.feltGreenTop, colors.feltGreenDark)
+                },
+        )
+    val borderBrush =
+        Brush.verticalGradient(
+            colors =
+                listOf(
+                    colors.champagneGold.copy(alpha = PILL_TOP_BORDER_ALPHA),
+                    colors.goldenYellow.copy(alpha = PILL_BOTTOM_BORDER_ALPHA),
+                ),
+        )
+    val champagne = colors.champagneGold
 
     Row(
         modifier =
@@ -134,8 +167,28 @@ private fun ComboBadgeContent(
                     scaleX = scale
                     scaleY = scale
                 }.height(if (compact) PILL_HEIGHT_COMPACT.dp else PILL_HEIGHT_NORMAL.dp)
-                .background(colors.raisedSurface, CircleShape)
-                .border(1.dp, colors.goldenYellow.copy(alpha = PILL_BORDER_ALPHA), CircleShape)
+                .shadow(elevation = PILL_SHADOW_DP.dp, shape = CircleShape)
+                .clip(CircleShape)
+                .background(fillBrush)
+                .drawBehind {
+                    val strokePx = PILL_SPECULAR_STROKE_DP.dp.toPx()
+                    val inset = PILL_BORDER_WIDTH_DP.dp.toPx() + strokePx / 2f
+                    val rimHeight = (size.height - inset * 2f).coerceAtLeast(0f)
+                    val rimWidth = (size.width - inset * 2f).coerceAtLeast(0f)
+                    if (rimHeight > 0f && rimWidth > 0f) {
+                        drawRoundRect(
+                            brush =
+                                Brush.verticalGradient(
+                                    0f to champagne.copy(alpha = PILL_SPECULAR_ALPHA),
+                                    PILL_SPECULAR_FADE_STOP to Color.Transparent,
+                                ),
+                            topLeft = Offset(inset, inset),
+                            size = Size(rimWidth, rimHeight),
+                            cornerRadius = CornerRadius(rimHeight / 2f),
+                            style = Stroke(width = strokePx),
+                        )
+                    }
+                }.border(width = PILL_BORDER_WIDTH_DP.dp, brush = borderBrush, shape = CircleShape)
                 .padding(horizontal = PILL_HORIZONTAL_PADDING.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(PokerTheme.spacing.small),
@@ -160,7 +213,7 @@ private fun ComboBadgeContent(
                     fontWeight = FontWeight.Bold,
                     fontSize = if (compact) VALUE_FONT_SIZE_COMPACT.sp else VALUE_FONT_SIZE_NORMAL.sp,
                 ),
-            color = colors.goldenYellow,
+            color = colors.champagneGold,
             maxLines = 1,
         )
     }

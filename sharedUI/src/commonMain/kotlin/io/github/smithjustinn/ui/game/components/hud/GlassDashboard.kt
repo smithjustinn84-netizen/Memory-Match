@@ -1,10 +1,9 @@
 package io.github.smithjustinn.ui.game.components.hud
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -15,9 +14,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import io.github.smithjustinn.theme.PokerTheme
+import io.github.smithjustinn.ui.components.mahoganyPanelChrome
 
-private const val PANEL_BORDER_ALPHA = 0.22f
-private const val PANEL_BORDER_ALPHA_HEAT = 0.32f
+private const val HUD_PANEL_CORNER_RADIUS_DP = 20
+private const val HUD_PANEL_INNER_INSET_DP = 3
+private const val HUD_PANEL_ELEVATION_DP = 6
 private const val STAT_LABEL_FONT_SIZE_SP = 11
 private const val STAT_LABEL_TRACKING_EM = 0.08f
 private const val STAT_NUMERAL_FONT_SIZE_SP = 22
@@ -25,8 +26,9 @@ private const val STAT_NUMERAL_FONT_SIZE_DENSE_SP = 20
 private const val STAT_NUMERAL_LINE_HEIGHT_SP = 26
 
 /**
- * The rounded glass panel shared by the game HUD: the top bar and the bottom progress panel.
- * Outer margins are the caller's job; the panel only draws itself and pads its content.
+ * The Speakeasy mahogany rail panel shared by the game HUD: the top bar and the bottom progress
+ * panel. Outer margins are the caller's job; the panel only draws its brass-trimmed mahogany
+ * chrome and pads its content.
  */
 @Composable
 fun GlassDashboard(
@@ -34,17 +36,19 @@ fun GlassDashboard(
     isHeatMode: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    val colors = PokerTheme.colors
-    val shape = PokerTheme.shapes.large
-    val borderAlpha = if (isHeatMode) PANEL_BORDER_ALPHA_HEAT else PANEL_BORDER_ALPHA
+    val shape = RoundedCornerShape(HUD_PANEL_CORNER_RADIUS_DP.dp)
 
     Box(
         modifier =
             modifier
                 .fillMaxWidth()
-                .background(colors.hudBackground, shape)
-                .border(1.dp, colors.goldenYellow.copy(alpha = borderAlpha), shape)
-                .padding(PokerTheme.spacing.small),
+                .mahoganyPanelChrome(
+                    shape = shape,
+                    cornerRadius = HUD_PANEL_CORNER_RADIUS_DP.dp,
+                    innerInset = HUD_PANEL_INNER_INSET_DP.dp,
+                    elevation = HUD_PANEL_ELEVATION_DP.dp,
+                    isHeatMode = isHeatMode,
+                ).padding(PokerTheme.spacing.small),
     ) {
         content()
     }

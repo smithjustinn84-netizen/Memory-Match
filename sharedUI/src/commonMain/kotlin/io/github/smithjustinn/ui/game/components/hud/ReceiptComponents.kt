@@ -39,8 +39,9 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.math.ceil
 import kotlin.math.roundToInt
 
-/** Muted ink for secondary receipt text. There is no theme token for it. */
-private val ReceiptMutedInkColor = Color(0xFF5E5A4E)
+/** Muted ink alpha for secondary receipt text, keeping all ink tokens theme-driven. */
+private const val RECEIPT_MUTED_INK_ALPHA = 0.62f
+private const val RULE_BRASS_ALPHA = 0.55f
 
 /** Tracking for the small header lines at the top of the receipt. */
 val ReceiptHeaderTracking = 0.14.em
@@ -62,11 +63,11 @@ private const val HIGH_SCORE_THRESHOLD = 100
 private const val HIGH_SCORE_STEP = 10
 private const val LOW_SCORE_STEP = 1
 
-/** Dashed ink rule that separates the sections of the receipt. */
+/** Dashed antique-brass rule that separates the sections of the receipt. */
 @Composable
 fun ReceiptDivider(
     modifier: Modifier = Modifier,
-    color: Color = PokerTheme.colors.ink,
+    color: Color = PokerTheme.colors.goldDeep.copy(alpha = RULE_BRASS_ALPHA),
 ) {
     Canvas(
         modifier =
@@ -136,7 +137,7 @@ fun ReceiptCaption(
                 fontSize = ReceiptCaptionFontSize,
                 letterSpacing = tracking,
             ),
-        color = ReceiptMutedInkColor,
+        color = PokerTheme.colors.ink.copy(alpha = RECEIPT_MUTED_INK_ALPHA),
         modifier = modifier,
     )
 }

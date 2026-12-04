@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,12 +26,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -59,8 +56,10 @@ import io.github.smithjustinn.resources.select_difficulty
 import io.github.smithjustinn.resources.start
 import io.github.smithjustinn.services.HapticFeedbackType
 import io.github.smithjustinn.theme.PokerTheme
+import io.github.smithjustinn.ui.components.BrassHairlineDivider
 import io.github.smithjustinn.ui.components.PokerButton
 import io.github.smithjustinn.ui.components.PokerChip
+import io.github.smithjustinn.ui.components.mahoganyPanelChrome
 import io.github.smithjustinn.ui.start.DifficultyState
 import io.github.smithjustinn.ui.start.displayNameRes
 import io.github.smithjustinn.ui.stats.components.ModeSelector
@@ -70,20 +69,7 @@ private const val SECTION_LETTER_SPACING_EM = 0.12f
 private const val SUMMARY_MIN_FONT_SP = 10
 private const val SUMMARY_FONT_STEP_SP = 0.5f
 private const val SUMMARY_SEPARATOR = " · "
-private const val TRAY_INNER_INSET_DP = 4f
-private const val TRAY_INNER_RADIUS_DP = 16f
-private const val TRAY_INNER_STROKE_DP = 0.75f
-private const val TRAY_INNER_BORDER_ALPHA = 0.16f
-private const val TRAY_SPECULAR_STROKE_DP = 1f
-private const val TRAY_SPECULAR_ALPHA = 0.26f
-private const val TRAY_TOP_SURFACE_ALPHA = 0.96f
-private const val TRAY_BOTTOM_SURFACE_ALPHA = 0.98f
-private const val TRAY_TOP_BORDER_ALPHA = 0.55f
-private const val TRAY_MID_BORDER_ALPHA = 0.38f
-private const val TRAY_BOTTOM_BORDER_ALPHA = 0.25f
-private const val TRAY_BORDER_WIDTH_DP = 1.5f
-private const val TRAY_DIVIDER_ALPHA = 0.16f
-private const val TRAY_DIVIDER_HEIGHT_DP = 1f
+private const val TRAY_CORNER_RADIUS_DP = 20
 private const val TILE_UNSELECTED_FILL_ALPHA = 0.68f
 private const val TILE_SELECTED_TOP_ALPHA = 0.90f
 private const val TILE_SELECTED_BOTTOM_ALPHA = 0.95f
@@ -132,26 +118,8 @@ fun DifficultySelectionSection(
     compact: Boolean = false,
     rowRevealProvider: (Int) -> Float = { 1f },
 ) {
-    val colors = PokerTheme.colors
     val spacing = PokerTheme.spacing
-    val trayShape = PokerTheme.shapes.large
-    val trayFillBrush =
-        Brush.verticalGradient(
-            colors =
-                listOf(
-                    colors.mahoganySurface.copy(alpha = TRAY_TOP_SURFACE_ALPHA),
-                    colors.mahoganyDark.copy(alpha = TRAY_BOTTOM_SURFACE_ALPHA),
-                ),
-        )
-    val borderBrush =
-        Brush.verticalGradient(
-            colors =
-                listOf(
-                    colors.champagneGold.copy(alpha = TRAY_TOP_BORDER_ALPHA),
-                    colors.goldenYellow.copy(alpha = TRAY_MID_BORDER_ALPHA),
-                    colors.goldDeep.copy(alpha = TRAY_BOTTOM_BORDER_ALPHA),
-                ),
-        )
+    val trayShape = RoundedCornerShape(TRAY_CORNER_RADIUS_DP.dp)
     val contentSpacing = if (compact) COMPACT_CONTENT_SPACING_DP.dp else spacing.large
     val horizontalPadding = if (compact) spacing.medium else spacing.large
     val verticalPadding = if (compact) COMPACT_TRAY_VERTICAL_PADDING_DP.dp else spacing.large
@@ -165,35 +133,11 @@ fun DifficultySelectionSection(
         modifier =
             modifier
                 .fillMaxWidth()
-                .clip(trayShape)
-                .background(trayFillBrush)
-                .drawBehind {
-                    val insetPx = TRAY_INNER_INSET_DP.dp.toPx()
-                    val innerRadiusPx = TRAY_INNER_RADIUS_DP.dp.toPx()
-                    drawRoundRect(
-                        color = colors.goldenYellow.copy(alpha = TRAY_INNER_BORDER_ALPHA),
-                        topLeft = Offset(insetPx, insetPx),
-                        size = Size(size.width - insetPx * 2f, size.height - insetPx * 2f),
-                        cornerRadius = CornerRadius(innerRadiusPx, innerRadiusPx),
-                        style = Stroke(width = TRAY_INNER_STROKE_DP.dp.toPx()),
-                    )
-                    val specularPx = TRAY_SPECULAR_STROKE_DP.dp.toPx()
-                    drawLine(
-                        brush =
-                            Brush.horizontalGradient(
-                                colors =
-                                    listOf(
-                                        Color.Transparent,
-                                        colors.champagneGold.copy(alpha = TRAY_SPECULAR_ALPHA),
-                                        Color.Transparent,
-                                    ),
-                            ),
-                        start = Offset(insetPx * 4f, specularPx),
-                        end = Offset(size.width - insetPx * 4f, specularPx),
-                        strokeWidth = specularPx,
-                    )
-                }.border(width = TRAY_BORDER_WIDTH_DP.dp, brush = borderBrush, shape = trayShape)
-                .padding(horizontal = horizontalPadding, vertical = verticalPadding),
+                .mahoganyPanelChrome(
+                    shape = trayShape,
+                    cornerRadius = TRAY_CORNER_RADIUS_DP.dp,
+                    elevation = 0.dp,
+                ).padding(horizontal = horizontalPadding, vertical = verticalPadding),
     ) {
         Column(
             modifier = Modifier.fillMaxWidth(),
@@ -206,7 +150,7 @@ fun DifficultySelectionSection(
                 modifier = Modifier.staggeredReveal(ROW_INDEX_DIFFICULTY, rowRevealProvider),
             )
 
-            TrayHairlineDivider(
+            BrassHairlineDivider(
                 modifier = Modifier.staggeredReveal(ROW_INDEX_MODE, rowRevealProvider),
             )
 
@@ -240,28 +184,6 @@ private fun Modifier.staggeredReveal(
         alpha = reveal
         translationY = (1f - reveal) * ROW_REVEAL_OFFSET_DP.dp.toPx()
     }
-
-@Composable
-private fun TrayHairlineDivider(modifier: Modifier = Modifier) {
-    val gold = PokerTheme.colors.goldenYellow
-    val dividerBrush =
-        Brush.horizontalGradient(
-            colors =
-                listOf(
-                    Color.Transparent,
-                    gold.copy(alpha = TRAY_DIVIDER_ALPHA),
-                    gold.copy(alpha = TRAY_DIVIDER_ALPHA),
-                    Color.Transparent,
-                ),
-        )
-    Box(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .height(TRAY_DIVIDER_HEIGHT_DP.dp)
-                .background(dividerBrush),
-    )
-}
 
 @Composable
 private fun DifficultySelector(

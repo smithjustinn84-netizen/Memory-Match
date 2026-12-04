@@ -31,7 +31,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -245,15 +244,22 @@ private fun CardContentSelectors(
     cardWidth: Dp,
 ) {
     val showFace by remember { derivedStateOf { rotation.value <= HALF_ROTATION } }
+    val colors = PokerTheme.colors
     val cardPaperBrush = PokerTheme.textures.cardPaperBrush
 
     Box(
         modifier =
             Modifier
                 .fillMaxSize()
-                .drawBehind {
-                    if (showFace && cardPaperBrush != null) {
-                        drawRect(brush = cardPaperBrush, alpha = CARD_PAPER_TEXTURE_ALPHA)
+                .drawWithCache {
+                    val linenBrush = Brush.verticalGradient(colors = listOf(colors.cardStock, colors.ivory))
+                    onDrawBehind {
+                        if (showFace) {
+                            drawRect(brush = linenBrush)
+                            if (cardPaperBrush != null) {
+                                drawRect(brush = cardPaperBrush, alpha = CARD_PAPER_TEXTURE_ALPHA)
+                            }
+                        }
                     }
                 },
     ) {

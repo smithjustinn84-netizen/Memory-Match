@@ -11,6 +11,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -20,12 +21,10 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TooltipAnchorPosition
 import androidx.compose.material3.TooltipBox
@@ -36,8 +35,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -57,11 +59,9 @@ import io.github.smithjustinn.resources.hud_score_label
 import io.github.smithjustinn.resources.mute_content_description
 import io.github.smithjustinn.resources.restart_content_description
 import io.github.smithjustinn.resources.unmute_content_description
-import io.github.smithjustinn.services.AudioService
-import io.github.smithjustinn.services.HapticFeedbackType
 import io.github.smithjustinn.theme.PokerTheme
 import io.github.smithjustinn.ui.components.AppIcons
-import io.github.smithjustinn.ui.extensions.pokerClickable
+import io.github.smithjustinn.ui.components.BrassMedallionButton
 import io.github.smithjustinn.ui.game.LocalTableOrigin
 import io.github.smithjustinn.ui.game.components.timer.TimerDisplay
 import io.github.smithjustinn.ui.game.components.timer.TimerFeedback
@@ -111,13 +111,18 @@ fun GameTopBar(
                     modifier = Modifier.weight(1f),
                 )
 
-                MuteButton(
-                    isAudioEnabled = state.isAudioEnabled,
-                    onClick = onMuteClick,
-                    compact = state.compact,
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(RIGHT_CLUSTER_GAP_DP.dp),
+                ) {
+                    MuteButton(
+                        isAudioEnabled = state.isAudioEnabled,
+                        onClick = onMuteClick,
+                        compact = state.compact,
+                    )
 
-                RestartButton(onClick = onRestartClick, compact = state.compact)
+                    RestartButton(onClick = onRestartClick, compact = state.compact)
+                }
             }
 
             if (isTimeAttack && state.maxTime > 0) {
@@ -163,7 +168,17 @@ private fun HudStatsRow(
     showHeat: Boolean,
     modifier: Modifier = Modifier,
 ) {
+    val colors = PokerTheme.colors
     val tableOrigin = LocalTableOrigin.current
+    val heatGlowShadow =
+        remember(colors.goldenYellow) {
+            Shadow(
+                color = colors.goldenYellow.copy(alpha = HEAT_GLOW_ALPHA),
+                offset = Offset.Zero,
+                blurRadius = HEAT_GLOW_BLUR_PX,
+            )
+        }
+
     Row(
         modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
@@ -189,19 +204,14 @@ private fun HudStatsRow(
         )
 
         if (!dense) {
-            Box(
-                modifier =
-                    Modifier
-                        .width(1.dp)
-                        .height(DIVIDER_HEIGHT_DP.dp)
-                        .background(PokerTheme.colors.ivory.copy(alpha = TRACK_ALPHA)),
-            )
+            HudStatDivider()
         }
 
         HudStat(
             label = stringResource(Res.string.hud_pot_label),
             value = state.currentPot.toString(),
             dense = dense,
+            valueColor = if (state.isHeatMode) colors.champagneGold else colors.goldenYellow,
             modifier =
                 remember(onScorePositioned, tableOrigin) {
                     // Bolt: Prevent recreating Modifier.onGloballyPositioned on every recomposition
@@ -211,22 +221,54 @@ private fun HudStatsRow(
                 },
         )
 
+        if (!dense) {
+            HudStatDivider()
+        }
+
         HudStat(
             label = stringResource(Res.string.hud_score_label),
             value = state.bankedScore.toString(),
             dense = dense,
-            valueColor = PokerTheme.colors.ivory,
+            valueColor = colors.ivory,
         )
 
         if (showHeat) {
+            if (!dense) {
+                HudStatDivider()
+            }
+
             HudStat(
                 label = stringResource(Res.string.hud_heat_label),
                 value = stringResource(Res.string.combo_badge_format, state.comboMultiplier),
                 dense = dense,
-                labelColor = PokerTheme.colors.goldenYellow,
+                labelColor = colors.goldenYellow,
+                valueColor = colors.champagneGold,
+                valueShadow = heatGlowShadow,
             )
         }
     }
+}
+
+@Composable
+private fun HudStatDivider(modifier: Modifier = Modifier) {
+    val gold = PokerTheme.colors.goldenYellow
+    val dividerBrush =
+        Brush.verticalGradient(
+            colors =
+                listOf(
+                    Color.Transparent,
+                    gold.copy(alpha = DIVIDER_ALPHA),
+                    gold.copy(alpha = DIVIDER_ALPHA),
+                    Color.Transparent,
+                ),
+        )
+    Box(
+        modifier =
+            modifier
+                .width(1.dp)
+                .height(DIVIDER_HEIGHT_DP.dp)
+                .background(dividerBrush),
+    )
 }
 
 /**
@@ -256,7 +298,9 @@ private fun HudStat(
     modifier: Modifier = Modifier,
     labelColor: Color = PokerTheme.colors.sage,
     valueColor: Color = PokerTheme.colors.goldenYellow,
+    valueShadow: Shadow? = null,
 ) {
+    val numeralStyle = hudNumeralStyle(dense = dense)
     Column(
         modifier =
             modifier.semantics(mergeDescendants = true) {
@@ -267,7 +311,7 @@ private fun HudStat(
         HudStatLabel(text = label, color = labelColor)
         Text(
             text = value,
-            style = hudNumeralStyle(dense = dense),
+            style = if (valueShadow != null) numeralStyle.copy(shadow = valueShadow) else numeralStyle,
             color = valueColor,
             maxLines = 1,
             softWrap = false,
@@ -284,32 +328,21 @@ private fun HudIconButton(
     onClick: () -> Unit,
     compact: Boolean,
     modifier: Modifier = Modifier,
-    iconSize: Int = ICON_SIZE_DP,
 ) {
     TooltipBox(
         positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
         tooltip = { Text(contentDesc) },
         state = rememberTooltipState(),
     ) {
-        Box(
-            modifier =
-                modifier
-                    .size(if (compact) BUTTON_SIZE_COMPACT_DP.dp else BUTTON_SIZE_DP.dp)
-                    .clip(PokerTheme.shapes.medium)
-                    .pokerClickable(
-                        onClick = onClick,
-                        hapticType = HapticFeedbackType.LIGHT,
-                        soundEffect = AudioService.SoundEffect.CLICK,
-                    ).semantics { contentDescription = contentDesc },
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = tint,
-                modifier = Modifier.size(if (compact) ICON_SIZE_COMPACT_DP.dp else iconSize.dp),
-            )
-        }
+        BrassMedallionButton(
+            icon = icon,
+            contentDescription = contentDesc,
+            onClick = onClick,
+            modifier = modifier,
+            size = if (compact) BUTTON_SIZE_COMPACT_DP.dp else BUTTON_SIZE_DP.dp,
+            iconSize = if (compact) ICON_SIZE_COMPACT_DP.dp else ICON_SIZE_DP.dp,
+            tint = tint,
+        )
     }
 }
 
@@ -322,11 +355,10 @@ private fun BackButton(
     HudIconButton(
         icon = AppIcons.ChevronLeft,
         contentDesc = stringResource(Res.string.back_content_description),
-        tint = PokerTheme.colors.ivory,
+        tint = PokerTheme.colors.champagneGold,
         onClick = onClick,
         compact = compact,
         modifier = modifier,
-        iconSize = BACK_ICON_SIZE_DP,
     )
 }
 
@@ -339,7 +371,7 @@ private fun RestartButton(
     HudIconButton(
         icon = AppIcons.Restart,
         contentDesc = stringResource(Res.string.restart_content_description),
-        tint = PokerTheme.colors.goldenYellow,
+        tint = PokerTheme.colors.champagneGold,
         onClick = onClick,
         compact = compact,
         modifier = modifier,
@@ -363,8 +395,7 @@ private fun MuteButton(
                     Res.string.unmute_content_description
                 },
             ),
-        // The crossed-out glyph carries the muted state; sage just quietens it.
-        tint = if (isAudioEnabled) PokerTheme.colors.goldenYellow else PokerTheme.colors.sage,
+        tint = if (isAudioEnabled) PokerTheme.colors.goldenYellow else PokerTheme.colors.tacticalRed,
         onClick = onClick,
         compact = compact,
         modifier = modifier,
@@ -379,16 +410,23 @@ private fun TimeProgressBar(
     infiniteTransition: InfiniteTransition,
     modifier: Modifier = Modifier,
 ) {
+    val colors = PokerTheme.colors
     val progressState =
         animateFloatAsState(
             targetValue = (time.toFloat() / maxTime.toFloat()).coerceIn(0f, 1f),
             animationSpec = spring(stiffness = Spring.StiffnessLow),
+            label = "timeProgress",
         )
-
+    val lowTimeBlendState =
+        animateFloatAsState(
+            targetValue = if (isLowTime) 1f else 0f,
+            animationSpec = tween(durationMillis = LOW_TIME_BLEND_DURATION_MS),
+            label = "lowTimeBlend",
+        )
     val pulsingAlpha =
         infiniteTransition.animateFloat(
             initialValue = 1f,
-            targetValue = 0.5f,
+            targetValue = PULSE_MIN_ALPHA,
             animationSpec =
                 infiniteRepeatable(
                     animation = tween(PULSE_DURATION, easing = LinearEasing),
@@ -403,7 +441,12 @@ private fun TimeProgressBar(
                 .fillMaxWidth()
                 .height(PROGRESS_HEIGHT_DP.dp)
                 .clip(CircleShape)
-                .background(PokerTheme.colors.ivory.copy(alpha = TRACK_ALPHA)),
+                .background(colors.feltGreenDark.copy(alpha = TRACK_BG_ALPHA))
+                .border(
+                    width = TRACK_RIM_WIDTH_DP.dp,
+                    color = colors.goldenYellow.copy(alpha = TRACK_RIM_ALPHA),
+                    shape = CircleShape,
+                ),
     ) {
         Box(
             modifier =
@@ -420,21 +463,41 @@ private fun TimeProgressBar(
                     .graphicsLayer {
                         alpha = if (isLowTime) pulsingAlpha.value else 1f
                     }.clip(CircleShape)
-                    .background(if (isLowTime) PokerTheme.colors.tacticalRed else PokerTheme.colors.goldenYellow),
+                    .drawWithCache {
+                        val brassFill =
+                            Brush.horizontalGradient(
+                                colors = listOf(colors.goldDeep, colors.goldenYellow, colors.champagneGold),
+                            )
+                        val lowTimeColor = colors.tacticalRed
+                        onDrawBehind {
+                            drawRect(brush = brassFill)
+                            val blend = lowTimeBlendState.value
+                            if (blend > 0f) {
+                                drawRect(color = lowTimeColor, alpha = blend)
+                            }
+                        }
+                    },
         )
     }
 }
 
 private const val ROW_GAP_DP = 10
+private const val RIGHT_CLUSTER_GAP_DP = 6
 private const val STAT_GAP_DP = 18
 private const val STAT_GAP_DENSE_DP = 12
 private const val WIDE_STATS_MIN_WIDTH_DP = 300
-private const val DIVIDER_HEIGHT_DP = 32
-private const val BUTTON_SIZE_DP = 44
-private const val BUTTON_SIZE_COMPACT_DP = 40
-private const val ICON_SIZE_DP = 22
-private const val BACK_ICON_SIZE_DP = 24
-private const val ICON_SIZE_COMPACT_DP = 20
-private const val PROGRESS_HEIGHT_DP = 4
-private const val TRACK_ALPHA = 0.16f
+private const val DIVIDER_HEIGHT_DP = 30
+private const val DIVIDER_ALPHA = 0.28f
+private const val HEAT_GLOW_ALPHA = 0.55f
+private const val HEAT_GLOW_BLUR_PX = 10f
+private const val BUTTON_SIZE_DP = 38
+private const val BUTTON_SIZE_COMPACT_DP = 34
+private const val ICON_SIZE_DP = 19
+private const val ICON_SIZE_COMPACT_DP = 17
+private const val PROGRESS_HEIGHT_DP = 5
+private const val TRACK_BG_ALPHA = 0.85f
+private const val TRACK_RIM_WIDTH_DP = 0.75f
+private const val TRACK_RIM_ALPHA = 0.22f
+private const val LOW_TIME_BLEND_DURATION_MS = 300
+private const val PULSE_MIN_ALPHA = 0.5f
 private const val PULSE_DURATION = 800

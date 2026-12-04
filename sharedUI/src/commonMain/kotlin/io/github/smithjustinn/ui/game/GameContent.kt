@@ -4,6 +4,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -35,7 +36,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onPlaced
@@ -44,6 +47,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.smithjustinn.di.LocalAppGraph
@@ -57,7 +61,6 @@ import io.github.smithjustinn.theme.HeatAppColors
 import io.github.smithjustinn.theme.LocalAppColors
 import io.github.smithjustinn.theme.PokerTheme
 import io.github.smithjustinn.ui.components.AdaptiveDensity
-import io.github.smithjustinn.ui.components.PokerButton
 import io.github.smithjustinn.ui.game.components.effects.ParticleEmbers
 import io.github.smithjustinn.ui.game.components.effects.STEAM_DURATION_MS
 import io.github.smithjustinn.ui.game.components.effects.SteamEffect
@@ -80,13 +83,19 @@ import org.jetbrains.compose.resources.stringResource
 private object LayoutConstants {
     const val SHAKE_RESET_OFFSET = 0f
     const val COMPACT_HEIGHT_THRESHOLD_DP = 500
-    const val SPEECH_BUBBLE_TOP_PADDING_DP = 80
-    const val MUTATOR_INDICATORS_TOP_OFFSET_DP = 60
+    const val SPEECH_BUBBLE_TOP_PADDING_DP = 8
+    const val SPEECH_BUBBLE_COMPACT_TOP_PADDING_DP = 4
     const val BOTTOM_PANEL_MAX_WIDTH_DP = 600
     const val PIP_WIDTH_DP = 18
     const val PIP_HEIGHT_DP = 6
     const val PIP_GAP_DP = 6
-    const val PIP_EMPTY_ALPHA = 0.2f
+    const val PIP_EMPTY_FILL_ALPHA = 0.80f
+    const val PIP_EMPTY_RIM_WIDTH_DP = 0.75f
+    const val PIP_EMPTY_RIM_ALPHA = 0.22f
+    const val PIP_MATCHED_RIM_WIDTH_DP = 0.5f
+    const val PIP_MATCHED_RIM_ALPHA = 0.60f
+    const val PIP_MATCHED_GLOW_ALPHA = 0.35f
+    const val PIP_MATCHED_GLOW_RADIUS_FACTOR = 1.6f
 }
 
 private data class GameHUDState(
@@ -388,15 +397,20 @@ private fun GameMainContent(
     // The bottom panel floats over the table; the grid keeps clear of it by its measured height.
     val density = LocalDensity.current
     var bottomPanelHeight by remember { mutableStateOf(0.dp) }
+    var mutatorBarHeight by remember { mutableStateOf(0.dp) }
     val showBottomPanel = !useCompactUI
+    val showPortraitMutators = !useCompactUI && hudState.activeMutators.isNotEmpty()
 
     Box(modifier = modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {
             // Above the cards, not over them. Compact landscape has no height to spare, so GameHUD floats them.
-            if (!useCompactUI && hudState.activeMutators.isNotEmpty()) {
+            if (showPortraitMutators) {
                 MutatorIndicators(
                     activeMutators = hudState.activeMutators,
-                    modifier = Modifier.align(Alignment.CenterHorizontally),
+                    modifier =
+                        Modifier
+                            .align(Alignment.CenterHorizontally)
+                            .onSizeChanged { mutatorBarHeight = with(density) { it.height.toDp() } },
                 )
             }
             Box(modifier = Modifier.weight(1f)) {
@@ -413,6 +427,7 @@ private fun GameMainContent(
         GameHUD(
             state = hudState,
             useCompactUI = useCompactUI,
+            mutatorBarHeight = if (showPortraitMutators) mutatorBarHeight else 0.dp,
         )
 
         if (showBottomPanel) {
@@ -439,7 +454,10 @@ private fun GameMainContent(
 private fun BoxScope.GameHUD(
     state: GameHUDState,
     useCompactUI: Boolean,
+    mutatorBarHeight: Dp,
 ) {
+    val spacing = PokerTheme.spacing
+
     // Compact landscape has no height to spare for the bottom panel, so its contents float instead.
     if (useCompactUI && state.comboMultiplier > 1) {
         ComboBadge(
@@ -452,38 +470,37 @@ private fun BoxScope.GameHUD(
             modifier =
                 Modifier
                     .align(Alignment.TopEnd)
-                    .padding(top = PokerTheme.spacing.medium, end = PokerTheme.spacing.large),
+                    .padding(top = spacing.small, end = spacing.medium),
             compact = true,
         )
     }
 
-    val mutatorTopPadding =
-        (
-            LayoutConstants.SPEECH_BUBBLE_TOP_PADDING_DP +
-                LayoutConstants.MUTATOR_INDICATORS_TOP_OFFSET_DP
-        ).dp
-
-    if (useCompactUI) {
+    if (useCompactUI && state.activeMutators.isNotEmpty()) {
+        // MutatorIndicators already pads 8dp internally, so start = spacing.small matches ComboBadge's 8dp/16dp inset.
         MutatorIndicators(
             activeMutators = state.activeMutators,
             modifier =
                 Modifier
                     .align(Alignment.TopStart)
-                    .padding(
-                        top = mutatorTopPadding,
-                        start = PokerTheme.spacing.medium,
-                    ),
+                    .padding(start = spacing.small),
             compact = true,
         )
     }
+
+    val bubbleTopPadding =
+        when {
+            useCompactUI -> LayoutConstants.SPEECH_BUBBLE_COMPACT_TOP_PADDING_DP.dp
+            mutatorBarHeight > 0.dp -> mutatorBarHeight
+            else -> LayoutConstants.SPEECH_BUBBLE_TOP_PADDING_DP.dp
+        }
 
     DealerSpeechBubble(
         matchComment = state.matchComment,
         modifier =
             Modifier
                 .align(Alignment.TopCenter)
-                .padding(top = LayoutConstants.SPEECH_BUBBLE_TOP_PADDING_DP.dp)
-                .widthIn(max = 600.dp),
+                .padding(top = bubbleTopPadding)
+                .widthIn(max = LayoutConstants.BOTTOM_PANEL_MAX_WIDTH_DP.dp),
     )
 }
 
@@ -543,6 +560,14 @@ private fun PairsProgress(
 ) {
     val colors = PokerTheme.colors
     val label = stringResource(Res.string.hud_pairs_found_format, matchedPairs, totalPairs)
+    val matchedBrush =
+        Brush.verticalGradient(
+            colors = listOf(colors.champagneGold, colors.goldenYellow),
+        )
+    val emptyFill = colors.feltGreenDark.copy(alpha = LayoutConstants.PIP_EMPTY_FILL_ALPHA)
+    val emptyRim = colors.goldenYellow.copy(alpha = LayoutConstants.PIP_EMPTY_RIM_ALPHA)
+    val matchedRim = colors.champagneGold.copy(alpha = LayoutConstants.PIP_MATCHED_RIM_ALPHA)
+    val glowColor = colors.goldenYellow.copy(alpha = LayoutConstants.PIP_MATCHED_GLOW_ALPHA)
 
     Column(
         // Announced once as "3 of 8 pairs found"; the pips repeat it visually.
@@ -558,21 +583,45 @@ private fun PairsProgress(
 
         Row(horizontalArrangement = Arrangement.spacedBy(LayoutConstants.PIP_GAP_DP.dp)) {
             repeat(totalPairs) { index ->
+                val isMatched = index < matchedPairs
+                val pipModifier =
+                    if (isMatched) {
+                        Modifier
+                            .drawBehind {
+                                val radius = size.maxDimension * LayoutConstants.PIP_MATCHED_GLOW_RADIUS_FACTOR
+                                drawCircle(
+                                    brush =
+                                        Brush.radialGradient(
+                                            colors = listOf(glowColor, Color.Transparent),
+                                            center = center,
+                                            radius = radius,
+                                        ),
+                                    radius = radius,
+                                    center = center,
+                                )
+                            }.background(brush = matchedBrush, shape = CircleShape)
+                            .border(
+                                width = LayoutConstants.PIP_MATCHED_RIM_WIDTH_DP.dp,
+                                color = matchedRim,
+                                shape = CircleShape,
+                            )
+                    } else {
+                        Modifier
+                            .background(color = emptyFill, shape = CircleShape)
+                            .border(
+                                width = LayoutConstants.PIP_EMPTY_RIM_WIDTH_DP.dp,
+                                color = emptyRim,
+                                shape = CircleShape,
+                            )
+                    }
+
                 Box(
                     modifier =
                         Modifier
                             .weight(1f, fill = false)
                             .width(LayoutConstants.PIP_WIDTH_DP.dp)
                             .height(LayoutConstants.PIP_HEIGHT_DP.dp)
-                            .background(
-                                color =
-                                    if (index < matchedPairs) {
-                                        colors.goldenYellow
-                                    } else {
-                                        colors.ivory.copy(alpha = LayoutConstants.PIP_EMPTY_ALPHA)
-                                    },
-                                shape = CircleShape,
-                            ),
+                            .then(pipModifier),
                 )
             }
         }

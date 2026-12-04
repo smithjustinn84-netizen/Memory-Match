@@ -31,7 +31,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
@@ -69,11 +71,13 @@ import io.github.smithjustinn.resources.share_receipt
 import io.github.smithjustinn.resources.time_label
 import io.github.smithjustinn.resources.times_up
 import io.github.smithjustinn.resources.total_payout_chips
+import io.github.smithjustinn.theme.CARD_PAPER_TEXTURE_ALPHA
 import io.github.smithjustinn.theme.PokerTheme
 import io.github.smithjustinn.ui.components.AppIcons
 import io.github.smithjustinn.ui.components.PokerButton
 import io.github.smithjustinn.ui.components.ShopIcons
 import io.github.smithjustinn.ui.extensions.pokerClickable
+import io.github.smithjustinn.ui.splash.BrassDiamondOrnament
 import io.github.smithjustinn.utils.formatGrouped
 import io.github.smithjustinn.utils.formatTime
 import org.jetbrains.compose.resources.StringResource
@@ -91,6 +95,8 @@ private const val RECEIPT_TOP_PADDING_DP = 28
 private const val RECEIPT_SECTION_GAP_DP = 20
 private const val RECEIPT_ROW_GAP_DP = 12
 private const val HEADER_LINE_GAP_DP = 6
+private const val HEADER_ORNAMENT_PADDING_DP = 2
+private const val RECEIPT_PAPER_TEXTURE_FACTOR = 0.7f
 private const val ACTION_GAP_DP = 12
 
 private val TitleFontSize = 44.sp
@@ -226,13 +232,18 @@ private fun ResultsLayout(
 
 private const val MIN_FIT_SCALE = 0.6f
 
-/** Tilted slip of card-stock paper with rounded top corners and a torn bottom edge. */
+/** Tilted slip of warm linen card-stock paper with rounded top corners and a torn bottom edge. */
 @Composable
 private fun Receipt(
     scale: () -> Float,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val paperColor = PokerTheme.colors.cardStock
+    val colors = PokerTheme.colors
+    val cardPaperBrush = PokerTheme.textures.cardPaperBrush
+    val paperBrush =
+        remember(colors.cardStock, colors.ivory) {
+            Brush.verticalGradient(colors = listOf(colors.cardStock, colors.ivory))
+        }
     val paperShape = RoundedCornerShape(topStart = RECEIPT_CORNER_DP.dp, topEnd = RECEIPT_CORNER_DP.dp)
 
     Column(
@@ -251,13 +262,20 @@ private fun Receipt(
                 Modifier
                     .fillMaxWidth()
                     .shadow(elevation = RECEIPT_ELEVATION_DP.dp, shape = paperShape)
-                    .background(paperColor)
-                    .padding(horizontal = PokerTheme.spacing.large)
+                    .background(paperBrush)
+                    .drawBehind {
+                        if (cardPaperBrush != null) {
+                            drawRect(
+                                brush = cardPaperBrush,
+                                alpha = CARD_PAPER_TEXTURE_ALPHA * RECEIPT_PAPER_TEXTURE_FACTOR,
+                            )
+                        }
+                    }.padding(horizontal = PokerTheme.spacing.large)
                     .padding(top = RECEIPT_TOP_PADDING_DP.dp, bottom = PokerTheme.spacing.small),
             verticalArrangement = Arrangement.spacedBy(RECEIPT_SECTION_GAP_DP.dp),
             content = content,
         )
-        ReceiptEdge(color = paperColor)
+        ReceiptEdge(color = colors.ivory)
     }
 }
 
@@ -292,6 +310,10 @@ private fun CasinoHeader(
             softWrap = false,
             autoSize = TextAutoSize.StepBased(minFontSize = TitleMinFontSize, maxFontSize = TitleFontSize),
             modifier = Modifier.fillMaxWidth().semantics { heading() },
+        )
+        BrassDiamondOrnament(
+            progressProvider = { 1f },
+            modifier = Modifier.padding(vertical = HEADER_ORNAMENT_PADDING_DP.dp),
         )
         ReceiptCaption(
             text = stringResource(Res.string.high_roller_suite),
@@ -428,6 +450,7 @@ private fun ResultsActions(
             onClick = onPlayAgain,
             modifier = Modifier.fillMaxWidth(),
             isPrimary = true,
+            showSheen = true,
         )
 
         if (canDoubleRewards) {
@@ -453,8 +476,8 @@ private fun ResultsActions(
             ) {
                 Text(
                     text = stringResource(Res.string.buy_in_back_to_lobby),
-                    style = PokerTheme.typography.labelLarge,
-                    color = PokerTheme.colors.sageLight,
+                    style = PokerTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+                    color = PokerTheme.colors.champagneGold,
                 )
             }
         }

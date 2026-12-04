@@ -1,23 +1,28 @@
 package io.github.smithjustinn.ui.game.components.overlays
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material3.Surface
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -35,9 +40,24 @@ import io.github.smithjustinn.resources.walkthrough_title_combos
 import io.github.smithjustinn.resources.walkthrough_title_find_pairs
 import io.github.smithjustinn.resources.walkthrough_title_welcome
 import io.github.smithjustinn.theme.PokerTheme
+import io.github.smithjustinn.ui.components.MahoganyPanel
 import io.github.smithjustinn.ui.components.PokerButton
+import io.github.smithjustinn.ui.splash.BrassDiamondOrnament
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+
+private const val SCRIM_ALPHA = 0.78f
+private const val DIALOG_OUTER_PADDING_DP = 28
+private const val DIALOG_INNER_PADDING_DP = 24
+private const val DIALOG_MAX_WIDTH_DP = 400
+private const val DIALOG_CORNER_RADIUS_DP = 24
+private const val DIALOG_ELEVATION_DP = 24
+private const val STEP_COUNT = 3
+private const val LAST_STEP = STEP_COUNT - 1
+private const val ACTIVE_DOT_WIDTH_DP = 20
+private const val DOT_HEIGHT_DP = 6
+private const val DOT_GAP_DP = 8
+private const val INACTIVE_DOT_ALPHA = 0.24f
 
 @Composable
 fun WalkthroughOverlay(
@@ -50,8 +70,8 @@ fun WalkthroughOverlay(
         modifier =
             modifier
                 .fillMaxSize()
-                .background(Color.Black.copy(alpha = 0.7f))
-                // Consume clicks
+                .background(PokerTheme.colors.oakWood.copy(alpha = SCRIM_ALPHA))
+                // Consume clicks so the table underneath is inactive during onboarding.
                 .clickable(enabled = false) {},
     ) {
         WalkthroughDialog(
@@ -70,15 +90,15 @@ private fun WalkthroughDialog(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Surface(
+    MahoganyPanel(
         modifier =
             modifier
-                .padding(32.dp)
-                .widthIn(max = 400.dp),
-        shape = PokerTheme.shapes.large,
-        color = PokerTheme.colors.raisedSurface,
-        border = BorderStroke(1.dp, PokerTheme.colors.goldenYellow.copy(alpha = 0.22f)),
-        shadowElevation = 24.dp,
+                .padding(DIALOG_OUTER_PADDING_DP.dp)
+                .widthIn(max = DIALOG_MAX_WIDTH_DP.dp),
+        shape = RoundedCornerShape(DIALOG_CORNER_RADIUS_DP.dp),
+        cornerRadius = DIALOG_CORNER_RADIUS_DP.dp,
+        elevation = DIALOG_ELEVATION_DP.dp,
+        contentPadding = PaddingValues(DIALOG_INNER_PADDING_DP.dp),
     ) {
         WalkthroughContent(step, onNext, onDismiss)
     }
@@ -90,13 +110,19 @@ private fun WalkthroughContent(
     onNext: () -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val spacing = PokerTheme.spacing
+
     Column(
-        modifier = Modifier.padding(24.dp),
+        modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         WalkthroughTexts(step)
 
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(spacing.large))
+
+        WalkthroughStepDots(currentStep = step)
+
+        Spacer(modifier = Modifier.height(spacing.large))
 
         WalkthroughActions(step, onNext, onDismiss)
     }
@@ -104,22 +130,66 @@ private fun WalkthroughContent(
 
 @Composable
 private fun WalkthroughTexts(step: Int) {
+    val colors = PokerTheme.colors
+    val spacing = PokerTheme.spacing
+
     Text(
         text = stringResource(getTitleRes(step)),
         style = PokerTheme.typography.headlineSmall,
-        color = PokerTheme.colors.goldenYellow,
+        color = colors.champagneGold,
         textAlign = TextAlign.Center,
         modifier = Modifier.semantics { heading() },
     )
 
-    Spacer(modifier = Modifier.height(PokerTheme.spacing.medium))
+    Spacer(modifier = Modifier.height(spacing.small))
+
+    BrassDiamondOrnament(progressProvider = { 1f })
+
+    Spacer(modifier = Modifier.height(spacing.medium))
 
     Text(
         text = stringResource(getDescriptionRes(step)),
         style = PokerTheme.typography.bodyLarge,
         textAlign = TextAlign.Center,
-        color = PokerTheme.colors.ivory,
+        color = colors.ivory,
     )
+}
+
+@Composable
+private fun WalkthroughStepDots(currentStep: Int) {
+    val colors = PokerTheme.colors
+    val activeBrush =
+        Brush.horizontalGradient(
+            colors = listOf(colors.champagneGold, colors.goldenYellow),
+        )
+    val clampedStep = currentStep.coerceIn(0, LAST_STEP)
+
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(DOT_GAP_DP.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        repeat(STEP_COUNT) { index ->
+            val isActive = index == clampedStep
+            if (isActive) {
+                Box(
+                    modifier =
+                        Modifier
+                            .width(ACTIVE_DOT_WIDTH_DP.dp)
+                            .height(DOT_HEIGHT_DP.dp)
+                            .clip(CircleShape)
+                            .background(activeBrush),
+                )
+            } else {
+                Box(
+                    modifier =
+                        Modifier
+                            .size(DOT_HEIGHT_DP.dp)
+                            .clip(CircleShape)
+                            .background(colors.goldenYellow.copy(alpha = INACTIVE_DOT_ALPHA)),
+                )
+            }
+        }
+    }
 }
 
 @Composable
@@ -138,17 +208,17 @@ private fun WalkthroughActions(
             onClick = onDismiss,
             modifier = Modifier.weight(1f),
             containerColor = Color.Transparent,
+            contentColor = PokerTheme.colors.champagneGold,
         )
         PokerButton(
             text = stringResource(if (isLastStep) Res.string.walkthrough_got_it else Res.string.walkthrough_next),
             onClick = if (isLastStep) onDismiss else onNext,
             modifier = Modifier.weight(1f),
             isPrimary = true,
+            showSheen = true,
         )
     }
 }
-
-private const val LAST_STEP = 2
 
 private fun getTitleRes(step: Int): StringResource =
     when (step) {
