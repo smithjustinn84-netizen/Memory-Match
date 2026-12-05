@@ -1,6 +1,6 @@
 ---
 trigger: glob
-globs: ["**/*Test.kt"]
+globs: "**/*Test.kt"
 ---
 
 # Testing Standards
@@ -18,8 +18,8 @@ globs: ["**/*Test.kt"]
 
 ## Stack
 - **kotlin.test** assertions, `runTest` for coroutines.
-- **Turbine** for flows ([test-turbine.md](test-turbine.md)).
-- **Mokkery** for mocks ([test-mokkery.md](test-mokkery.md)).
+- **Turbine** for `Flow`, `StateFlow`, and `Channel` assertions.
+- **Mokkery** for mocks (`mock<T>()`, `every`/`everySuspend`, `verify`/`verifySuspend`).
 - **Decompose** `LifecycleRegistry` for components ([test-decompose.md](test-decompose.md)).
 - **Kermit**: `Logger(StaticConfig())`.
 

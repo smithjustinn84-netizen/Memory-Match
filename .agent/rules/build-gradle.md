@@ -1,6 +1,6 @@
 ---
 trigger: glob
-globs: ["**/gradle.properties", "**/*.gradle.kts", "**/*.toml"]
+globs: "**/gradle.properties, **/*.gradle.kts, **/*.toml"
 ---
 
 # Gradle

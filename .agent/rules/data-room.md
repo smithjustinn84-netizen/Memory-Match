@@ -1,6 +1,6 @@
 ---
 trigger: glob
-globs: ["**/*Database.kt", "**/*Dao.kt", "**/*Entity.kt", "**/*UiModule.kt", "**/DataProviders.kt"]
+globs: "**/*Database.kt, **/*Dao.kt, **/*Entity.kt, **/*UiModule.kt, **/DataProviders.kt"
 description: Room KMP persistence, migrations and DI wiring
 ---
 

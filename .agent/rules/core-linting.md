@@ -1,7 +1,6 @@
 ---
-trigger: glob
+trigger: model_decision
 description: Formatting and static analysis (Spotless + ktlint, Detekt); use when cleaning up code or fixing lint failures
-globs: ["**/*.kt", "**/*.kts"]
 ---
 
 # Linting & Code Smells

@@ -1,6 +1,6 @@
 ---
 trigger: glob
-globs: ["**/*Content.kt", "**/*Component.kt", "**/ui/**/*.kt", "**/theme/**/*.kt"]
+globs: "**/*Content.kt, **/*Component.kt, **/ui/**/*.kt, **/theme/**/*.kt"
 ---
 
 # Compose UI
@@ -18,8 +18,9 @@ globs: ["**/*Content.kt", "**/*Component.kt", "**/ui/**/*.kt", "**/theme/**/*.kt
 - **Game results** (match, mismatch, heat): the game component turns `GameEffect`s into `GameUiEvent`s on a `SharedFlow`; the screen collects them in a `LaunchedEffect`.
 - **Navigation**: call the component; `RootComponent` owns the stack.
 
-## Accessibility
-- Icon-only buttons need a `contentDescription` from `Res.string`.
+## Accessibility & resources
+- Every user-facing string goes in `shared/core/src/commonMain/composeResources/values/strings.xml` and is read via `Res.string` (write `%` and `'` literally—Compose resources do not unescape `%%`).
+- Icon-only buttons and images need a `contentDescription` from `Res.string`.
 - Use `Modifier.selectable` with a `Role` for custom radio and segmented controls.
 
 ## Design system ("Card Room")

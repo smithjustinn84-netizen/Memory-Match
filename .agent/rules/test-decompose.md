@@ -1,6 +1,6 @@
 ---
 trigger: glob
-globs: ["**/*Test.kt"]
+globs: "**/*ComponentTest.kt"
 ---
 
 # Decompose Component Tests
@@ -47,4 +47,4 @@ runTest { lifecycle ->
 ```
 
 ## 4. State
-Components expose `StateFlow`. Use Turbine (see [test-turbine.md](test-turbine.md)) and advance the test dispatcher instead of real delays.
+Components expose `StateFlow`. Use Turbine and advance the test dispatcher instead of real delays.

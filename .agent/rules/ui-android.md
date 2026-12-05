@@ -1,6 +1,6 @@
 ---
 trigger: glob
-globs: ["**/androidMain/**/*.kt", "androidApp/**"]
+globs: "**/androidMain/**/*.kt, **/androidApp/**"
 ---
 
 # Android Specifics

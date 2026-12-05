@@ -4,4 +4,3 @@ Start with **[AGENTS.md](../AGENTS.md)** (scope, commands, version control), the
 
 ## Always-on rules
 @../.agent/rules/core-general.md
-@../.agent/rules/core-kotlin.md

@@ -1,6 +1,6 @@
 ---
-trigger: glob
-globs: ["**/*.kt"]
+trigger: model_decision
+description: Metro DI bindings, AppScope, AppGraph, providers, and wiring dependencies into components or UI
 ---
 
 # 💉 Metro DI & AppGraph Pattern

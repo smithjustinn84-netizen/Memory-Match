@@ -1,6 +1,6 @@
 ---
 trigger: glob
-globs: ["**/iosMain/**/*.kt", "iosApp/**"]
+globs: "**/iosMain/**/*.kt, **/iosApp/**"
 ---
 
 # iOS Specifics
