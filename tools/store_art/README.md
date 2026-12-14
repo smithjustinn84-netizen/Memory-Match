@@ -27,9 +27,10 @@ Build the debug app for the simulator (`./mm.py build ios`), launch it on one iP
 | `heat` | Heat Mode mid-run: ember felt and a high combo |
 | `results` | the Game Complete receipt after a Heat run, ideally with a new high score |
 | `settings` | the top of Settings with the card back and symbol pickers |
-| `high-scores` | Time Attack, Casual Player, with three scores listed |
+| `high-scores` | Time Attack, Casual Player, with at least three scores listed |
 | `shop` | the top of the Shop |
 
+For the lobby, use the simulator release build (`./mm.py build ios --release`) to keep the debug menu out of the image.
 Use the Classic Oxblood back (Settings) so the shots show the default look. For `match`,
 `heat` and `results`, turn on memory peek, capture the board during the countdown to learn
 the layout, then flip pairs quickly: three matches in a row start Heat Mode. The dealer line

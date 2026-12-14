@@ -26,8 +26,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
-import io.github.smithjustinn.theme.FELT_TEXTURE_ALPHA
+import io.github.smithjustinn.theme.HeatAmber
 import io.github.smithjustinn.theme.HeatAppColors
+import io.github.smithjustinn.theme.HeatCoral
 import io.github.smithjustinn.theme.PokerTheme
 import io.github.smithjustinn.ui.game.components.effects.FELT_BURN_DURATION_MS
 import kotlinx.coroutines.delay
@@ -44,15 +45,15 @@ private const val SPOTLIGHT_ALPHA = 0.35f
 private const val SPOTLIGHT_RADIUS_MULTIPLIER = 0.9f
 
 private const val LAMP_CENTER_X = 0.5f
-private const val LAMP_CENTER_Y = 0.42f
+private const val LAMP_CENTER_Y = 0.34f
 private const val LAMP_RADIUS_FACTOR = 0.62f
-private const val LAMP_CORE_ALPHA = 0.16f
+private const val LAMP_CORE_ALPHA = 0.20f
 private const val LAMP_MID_ALPHA = 0.05f
 
 private const val VIGNETTE_MID_STOP = 0.74f
 private const val VIGNETTE_MID_ALPHA = 0.12f
 private const val VIGNETTE_EDGE_ALPHA = 0.42f
-private const val VIGNETTE_RADIUS_FACTOR = 0.88f
+private const val VIGNETTE_RADIUS_FACTOR = 0.68f
 
 private const val MOTES_CYCLE_DURATION_MS = 24000
 private const val MOTE_DRIFT_X_FACTOR = 0.02f
@@ -90,15 +91,14 @@ private val TableDustMotes: List<TableDustMoteSpec> =
 
 /**
  * Felt texture and parlor atmosphere for the table: a slow drifting emerald spotlight, warm
- * overhead banker's lamp core, woven wool baize grain, subtle drifting gold dust motes, and a
- * soft oak-rail perimeter vignette. Transparent to the screen-wide felt gradient painted by
+ * overhead banker's lamp core, subtle drifting gold dust motes, and a
+ * soft oak-rail perimeter vignette. Transparent to the screen-wide textured felt painted by
  * GameBackground so the HUD, cards, and table share one continuous surface.
  */
 @Composable
 internal fun GridBackground(modifier: Modifier = Modifier) {
     val colors = PokerTheme.colors
     val targetColor = colors.feltGreenCenter
-    val feltBrush = PokerTheme.textures.feltBrush
     val isHeatMode = colors == HeatAppColors
 
     val burnProgress =
@@ -157,21 +157,6 @@ internal fun GridBackground(modifier: Modifier = Modifier) {
             coolAtmosphereAlphaProvider = { (1f - burnProgress.value).coerceIn(0f, 1f) },
             modifier = Modifier.matchParentSize(),
         )
-
-        // The woven baize grain is static: its layer is recorded once per size, not per animation frame.
-        if (feltBrush != null) {
-            Spacer(
-                modifier =
-                    Modifier
-                        .matchParentSize()
-                        .graphicsLayer()
-                        .drawWithCache {
-                            onDrawBehind {
-                                drawRect(brush = feltBrush, alpha = FELT_TEXTURE_ALPHA)
-                            }
-                        },
-            )
-        }
 
         TableDustMotesLayer(
             motesProgressProvider = { motesProgressState.value },
@@ -248,8 +233,18 @@ private fun OverheadBankerLampLayer(
                             radius = radius,
                         )
 
+                    // The fire below the cards takes over as the overhead light fades.
+                    val firelight =
+                        Brush.radialGradient(
+                            0f to HeatAmber.copy(alpha = 0.30f),
+                            0.5f to HeatCoral.copy(alpha = 0.15f),
+                            1f to Color.Transparent,
+                            center = Offset(size.width / 2, size.height),
+                            radius = size.height * 0.76f,
+                        )
                     onDrawBehind {
                         val alpha = coolAtmosphereAlphaProvider()
+                        if (alpha < 1f) drawRect(firelight, alpha = 1f - alpha)
                         if (alpha > 0f) {
                             drawCircle(brush = lampBrush, radius = radius, center = center, alpha = alpha)
                         }

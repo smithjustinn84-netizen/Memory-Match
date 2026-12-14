@@ -14,14 +14,16 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -105,47 +107,64 @@ fun Modifier.cardBorder(
     val errorColor = PokerTheme.colors.tacticalRed
     val faceEdgeColor = PokerTheme.colors.ink.copy(alpha = FACE_EDGE_ALPHA)
 
-    return this.drawWithContent {
-        drawContent()
+    val highlight = PokerTheme.colors.champagneGold
+    return this.drawWithCache {
+        val sheen =
+            Brush.linearGradient(
+                listOf(Color.Transparent, highlight, Color.Transparent),
+                start = Offset(-size.width, 0f),
+                end = Offset(0f, size.width * 0.4f),
+            )
+        val radius = CornerRadius(CARD_CORNER_RADIUS_DP.dp.toPx())
+        onDrawWithContent {
+            drawContent()
 
-        val currentRotation = rotation.value
+            val currentRotation = rotation.value
 
-        if (currentRotation <= HALF_ROTATION) {
-            val (width, color) =
-                when {
-                    visualState.isRecentlyMatched -> CARD_BORDER_WIDTH_DP.dp to primaryColor
-                    visualState.isMatched -> 1.dp to primaryColor.copy(alpha = MEDIUM_ALPHA)
-                    visualState.isError -> CARD_BORDER_WIDTH_DP.dp to errorColor
-                    else -> 1.dp to faceEdgeColor
+            if (currentRotation <= HALF_ROTATION) {
+                val tilt = (currentRotation / HALF_ROTATION).coerceIn(0f, 1f)
+                if (tilt > 0f) {
+                    val shift = (1f - tilt) * size.width * 2.4f
+                    translate(left = shift) {
+                        drawRoundRect(sheen, Offset(-shift, 0f), size, radius, alpha = tilt * 0.38f)
+                    }
                 }
+                val (width, color) =
+                    when {
+                        visualState.isRecentlyMatched -> CARD_BORDER_WIDTH_DP.dp to primaryColor
+                        visualState.isMatched -> 1.dp to primaryColor.copy(alpha = MEDIUM_ALPHA)
+                        visualState.isError -> CARD_BORDER_WIDTH_DP.dp to errorColor
+                        else -> 1.dp to faceEdgeColor
+                    }
 
-            drawInsetCardStroke(color = color, width = width.toPx())
+                drawInsetCardStroke(color = color, width = width.toPx())
 
-            if (!visualState.isRecentlyMatched && !visualState.isError) {
-                val insetPx = FACE_INNER_FRAME_INSET_DP.dp.toPx()
-                val innerRadiusPx = (CARD_CORNER_RADIUS_DP - FACE_INNER_FRAME_INSET_DP).dp.toPx().coerceAtLeast(0f)
-                val innerWidth = (size.width - insetPx * 2f).coerceAtLeast(0f)
-                val innerHeight = (size.height - insetPx * 2f).coerceAtLeast(0f)
-                if (innerWidth > 0f && innerHeight > 0f) {
-                    drawRoundRect(
-                        color = primaryColor.copy(alpha = FACE_INNER_FRAME_ALPHA),
-                        topLeft = Offset(insetPx, insetPx),
-                        size = Size(innerWidth, innerHeight),
-                        cornerRadius = CornerRadius(innerRadiusPx, innerRadiusPx),
-                        style = Stroke(width = FACE_INNER_FRAME_STROKE_DP.dp.toPx()),
+                if (!visualState.isRecentlyMatched && !visualState.isError) {
+                    val insetPx = FACE_INNER_FRAME_INSET_DP.dp.toPx()
+                    val innerRadiusPx = (CARD_CORNER_RADIUS_DP - FACE_INNER_FRAME_INSET_DP).dp.toPx().coerceAtLeast(0f)
+                    val innerWidth = (size.width - insetPx * 2f).coerceAtLeast(0f)
+                    val innerHeight = (size.height - insetPx * 2f).coerceAtLeast(0f)
+                    if (innerWidth > 0f && innerHeight > 0f) {
+                        drawRoundRect(
+                            color = primaryColor.copy(alpha = FACE_INNER_FRAME_ALPHA),
+                            topLeft = Offset(insetPx, insetPx),
+                            size = Size(innerWidth, innerHeight),
+                            cornerRadius = CornerRadius(innerRadiusPx, innerRadiusPx),
+                            style = Stroke(width = FACE_INNER_FRAME_STROKE_DP.dp.toPx()),
+                        )
+                    }
+                }
+            } else {
+                // The back paints its own card-stock border; this only adds the rim light mid-flip.
+                val rimLightAlpha = (1f - abs(currentRotation - HALF_ROTATION) / HALF_ROTATION).coerceIn(0f, 1f)
+
+                if (rimLightAlpha > RIM_LIGHT_THRESHOLD) {
+                    val width = CARD_BORDER_WIDTH_DP.dp + (rimLightAlpha * BORDER_SIZE_MULTIPLIER).dp
+                    drawInsetCardStroke(
+                        color = highlight.copy(alpha = rimLightAlpha * HIGH_ALPHA),
+                        width = width.toPx(),
                     )
                 }
-            }
-        } else {
-            // The back paints its own card-stock border; this only adds the rim light mid-flip.
-            val rimLightAlpha = (1f - abs(currentRotation - HALF_ROTATION) / HALF_ROTATION).coerceIn(0f, 1f)
-
-            if (rimLightAlpha > RIM_LIGHT_THRESHOLD) {
-                val width = CARD_BORDER_WIDTH_DP.dp + (rimLightAlpha * BORDER_SIZE_MULTIPLIER).dp
-                drawInsetCardStroke(
-                    color = Color.White.copy(alpha = rimLightAlpha * HIGH_ALPHA),
-                    width = width.toPx(),
-                )
             }
         }
     }

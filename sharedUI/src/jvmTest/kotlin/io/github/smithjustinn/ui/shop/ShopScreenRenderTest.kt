@@ -108,6 +108,7 @@ class ShopScreenRenderTest {
             onNodeWithText("Midnight Celestial").assertIsDisplayed()
             onNodeWithText("3,000").assertIsDisplayed()
 
+            maybeSaveSnapshot("shop_backs.png")
             onNodeWithText("800").performClick()
             assertEquals(listOf("theme_art_deco"), component.boughtItemIds)
         }
@@ -138,6 +139,7 @@ class ShopScreenRenderTest {
 
             onNodeWithText("Available soon").assertIsDisplayed()
             onNodeWithText("UPGRADES").assertIsDisplayed()
+            maybeSaveSnapshot("shop_upgrades.png")
             onNodeWithText("Four Color Deck").assertIsDisplayed()
             onNodeWithText("Unlocked").assertIsDisplayed()
             onNodeWithText("Heat Shield").assertIsDisplayed()
@@ -169,6 +171,7 @@ class ShopScreenRenderTest {
             onNodeWithText("Standard Face").assertIsDisplayed()
             onNodeWithText("Minimal Face").assertIsDisplayed()
 
+            maybeSaveSnapshot("shop_compact.png")
             val rootBounds = onNodeWithTag(ROOT_TAG).fetchSemanticsNode().boundsInRoot
             val titleBounds = onNodeWithText("The Shop").fetchSemanticsNode().boundsInRoot
             val balanceBounds = onNodeWithText("99,999").fetchSemanticsNode().boundsInRoot

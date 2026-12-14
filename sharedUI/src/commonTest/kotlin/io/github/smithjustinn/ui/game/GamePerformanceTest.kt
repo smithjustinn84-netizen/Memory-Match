@@ -28,6 +28,7 @@ import io.github.smithjustinn.ui.game.components.cards.ShimmerEffect
 import io.github.smithjustinn.ui.game.components.effects.HeatFlames
 import io.github.smithjustinn.ui.game.components.effects.SteamEffect
 import io.github.smithjustinn.ui.game.components.grid.GridBackground
+import io.github.smithjustinn.ui.game.components.hud.rememberAnimatedScore
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -42,6 +43,17 @@ private const val SETTLE_FRAMES = 3
  */
 @OptIn(ExperimentalTestApi::class)
 class GamePerformanceTest {
+    @Test
+    fun payoutVibratesOnceWhenTheSameAmountSpansMultipleFrames() =
+        runComposeUiTest {
+            mainClock.autoAdvance = false
+            var ticks = 0
+            setContent { rememberAnimatedScore(score = 1) { ticks++ } }
+            mainClock.advanceTimeBy(2_000L)
+            waitForIdle()
+            assertEquals(1, ticks)
+        }
+
     @Test
     fun spotlightDoesNotRedrawItsSiblings() =
         runComposeUiTest {

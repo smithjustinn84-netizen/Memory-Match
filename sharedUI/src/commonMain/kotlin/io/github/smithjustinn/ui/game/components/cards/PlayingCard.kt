@@ -1,12 +1,12 @@
 package io.github.smithjustinn.ui.game.components.cards
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.updateTransition
@@ -14,6 +14,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -32,12 +33,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.smithjustinn.domain.models.CardTheme
@@ -73,10 +78,14 @@ import io.github.smithjustinn.ui.extensions.pokerClickable
 import io.github.smithjustinn.ui.game.components.grid.CARD_ASPECT_RATIO
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.PI
+import kotlin.math.sin
 
 // Animation durations (milliseconds)
 private const val SHAKE_ANIMATION_DURATION_MS = 50
-private const val GLOW_ANIMATION_DURATION_MS = 1000
+private const val MATCH_PEAK_MS = 180
+private const val MATCH_SETTLE_MS = 520
+private const val MATCH_REST_ALPHA = 0.22f
 
 // Animation values
 private const val SHAKE_OFFSET_PX = 10f
@@ -435,25 +444,22 @@ private fun rememberShakeAnimation(isError: Boolean): State<Float> {
     return remember(shakeOffset) { shakeOffset.asState() }
 }
 
-/**
- * Pulses while the card is recently matched and stops for good afterwards. An infinite spec on
- * animateFloatAsState never settles, so it kept every matched card animating until the game ended.
- */
+/** Both cards start together, even while the second is still turning. Hold a quiet halo until exit. */
 @Composable
 private fun rememberMatchedGlowAnimation(isRecentlyMatched: Boolean): State<Float> {
     val glow = remember { Animatable(0f) }
     LaunchedEffect(isRecentlyMatched) {
+        glow.snapTo(0f)
         if (isRecentlyMatched) {
             glow.animateTo(
-                targetValue = MODERATE_ALPHA,
+                targetValue = MATCH_REST_ALPHA,
                 animationSpec =
-                    infiniteRepeatable(
-                        animation = tween(GLOW_ANIMATION_DURATION_MS),
-                        repeatMode = RepeatMode.Reverse,
-                    ),
+                    keyframes {
+                        durationMillis = MATCH_SETTLE_MS
+                        0f at 0 using FastOutSlowInEasing
+                        MODERATE_ALPHA at MATCH_PEAK_MS using FastOutSlowInEasing
+                    },
             )
-        } else {
-            glow.snapTo(0f)
         }
     }
     return remember(glow) { glow.asState() }
@@ -530,6 +536,58 @@ private fun CardContainer(
     }
 }
 
+// Each printed surface is half the thickness away from the pivot. Their order swaps edge-on.
+private fun Density.surfaceOffset(angle: Float): Float {
+    if (angle !in 1f..179f) return 0f
+    val halfDepth = 1.dp.toPx() * sin(angle * PI / FULL_ROTATION).toFloat()
+    return if (angle <= HALF_ROTATION) halfDepth else -halfDepth
+}
+
+/** The stock behind the printed surface shares its pivot and perspective. */
+@Composable
+@Suppress("ktlint:compose:state-param-check")
+private fun CardStockEdge(
+    visuals: CardContainerVisuals,
+    shakeOffset: State<Float>,
+) {
+    val colors = PokerTheme.colors
+    val stock =
+        remember(colors) {
+            Brush.verticalGradient(listOf(colors.bronzeShadow, colors.champagneGold, colors.cardStock, colors.goldDeep))
+        }
+    Spacer(
+        Modifier
+            .fillMaxSize()
+            .graphicsLayer {
+                val angle = visuals.rotation.value
+                val scale = visuals.scale.value * (1f - VANISH_SHRINK * visuals.vanish.value)
+                translationX = shakeOffset.value - surfaceOffset(angle) * scale
+                scaleX = scale
+                scaleY = scale
+                alpha = 1f - visuals.vanish.value
+            }.drawWithCache {
+                val radius = CARD_CORNER_RADIUS_DP.dp.toPx()
+                onDrawBehind {
+                    // At 90 degrees both printed surfaces collapse to a line. Bridge the gap in screen space.
+                    if (visuals.rotation.value in 85f..95f) {
+                        drawRoundRect(
+                            stock,
+                            topLeft = Offset(center.x + surfaceOffset(visuals.rotation.value) - 1.dp.toPx(), radius),
+                            size = Size(2.dp.toPx(), (size.height - 2 * radius).coerceAtLeast(0f)),
+                            cornerRadius = CornerRadius(1.dp.toPx()),
+                        )
+                    }
+                }
+            }.graphicsLayer {
+                rotationY = visuals.rotation.value
+                cameraDistance = CAMERA_DISTANCE_MULTIPLIER * density
+            }.drawWithCache {
+                val radius = CornerRadius(CARD_CORNER_RADIUS_DP.dp.toPx())
+                onDrawBehind { drawRoundRect(stock, cornerRadius = radius) }
+            },
+    )
+}
+
 @Composable
 @Suppress("ktlint:compose:state-param-check")
 private fun CardBody(
@@ -543,12 +601,16 @@ private fun CardBody(
     val glowColor = PokerTheme.colors.goldenYellow
     val isFaceUpVisual by remember { derivedStateOf { visuals.rotation.value <= HALF_ROTATION } }
 
+    val showingEdge by remember(visuals.rotation) {
+        derivedStateOf { visuals.rotation.value in 1f..179f }
+    }
+    if (showingEdge) CardStockEdge(visuals, shakeOffset)
+
     Box(
         modifier =
             Modifier
                 .fillMaxSize()
                 .graphicsLayer {
-                    translationX = shakeOffset.value
                     val rotation = visuals.rotation.value
                     // A card resting face down is turned exactly 180 degrees, which looks the same as
                     // a mirror. Mirror it instead: rotationY makes a perspective transform, and under
@@ -556,6 +618,7 @@ private fun CardBody(
                     val restingFaceDown = rotation == FULL_ROTATION
                     rotationY = if (restingFaceDown) 0f else rotation
                     val scale = visuals.scale.value * (1f - VANISH_SHRINK * visuals.vanish.value)
+                    translationX = shakeOffset.value + surfaceOffset(rotation) * scale
                     scaleX = if (restingFaceDown) -scale else scale
                     scaleY = scale
                     cameraDistance = CAMERA_DISTANCE_MULTIPLIER * density
@@ -607,7 +670,14 @@ private fun CardBody(
         }
 
         if (visuals.visualState.isRecentlyMatched && isFaceUpVisual) {
-            MatchedBadge(modifier = Modifier.align(Alignment.TopEnd))
+            MatchedBadge(
+                modifier =
+                    Modifier.align(Alignment.TopEnd).graphicsLayer {
+                        val lift = visuals.matchedGlowAlpha.value - MATCH_REST_ALPHA
+                        scaleX = 1f + lift * 0.4f
+                        scaleY = scaleX
+                    },
+            )
         }
     }
 }

@@ -3,6 +3,7 @@ package io.github.smithjustinn.ui.game.components.grid
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -77,7 +78,7 @@ internal fun GameGrid(
     ) {
         val insets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
         val tableOrigin = LocalTableOrigin.current
-        val gridBackgroundModifier =
+        val effectsOriginModifier =
             remember(insets, tableOrigin) {
                 Modifier
                     .fillMaxSize()
@@ -86,7 +87,8 @@ internal fun GameGrid(
                         gridPosition = layoutCoordinates.positionInTable(tableOrigin)
                     }
             }
-        GridBackground(modifier = gridBackgroundModifier)
+        // Measure the inset origin used by the flying score and match effects.
+        Spacer(modifier = effectsOriginModifier)
         WarmMatchFoil()
 
         if (gridCardState.cards.isNotEmpty()) {

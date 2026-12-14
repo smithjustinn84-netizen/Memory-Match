@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
@@ -30,6 +31,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
@@ -38,6 +40,7 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -74,6 +77,7 @@ import io.github.smithjustinn.resources.total_payout
 import io.github.smithjustinn.theme.CARD_PAPER_TEXTURE_ALPHA
 import io.github.smithjustinn.theme.PokerTheme
 import io.github.smithjustinn.ui.components.AppIcons
+import io.github.smithjustinn.ui.components.ChipFace
 import io.github.smithjustinn.ui.components.PokerButton
 import io.github.smithjustinn.ui.components.ShopIcons
 import io.github.smithjustinn.ui.extensions.pokerClickable
@@ -101,7 +105,7 @@ private const val ACTION_GAP_DP = 12
 
 private val TitleFontSize = 44.sp
 private val TitleMinFontSize = 28.sp
-private const val TOTAL_CHIP_ICON_DP = 28
+private const val TOTAL_CHIP_ICON_DP = 36
 private val StampFontSize = 13.sp
 private const val STAMP_TILT_DEGREES = -3f
 private const val STAMP_BORDER_DP = 1.5f
@@ -168,7 +172,8 @@ fun ResultsCard(
                     TotalPayout(
                         animatedScore = { roundedScore.value },
                         highScore = highScore,
-                        isBust = scoreBreakdown.earnedCurrency <= 0,
+                        payout = scoreBreakdown.earnedCurrency,
+                        progress = { animatedScore.value / scoreBreakdown.earnedCurrency.coerceAtLeast(1) },
                         isNewHighScore = isNewHighScore,
                     )
                 }
@@ -359,7 +364,8 @@ private fun GameStatsRow(
 private fun TotalPayout(
     animatedScore: () -> Int,
     highScore: Int,
-    isBust: Boolean,
+    payout: Int,
+    progress: () -> Float,
     isNewHighScore: Boolean,
 ) {
     val monoBold = TextStyle(fontFamily = PokerTheme.fonts.mono, fontWeight = FontWeight.Bold)
@@ -391,27 +397,64 @@ private fun TotalPayout(
                     ),
                 modifier = Modifier.weight(1f).alignByBaseline(),
             )
-            val totalColor = if (isBust) PokerTheme.colors.tacticalRed else PokerTheme.colors.ink
-            // The chip marks the total as currency; the line items above it are score points.
-            Icon(
-                imageVector = ShopIcons.CasinoChip,
-                contentDescription = null,
-                tint = totalColor,
-                modifier = Modifier.size(TOTAL_CHIP_ICON_DP.dp).align(Alignment.CenterVertically),
-            )
-            Text(
-                text = formatGrouped(animatedScore().toLong()),
-                style = monoBold.copy(fontSize = TotalValueFontSize, lineHeight = TotalValueFontSize),
-                color = totalColor,
-                maxLines = 1,
-                softWrap = false,
-                modifier = Modifier.alignByBaseline(),
-            )
+            val chipModifier = Modifier.size(TOTAL_CHIP_ICON_DP.dp).align(Alignment.CenterVertically)
+            val totalColor = if (payout <= 0) PokerTheme.colors.tacticalRed else PokerTheme.colors.ink
+            if (payout > 0) {
+                PayoutChips(progress, chipModifier)
+            } else {
+                Icon(ShopIcons.CasinoChip, contentDescription = null, modifier = chipModifier, tint = totalColor)
+            }
+            // Reserve the final width so the stack stays still as digits are added.
+            val amountStyle = monoBold.copy(fontSize = TotalValueFontSize, lineHeight = TotalValueFontSize)
+            Box(modifier = Modifier.alignByBaseline(), contentAlignment = Alignment.CenterEnd) {
+                Text(
+                    text = formatGrouped(payout.toLong()),
+                    style = amountStyle,
+                    maxLines = 1,
+                    softWrap = false,
+                    modifier = Modifier.alpha(0f).clearAndSetSemantics { },
+                )
+                Text(
+                    text = formatGrouped(animatedScore().toLong()),
+                    style = amountStyle,
+                    color = totalColor,
+                    maxLines = 1,
+                    softWrap = false,
+                )
+            }
         }
         if (isNewHighScore) {
             NewHighScoreStamp()
         } else {
             ReceiptCaption(text = stringResource(Res.string.best_score_label, formatGrouped(highScore.toLong())))
+        }
+    }
+}
+
+/** The stack follows the existing count-up, including reduced motion and any reward update. */
+@Composable
+private fun PayoutChips(
+    progress: () -> Float,
+    modifier: Modifier = Modifier,
+) {
+    val colors = PokerTheme.colors
+    Box(modifier = modifier) {
+        repeat(3) { index ->
+            ChipFace(
+                contentColor = if (index == 1) colors.tacticalRed else colors.ink,
+                accentColor = colors.goldenYellow,
+                modifier =
+                    Modifier.matchParentSize().graphicsLayer {
+                        val landing = (progress() * 3f - index).coerceIn(0f, 1f)
+                        val remaining = 1f - landing
+                        alpha = landing
+                        translationY = (1 - index) * 7.dp.toPx() - remaining * remaining * 14.dp.toPx()
+                        rotationX = 55f
+                        cameraDistance = 16f * density
+                        shadowElevation = 2.dp.toPx()
+                        shape = CircleShape
+                    },
+            )
         }
     }
 }

@@ -70,6 +70,7 @@ import io.github.smithjustinn.resources.shop_section_card_faces
 import io.github.smithjustinn.resources.shop_section_upgrades
 import io.github.smithjustinn.resources.shop_title
 import io.github.smithjustinn.services.HapticFeedbackType
+import io.github.smithjustinn.theme.FELT_TEXTURE_ALPHA
 import io.github.smithjustinn.theme.PokerTheme
 import io.github.smithjustinn.ui.assets.AssetProvider
 import io.github.smithjustinn.ui.components.AppCard
@@ -489,6 +490,7 @@ private fun ShopItemPreview(
 ) {
     val colors = PokerTheme.colors
     val spacing = PokerTheme.spacing
+    val grain = PokerTheme.textures.feltBrush
     val bayShape = PokerTheme.shapes.medium
     val feltBrush =
         Brush.verticalGradient(
@@ -521,6 +523,7 @@ private fun ShopItemPreview(
                 .clip(bayShape)
                 .background(feltBrush)
                 .drawBehind {
+                    if (grain != null) drawRect(grain, alpha = FELT_TEXTURE_ALPHA)
                     val insetShadowHeight = PREVIEW_BAY_TOP_SHADOW_DP.dp.toPx().coerceAtMost(size.height)
                     if (insetShadowHeight > 0f && size.width > 0f) {
                         drawRect(
@@ -556,7 +559,7 @@ private fun ShopItemPreview(
                 .padding(horizontal = spacing.small, vertical = spacing.extraSmall),
         contentAlignment = Alignment.Center,
     ) {
-        AssetProvider.CardPreview(
+        AssetProvider.ShopPreview(
             shopItemId = itemId,
             hexColor = hexColor,
             modifier = Modifier.fillMaxWidth(PREVIEW_CARD_WIDTH_FRACTION),

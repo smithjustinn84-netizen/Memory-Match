@@ -24,6 +24,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -38,6 +39,7 @@ import io.github.smithjustinn.di.LocalAppGraph
 import io.github.smithjustinn.services.AudioService
 import io.github.smithjustinn.services.HapticFeedbackType
 import io.github.smithjustinn.theme.AppColors
+import io.github.smithjustinn.theme.FELT_TEXTURE_ALPHA
 import io.github.smithjustinn.theme.HeatAppColors
 import io.github.smithjustinn.theme.PokerTheme
 import io.github.smithjustinn.ui.components.ShaderProgram
@@ -49,6 +51,7 @@ import io.github.smithjustinn.ui.game.components.effects.FELT_BURN_SHADER
 import io.github.smithjustinn.ui.game.components.effects.FeltGeometry
 import io.github.smithjustinn.ui.game.components.effects.HeatFlames
 import io.github.smithjustinn.ui.game.components.effects.drawFeltBurn
+import io.github.smithjustinn.ui.game.components.grid.GridBackground
 import io.github.smithjustinn.ui.game.components.hud.ResultsCard
 import io.github.smithjustinn.utils.Constants
 import kotlinx.coroutines.launch
@@ -73,6 +76,7 @@ internal fun GameBackground(
     isHeatMode: Boolean,
     comboMultiplier: Int,
     coldColors: AppColors,
+    isGameOver: Boolean = false,
 ) {
     Box(modifier = Modifier.fillMaxSize()) {
         val burnShader = remember { createShaderProgram(FELT_BURN_SHADER) }
@@ -81,6 +85,18 @@ internal fun GameBackground(
         } else {
             FadingFelt(Modifier.matchParentSize())
         }
+        // One continuous weave under the HUD, grid and footer, independent of the animated burn.
+        PokerTheme.textures.feltBrush?.let { grain ->
+            Spacer(
+                Modifier.matchParentSize().graphicsLayer().drawBehind {
+                    drawRect(grain, alpha = FELT_TEXTURE_ALPHA)
+                },
+            )
+        }
+        // Keep animated lighting continuous behind the HUD and safe areas. The receipt
+        // only needs the static felt underneath its own celebration.
+        if (isGameOver) return@Box
+        GridBackground(modifier = Modifier.matchParentSize())
         HeatFlames(
             isVisible = isHeatMode,
             height = (250 + comboMultiplier * 10).coerceAtMost(500).dp,
@@ -199,15 +215,7 @@ fun GameGameOverOverlay(
                 .fillMaxSize()
                 .background(PokerTheme.colors.oakWood.copy(alpha = RESULTS_SCRIM_ALPHA)),
     ) {
-        // Main content
-        GameResultsOverlay(
-            state = state,
-            component = component,
-            useCompactUI = useCompactUI,
-        )
-
         if (state.game.isGameWon) {
-            // Celebration effects - now above the results card
             CardFountainOverlay(
                 cards = state.game.cards,
                 theme = state.cardTheme,
@@ -216,6 +224,13 @@ fun GameGameOverOverlay(
 
             ConfettiEffect()
         }
+
+        // Keep the receipt and its controls legible throughout the celebration.
+        GameResultsOverlay(
+            state = state,
+            component = component,
+            useCompactUI = useCompactUI,
+        )
     }
 }
 

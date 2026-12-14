@@ -104,6 +104,7 @@ private data class GameHUDState(
     val isHeatMode: Boolean,
     val activeMutators: Set<DailyChallengeMutator>,
     val matchComment: MatchComment?,
+    val isMismatch: Boolean,
     val matchedPairs: Int,
     val totalPairs: Int,
 )
@@ -194,6 +195,7 @@ private fun GameMainScreenWrapper(
                     isHeatMode = state.isHeatMode,
                     comboMultiplier = state.game.comboMultiplier,
                     coldColors = currentColors,
+                    isGameOver = state.game.isGameOver,
                 )
                 GameMainScreen(
                     state = state,
@@ -355,8 +357,12 @@ private fun rememberGridSettings(state: GameUIState) =
     }
 
 @Composable
-private fun rememberGameHUDState(state: GameUIState) =
-    remember(
+private fun rememberGameHUDState(state: GameUIState): GameHUDState {
+    // A miss resets its cards before the previous comment expires. Keep that line hidden
+    // for the rest of this move, even when a shield preserves the combo.
+    val missedMove = remember(state.game.moves) { state.game.cards.any { it.isError } }
+    return remember(
+        missedMove,
         state.game.comboMultiplier,
         state.isMegaBonus,
         state.isHeatMode,
@@ -369,11 +375,13 @@ private fun rememberGameHUDState(state: GameUIState) =
             isMegaBonus = state.isMegaBonus,
             isHeatMode = state.isHeatMode,
             activeMutators = state.game.activeMutators,
-            matchComment = state.game.matchComment,
+            matchComment = state.game.matchComment.takeUnless { missedMove },
+            isMismatch = missedMove && state.game.cards.any { it.isError },
             matchedPairs = state.game.cards.count { it.isMatched } / 2,
             totalPairs = state.game.cards.size / 2,
         )
     }
+}
 
 @Composable
 private fun GameMainContent(
@@ -424,11 +432,13 @@ private fun GameMainContent(
             }
         }
 
-        GameHUD(
-            state = hudState,
-            useCompactUI = useCompactUI,
-            mutatorBarHeight = if (showPortraitMutators) mutatorBarHeight else 0.dp,
-        )
+        if (!state.game.isGameOver) {
+            GameHUD(
+                state = hudState,
+                useCompactUI = useCompactUI,
+                mutatorBarHeight = if (showPortraitMutators) mutatorBarHeight else 0.dp,
+            )
+        }
 
         if (showBottomPanel) {
             GameBottomPanel(
@@ -496,6 +506,9 @@ private fun BoxScope.GameHUD(
 
     DealerSpeechBubble(
         matchComment = state.matchComment,
+        combo = state.comboMultiplier,
+        isHeatMode = state.isHeatMode,
+        isMismatch = state.isMismatch,
         modifier =
             Modifier
                 .align(Alignment.TopCenter)

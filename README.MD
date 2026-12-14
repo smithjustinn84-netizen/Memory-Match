@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="screenshots/hero.jpg" width="100%" alt="Memory Match title on green felt beside three phone screens: the lobby, a board mid-game, and Heat Mode">
+  <img src="screenshots/hero.jpg" width="100%" alt="Memory Match lobby, a Classic Oxblood board with the dealer, and a glowing Heat Mode board">
 </p>
 
 # 🧩 Memory-Match: Blackjack Edition
@@ -29,15 +29,16 @@ Memory-Match is not just a game; it's a reference implementation for **Clean Arc
 The "Card Room" look: deep felt, brass gold and ivory card stock, set in Fraunces, Inter and JetBrains Mono.
 
 <p align="center">
-  <img src="screenshots/start.png" width="180" alt="Start lobby on green felt with the Memory Match title cards, a mahogany tray of difficulty poker chips, the Time Attack and Daily Challenge selector, and the gold Start new game button">
-  <img src="screenshots/game.png" width="180" alt="4x4 board of Classic Oxblood card backs under the mahogany HUD showing time, pot and score, with the pairs progress bar below">
-  <img src="screenshots/match.png" width="180" alt="Gameplay with two pairs cleared, a face-up Queen of Clubs, the dealer saying Eagle eyes!, a +4s time gain and a 2x combo">
-  <img src="screenshots/results.png" width="180" alt="Game Complete casino receipt after a Heat Mode run, with the score breakdown, a 207-chip payout and a New high score stamp">
+  <img src="screenshots/start.png" width="180" alt="Memory Match lobby with four difficulty chips, Casual Player selected and Time Attack ready to start">
+  <img src="screenshots/game.png" width="180" alt="Sixteen Classic Oxblood cards with gold diamond seals on green felt">
+  <img src="screenshots/match.png" width="180" alt="The dealer says Reading the tells! beside a 2x combo and a face-up Queen of Diamonds">
+  <img src="screenshots/heat.png" width="180" alt="Heat Mode with a 4x combo, a King of Hearts and amber reflections on coal-black cards">
 </p>
 <p align="center">
-  <img src="screenshots/settings.png" width="180" alt="Settings screen with card back and symbol style pickers, the sound effects slider, game music and memory peek toggles">
-  <img src="screenshots/high-scores.png" width="180" alt="High Scores screen filtered to Time Attack and Casual Player, listing the top three scores with time and moves">
-  <img src="screenshots/shop.png" width="180" alt="The Shop with the chip balance, a free chips rewarded ad card, and card faces to equip or buy">
+  <img src="screenshots/results.png" width="180" alt="Game Complete receipt with a stack of chips, a 255-chip payout and a new high score stamp">
+  <img src="screenshots/settings.png" width="180" alt="Classic Oxblood and Navy backs, Standard and Minimal faces, and audio controls">
+  <img src="screenshots/high-scores.png" width="180" alt="Four Casual Player scores in Time Attack, led by 20,460 points">
+  <img src="screenshots/shop.png" width="180" alt="Fanned cards preview the Standard and Minimal faces above their equip and price controls">
 </p>
 
 ---

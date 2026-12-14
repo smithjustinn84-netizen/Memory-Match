@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toAwtImage
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
@@ -15,11 +16,14 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.mokkery.answering.returns
 import dev.mokkery.every
 import dev.mokkery.matcher.any
+import dev.mokkery.verify
+import dev.mokkery.verify.VerifyMode
 import io.github.smithjustinn.di.LocalAppGraph
 import io.github.smithjustinn.domain.models.CardState
 import io.github.smithjustinn.domain.models.CardTheme
@@ -37,19 +41,73 @@ import io.github.smithjustinn.resources.comment_heater_active
 import io.github.smithjustinn.test.MokkeryTestContext
 import io.github.smithjustinn.theme.AppTheme
 import io.github.smithjustinn.theme.LocalCardTheme
+import io.github.smithjustinn.ui.game.components.hud.DealerPortrait
+import io.github.smithjustinn.ui.game.components.hud.DealerReaction
 import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import java.io.File
 import javax.imageio.ImageIO
 import kotlin.test.Test
+import kotlin.test.assertContentEquals
+import kotlin.test.assertTrue
 
 @OptIn(ExperimentalTestApi::class)
 class GameScreenRenderTest {
+    @Test
+    fun dealerBlinksOnceAndReturnsToRest() =
+        runComposeUiTest {
+            mainClock.autoAdvance = false
+            setContent {
+                AppTheme {
+                    CompositionLocalProvider(LocalDensity provides Density(3f)) {
+                        Box(Modifier.testTag(ROOT_TAG)) { DealerPortrait(DealerReaction.SMILE) }
+                    }
+                }
+            }
+
+            fun portraitPixels(): IntArray {
+                val image = onNodeWithTag(ROOT_TAG).captureToImage().toAwtImage()
+                return image.getRGB(0, 0, image.width, image.height, null, 0, image.width)
+            }
+
+            mainClock.advanceTimeBy(800)
+            val resting = portraitPixels()
+            mainClock.advanceTimeBy(160)
+            assertTrue(!resting.contentEquals(portraitPixels()), "The eyes should close during the blink")
+            mainClock.advanceTimeBy(300)
+            assertContentEquals(resting, portraitPixels())
+        }
+
+    @Test
+    fun matchAndMismatchSoundsDoNotDoubleTheHaptics() =
+        runComposeUiTest {
+            val context = createTestContext()
+            val component =
+                FakeGameComponent(
+                    GameUIState(),
+                    flowOf(
+                        GameUiEvent.VibrateMatch,
+                        GameUiEvent.PlayMatch(combo = 2),
+                        GameUiEvent.PlayMismatch,
+                        GameUiEvent.VibrateMismatch,
+                    ),
+                )
+            setContent {
+                GameTestHarness(context, PORTRAIT_WIDTH_DP.dp, PORTRAIT_HEIGHT_DP.dp) {
+                    GameEventHandler(component, onTheNuts = {})
+                }
+            }
+            waitForIdle()
+            verify(VerifyMode.exactly(1)) { context.hapticsService.vibrateMatch() }
+            verify(VerifyMode.exactly(1)) { context.hapticsService.vibrateMismatch() }
+        }
+
     @Test
     fun portraitTimeAttackRendersTableHudComboAndDealerBubble() =
         runComposeUiTest {
@@ -275,6 +333,7 @@ class GameScreenRenderTest {
                                 pairCount = 8,
                                 isGameWon = true,
                                 isGameOver = true,
+                                matchComment = MatchComment(Res.string.comment_heater_active),
                                 moves = 11,
                                 score = 4_850,
                                 scoreBreakdown =
@@ -307,10 +366,12 @@ class GameScreenRenderTest {
             waitForIdle()
 
             onNodeWithText("Game Complete!").assertIsDisplayed()
+            onNode(hasContentDescription("Heater active!", substring = true)).assertDoesNotExist()
             onNodeWithText("NEW HIGH SCORE").assertIsDisplayed()
             onNodeWithText("Play again").assertIsDisplayed()
             onNodeWithText("Share receipt").assertIsDisplayed()
             onNodeWithText("Back to lobby").assertIsDisplayed()
+            onNodeWithText("485", useUnmergedTree = true).assertIsDisplayed()
             maybeSaveSnapshot("game_results_390x844.png")
         }
 
@@ -430,10 +491,10 @@ class GameScreenRenderTest {
 
 private class FakeGameComponent(
     initialState: GameUIState,
+    override val events: Flow<GameUiEvent> = emptyFlow(),
 ) : GameComponent {
     private val _state = MutableStateFlow(initialState)
     override val state: StateFlow<GameUIState> = _state
-    override val events: Flow<GameUiEvent> = emptyFlow()
 
     override fun onFlipCard(cardId: Int) = Unit
 

@@ -2,7 +2,7 @@
   {
     "id": "theme_classic",
     "name": "Classic Oxblood",
-    "description": "Framed diamond lattice in deep oxblood.",
+    "description": "Gold diamond seal on deep oxblood.",
     "price": 0,
     "type": "THEME",
     "hexColor": "#7A1F2B"
@@ -10,7 +10,7 @@
   {
     "id": "theme_classic_blue",
     "name": "Classic Navy",
-    "description": "Framed diamond lattice in midnight navy.",
+    "description": "Gold diamond seal on midnight navy.",
     "price": 400,
     "type": "THEME",
     "hexColor": "#1C3F6E"

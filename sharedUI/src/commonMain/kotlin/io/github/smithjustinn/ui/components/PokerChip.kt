@@ -2,11 +2,11 @@ package io.github.smithjustinn.ui.components
 
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
@@ -18,6 +18,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -25,6 +26,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -222,45 +224,61 @@ private data class PokerChipAnimations(
 )
 
 @Composable
-private fun ChipFace(
+internal fun ChipFace(
     contentColor: Color,
     accentColor: Color,
     modifier: Modifier = Modifier,
 ) {
     val stock = PokerTheme.colors.cardStock
-    Canvas(modifier = modifier) {
-        val radius = size.minDimension / 2
-        val center = Offset(size.width / 2, size.height / 2)
-
-        // 1. Striped edge: alternating card-stock and chip-colour wedges
-        drawCircle(color = contentColor, center = center, radius = radius)
-        val sweep = FULL_CIRCLE_DEGREES / EDGE_WEDGE_COUNT
-        repeat(EDGE_WEDGE_COUNT / 2) { index ->
-            drawArc(
-                color = stock,
-                startAngle = EDGE_START_DEGREES + index * sweep * 2,
-                sweepAngle = sweep,
-                useCenter = true,
-            )
-        }
-
-        // 2. Inner disc
-        val innerRadius = radius * INNER_DISC_RADIUS_FACTOR
-        drawCircle(color = contentColor, center = center, radius = innerRadius)
-
-        // 3. Dashed inlay ring
-        val dash = INLAY_DASH_DP.dp.toPx()
-        drawCircle(
-            color = accentColor.copy(alpha = INLAY_ALPHA),
-            center = center,
-            radius = innerRadius - INLAY_INSET_DP.dp.toPx(),
-            style =
+    val ink = PokerTheme.colors.ink
+    Spacer(
+        modifier.drawWithCache {
+            val bevel =
+                Brush.linearGradient(
+                    listOf(stock.copy(alpha = 0.6f), Color.Transparent, ink.copy(alpha = 0.55f)),
+                )
+            val enamel =
+                Brush.verticalGradient(
+                    listOf(lerp(contentColor, ink, 0.35f), contentColor, lerp(contentColor, stock, 0.09f)),
+                )
+            val dash = INLAY_DASH_DP.dp.toPx()
+            val inlay =
                 Stroke(
                     width = INLAY_WIDTH_DP.dp.toPx(),
                     pathEffect = PathEffect.dashPathEffect(floatArrayOf(dash, dash), 0f),
-                ),
-        )
-    }
+                )
+            onDrawBehind {
+                val radius = size.minDimension / 2
+                val center = Offset(size.width / 2, size.height / 2)
+
+                // Striped edge: alternating card-stock and chip-colour wedges
+                drawCircle(color = contentColor, center = center, radius = radius)
+                val sweep = FULL_CIRCLE_DEGREES / EDGE_WEDGE_COUNT
+                repeat(EDGE_WEDGE_COUNT / 2) { index ->
+                    drawArc(
+                        color = stock,
+                        startAngle = EDGE_START_DEGREES + index * sweep * 2,
+                        sweepAngle = sweep,
+                        useCenter = true,
+                    )
+                }
+
+                // Raised rim and recessed enamel centre.
+                drawCircle(bevel)
+                drawCircle(bevel, radius * 0.95f, style = Stroke(radius * 0.10f))
+                val innerRadius = radius * INNER_DISC_RADIUS_FACTOR
+                drawCircle(enamel, innerRadius)
+                drawCircle(accentColor.copy(alpha = 0.75f), innerRadius, style = Stroke(radius * 0.035f))
+
+                // Dashed inlay ring
+                drawCircle(
+                    color = accentColor.copy(alpha = INLAY_ALPHA),
+                    radius = innerRadius - INLAY_INSET_DP.dp.toPx(),
+                    style = inlay,
+                )
+            }
+        },
+    )
 }
 
 private const val FULL_CIRCLE_DEGREES = 360f
@@ -268,8 +286,8 @@ private const val EDGE_WEDGE_COUNT = 16
 private const val EDGE_START_DEGREES = -101.25f
 private const val INNER_DISC_RADIUS_FACTOR = 0.74f
 private const val INLAY_DASH_DP = 3f
-private const val INLAY_INSET_DP = 1.5f
-private const val INLAY_WIDTH_DP = 1.5f
+private const val INLAY_INSET_DP = 2.6f
+private const val INLAY_WIDTH_DP = 1.1f
 private const val INLAY_ALPHA = 0.7f
 
 private const val SCALE_SELECTED = 1.06f

@@ -64,14 +64,11 @@ private fun handleGameEvent(
 ) {
     when (event) {
         GameUiEvent.PlayFlip -> audioService.playEffect(AudioService.SoundEffect.FLIP, AudioPitch.jitter())
+        // The reducer sends dedicated vibration events alongside these sounds.
         is GameUiEvent.PlayMatch -> {
             audioService.playEffect(AudioService.SoundEffect.MATCH, AudioPitch.comboRate(event.combo))
-            hapticsService.vibrateMatch()
         }
-        GameUiEvent.PlayMismatch -> {
-            audioService.playEffect(AudioService.SoundEffect.MISMATCH)
-            hapticsService.vibrateMismatch()
-        }
+        GameUiEvent.PlayMismatch -> audioService.playEffect(AudioService.SoundEffect.MISMATCH)
         GameUiEvent.PlayTheNuts -> {
             audioService.playEffect(AudioService.SoundEffect.THE_NUTS)
             onTheNuts()

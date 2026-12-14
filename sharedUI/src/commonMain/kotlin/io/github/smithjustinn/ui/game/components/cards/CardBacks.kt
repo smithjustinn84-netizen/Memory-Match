@@ -19,7 +19,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -61,12 +60,7 @@ private const val SHIMMER_TRANSLATE_TARGET = 2000f
 private const val SHIMMER_OFFSET = 500f
 
 // Pattern backs: card-stock border, a framed pattern and a gold emblem of their own
-private const val LATTICE_STEP_DP = 10
-private const val LATTICE_ALPHA = 0.4f
-private const val LATTICE_DOT_RADIUS_DP = 0.9f
 private const val PANEL_INSET_DP = 6
-private const val MEDALLION_WIDTH_FRACTION = 0.56f
-private const val MEDALLION_HEIGHT_FRACTION = 0.74f
 private const val HEAT_HATCH_ALPHA = 0.22f
 private const val HARLEQUIN_ALPHA = 0.1f
 private const val HARLEQUIN_WIDTH_FRACTION = 0.15f
@@ -95,9 +89,6 @@ private const val CHIP_RING_RATIO = 0.64f
 private const val CHIP_SPADE_RATIO = 0.62f
 private const val STRIPE_WIDTH_DP = 8
 private const val STRIPE_SHADE = 0.25f
-private const val EMBLEM_WIDTH_FRACTION = 0.29f
-private const val EMBLEM_CORE_FRACTION = 0.25f
-private const val EMBLEM_STROKE_FRACTION = 0.085f
 private const val SQRT_2 = 1.4142135f
 private const val ART_INSET_FRACTION = 0.09f
 
@@ -115,18 +106,7 @@ internal fun CardBack(
     rotation: State<Float>,
     isHeatMode: Boolean = false,
 ) {
-    val rimLightBrush =
-        remember {
-            Brush.horizontalGradient(
-                colors =
-                    listOf(
-                        Color.Transparent,
-                        Color.White,
-                        Color.Transparent,
-                    ),
-            )
-        }
-
+    val highlight = PokerTheme.colors.champagneGold
     Box(
         modifier =
             Modifier
@@ -135,17 +115,40 @@ internal fun CardBack(
                 // rotationY = 180: that is a perspective transform, and Skia rasterises paths drawn
                 // under one on the CPU every frame.
                 .graphicsLayer { scaleX = -1f }
-                .drawWithContent {
-                    drawContent()
-
-                    val currentRotation = rotation.value
-                    val rimLightAlpha = (1f - abs(currentRotation - HALF_ROTATION) / HALF_ROTATION).coerceIn(0f, 1f)
-
-                    if (rimLightAlpha > 0f) {
-                        drawRect(
-                            brush = rimLightBrush,
-                            alpha = rimLightAlpha * HIGH_ALPHA,
+                .drawWithCache {
+                    val span = size.width
+                    val foil =
+                        Brush.linearGradient(
+                            0f to Color.Transparent,
+                            0.34f to highlight.copy(alpha = 0.38f),
+                            0.46f to highlight,
+                            0.52f to highlight.copy(alpha = 0.26f),
+                            0.62f to highlight.copy(alpha = 0.54f),
+                            1f to Color.Transparent,
+                            start = Offset(-span, 0f),
+                            end = Offset(0f, span * 0.45f),
                         )
+                    val reflection =
+                        if (isHeatMode) {
+                            Brush.verticalGradient(
+                                0f to Color.Transparent,
+                                0.62f to Color.Transparent,
+                                0.94f to HeatCoral.copy(alpha = 0.21f),
+                                1f to HeatAmber.copy(alpha = 0.65f),
+                            )
+                        } else {
+                            null
+                        }
+                    onDrawWithContent {
+                        drawContent()
+                        if (reflection != null) drawRect(reflection)
+                        val turn = (1f - abs(rotation.value - HALF_ROTATION) / HALF_ROTATION).coerceIn(0f, 1f)
+                        if (turn > 0f) {
+                            val shift = turn * span * 1.8f
+                            translate(left = shift) {
+                                drawRect(foil, topLeft = Offset(-shift, 0f), size = size, alpha = turn * HIGH_ALPHA)
+                            }
+                        }
                     }
                 },
     ) {
@@ -233,46 +236,12 @@ private fun rememberCardBackPalette(
     }
 }
 
-/** The small diamond-in-a-diamond mark at the centre of the Classic back. */
-private class CardBackEmblem(
-    val outer: Path,
-    val core: Path,
-    val stroke: Stroke,
-)
-
-private fun createEmblem(size: Size): CardBackEmblem {
-    val side = size.width * EMBLEM_WIDTH_FRACTION
-    val outerRadius = side / SQRT_2
-    val coreRadius = side * EMBLEM_CORE_FRACTION / SQRT_2
-    val centerX = size.width / 2
-    val centerY = size.height / 2
-    return CardBackEmblem(
-        outer = createDiamondPath(centerX, centerY, outerRadius),
-        core = createDiamondPath(centerX, centerY, coreRadius),
-        stroke = Stroke(width = side * EMBLEM_STROKE_FRACTION),
-    )
-}
-
-private fun createDiamondPath(
-    centerX: Float,
-    centerY: Float,
-    radius: Float,
-): Path =
-    Path().apply {
-        moveTo(centerX, centerY - radius)
-        lineTo(centerX + radius, centerY)
-        lineTo(centerX, centerY + radius)
-        lineTo(centerX - radius, centerY)
-        close()
-    }
-
 /**
- * Parallel 45-degree lines [step] apart (measured across the lines), in one or both directions.
+ * Parallel 45-degree lines [step] apart (measured across the lines), for the striped back.
  */
 private fun createDiagonalPath(
     size: Size,
     step: Float,
-    crossed: Boolean,
 ): Path {
     val path = Path()
     val axisStep = step * SQRT_2
@@ -281,24 +250,8 @@ private fun createDiagonalPath(
         val offset = i * axisStep
         path.moveTo(offset, 0f)
         path.lineTo(offset - size.height, size.height)
-        if (crossed) {
-            path.moveTo(offset - size.height, 0f)
-            path.lineTo(offset, size.height)
-        }
     }
     return path
-}
-
-/** Emblem and card-stock border, drawn over the pattern. The clip trims the border's outer half. */
-private fun DrawScope.drawBackFrame(
-    palette: CardBackPalette,
-    emblem: CardBackEmblem,
-    coreColor: Color,
-) {
-    drawPath(emblem.outer, color = coreColor)
-    drawPath(emblem.outer, color = palette.emblem, style = emblem.stroke)
-    drawPath(emblem.core, color = palette.emblem)
-    drawBackBorder(palette)
 }
 
 /** The card-stock border. The clip trims its outer half. */
@@ -310,76 +263,36 @@ private fun DrawScope.drawBackBorder(palette: CardBackPalette) {
     )
 }
 
-/** A centred diamond lattice with a dot on every crossing, built once per card size. */
-private class Lattice(
-    val lines: Path,
-    val dots: Path,
-)
-
-/** Lines run at 45 degrees, [step] apart along each axis, and one crossing lands on the card's centre. */
-private fun createLattice(
-    size: Size,
-    step: Float,
-    dotRadius: Float,
-): Lattice {
-    val lines = Path()
-    val dots = Path()
-    val center = Offset(size.width / 2, size.height / 2)
-    val reach = center.x + center.y
-    val count = (reach / step).toInt() + 1
-    for (i in -count..count) {
-        val offset = i * step
-        lines.moveTo(center.x + (offset - reach) / 2, center.y + (offset + reach) / 2)
-        lines.lineTo(center.x + (offset + reach) / 2, center.y + (offset - reach) / 2)
-        lines.moveTo(center.x + (offset - reach) / 2, center.y - (offset + reach) / 2)
-        lines.lineTo(center.x + (offset + reach) / 2, center.y - (offset - reach) / 2)
-        for (j in -count..count) {
-            val dot = Offset(center.x + (offset + j * step) / 2, center.y + (offset - j * step) / 2)
-            if (dot.x in 0f..size.width && dot.y in 0f..size.height) dots.addOval(Rect(dot, dotRadius))
-        }
-    }
-    return Lattice(lines, dots)
-}
-
-/** Classic: a framed diamond lattice around an oval medallion. The default back, and the one the heat deck uses. */
+/** Classic keeps its die centred at both the table and shop aspect ratios. */
 @Composable
 internal fun ClassicCardBack(
     baseColor: Color,
     isHeatMode: Boolean = false,
 ) {
-    val palette = rememberCardBackPalette(LATTICE_ALPHA, isHeatMode)
+    val colors = PokerTheme.colors
+    val paper = PokerTheme.textures.cardPaperBrush
+    val palette = rememberCardBackPalette(patternAlpha = 0f, isHeatMode)
+    val gold = if (isHeatMode) HeatGold else colors.goldenYellow
+    val accent = if (isHeatMode) HeatAmber else gold
     Spacer(
         modifier =
-            Modifier
-                .fillMaxSize()
-                .clip(CardBackShape)
-                .drawWithCache {
-                    val lattice = createLattice(size, LATTICE_STEP_DP.dp.toPx(), LATTICE_DOT_RADIUS_DP.dp.toPx())
-                    val hairline = Stroke(width = 1.dp.toPx())
-                    val inset = PANEL_INSET_DP.dp.toPx()
-                    val panelRadius = CornerRadius((CARD_CORNER_RADIUS_DP - PANEL_INSET_DP).dp.toPx())
-                    val panel =
-                        Path().apply {
-                            addRoundRect(RoundRect(Rect(Offset.Zero, size).deflate(inset), panelRadius))
-                        }
-                    val medallionSize =
-                        Size(size.width * MEDALLION_WIDTH_FRACTION, size.width * MEDALLION_HEIGHT_FRACTION)
-                    val medallionTopLeft =
-                        Offset((size.width - medallionSize.width) / 2, (size.height - medallionSize.height) / 2)
-                    val emblem = createEmblem(size)
-
-                    onDrawBehind {
-                        drawRect(baseColor)
-                        clipPath(panel) {
-                            drawPath(lattice.lines, color = palette.pattern, style = hairline)
-                            drawPath(lattice.dots, color = palette.emblem)
-                        }
-                        drawPath(panel, color = palette.border, style = hairline)
-                        drawOval(baseColor, medallionTopLeft, medallionSize)
-                        drawOval(palette.border, medallionTopLeft, medallionSize, style = hairline)
-                        drawBackFrame(palette, emblem, coreColor = baseColor)
-                    }
-                },
+            Modifier.fillMaxSize().clip(CardBackShape).drawWithCache {
+                val stock =
+                    Brush.linearGradient(
+                        listOf(lerp(baseColor, colors.ivory, 0.09f), baseColor, lerp(baseColor, colors.ink, 0.32f)),
+                    )
+                val foil =
+                    Brush.linearGradient(
+                        listOf(gold, colors.ivory, gold, colors.champagneGold, accent),
+                        end = Offset(160f, 216f),
+                    )
+                onDrawBehind {
+                    drawRect(stock)
+                    paper?.let { drawRect(it, alpha = 0.08f) }
+                    drawClassicSeal(foil, accent)
+                    drawBackBorder(palette)
+                }
+            },
     )
 }
 
@@ -555,7 +468,7 @@ internal fun PokerCardBack(baseColor: Color) {
                 .drawWithCache {
                     val panel = createPanel(size, PANEL_INSET_DP.dp.toPx())
                     val stripeWidth = STRIPE_WIDTH_DP.dp.toPx()
-                    val stripes = createDiagonalPath(size, stripeWidth * 2, crossed = false)
+                    val stripes = createDiagonalPath(size, stripeWidth * 2)
                     val stripeStroke = Stroke(width = stripeWidth)
                     val shade = lerp(baseColor, Color.Black, STRIPE_SHADE)
                     val hairline = Stroke(width = 1.dp.toPx())

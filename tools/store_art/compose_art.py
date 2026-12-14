@@ -23,8 +23,7 @@ ROOT = Path(__file__).resolve().parents[2]
 RES = ROOT / "sharedUI/src/commonMain/composeResources"
 FONT = RES / "font"
 
-README_SHOTS = ["start", "game", "match", "results", "settings", "high-scores", "shop"]
-REQUIRED = README_SHOTS + ["heat"]
+README_SHOTS = ["start", "game", "match", "heat", "results", "settings", "high-scores", "shop"]
 README_WIDTH = 540
 
 
@@ -165,21 +164,21 @@ def save(img: Image.Image, path: Path) -> None:
 
 def hero(raw: Path, path: Path) -> None:
     c = felt(1600, 900, FELT_CENTER, FELT_EDGE)
-    title_block(c, 450, 400, 104, "A CARD ROOM MEMORY GAME")
+    title_block(c, 450, 400, 98, "A CARD ROOM MEMORY GAME")
     text(c, (450, 590), "Match pairs against the clock.", font("inter_medium.ttf", 30), IVORY, anchor="mm")
     text(c, (450, 635), "Chain combos to set the table on fire.", font("inter_medium.ttf", 30), IVORY, anchor="mm")
-    place(c, phone(raw, "start", 640, rotate=7), 1040, 470)
-    place(c, phone(raw, "heat", 640, rotate=-7), 1400, 470)
-    place(c, phone(raw, "match", 720), 1220, 470)
+    place(c, phone(raw, "start", 598, rotate=7), 1022, 462)
+    place(c, phone(raw, "heat", 598, rotate=-7), 1366, 462)
+    place(c, phone(raw, "match", 696), 1194, 462)
     save(c, path)
 
 
 def feature_graphic(raw: Path, path: Path) -> None:
     """Google Play feature graphic: exactly 1024x500, no alpha."""
     c = felt(1024, 500, FELT_CENTER, FELT_EDGE)
-    title_block(c, 290, 245, 66, "A CARD ROOM MEMORY GAME")
-    place(c, phone(raw, "heat", 520, rotate=-6), 900, 330)
-    place(c, phone(raw, "match", 560), 700, 345)
+    title_block(c, 284, 242, 60, "A CARD ROOM MEMORY GAME")
+    place(c, phone(raw, "heat", 396, rotate=-7), 861, 254)
+    place(c, phone(raw, "match", 430, rotate=3), 678, 249)
     save(c, path)
 
 
@@ -190,8 +189,8 @@ def heat_promo(raw: Path, path: Path) -> None:
     divider(c, 470, 505, 170, HEAT_AMBER)
     text(c, (470, 575), "Chain three matches and", font("inter_medium.ttf", 34), IVORY, anchor="mm")
     text(c, (470, 622), "the felt catches fire.", font("inter_medium.ttf", 34), IVORY, anchor="mm")
-    place(c, phone(raw, "results", 680, rotate=-7), 1380, 470)
-    place(c, phone(raw, "heat", 720, rotate=4), 1100, 460)
+    place(c, phone(raw, "results", 650, rotate=-7), 1340, 462)
+    place(c, phone(raw, "heat", 698, rotate=4), 1068, 450)
     save(c, path)
 
 
@@ -209,7 +208,7 @@ def main() -> int:
     ap.add_argument("--only", choices=["readme", "art"], help="just the README screenshots, or just the hero and store art")
     args = ap.parse_args()
 
-    missing = [n for n in REQUIRED if not (args.raw / f"{n}.png").exists()]
+    missing = [n for n in README_SHOTS if not (args.raw / f"{n}.png").exists()]
     if missing:
         print(f"missing captures in {args.raw}: {', '.join(missing)}", file=sys.stderr)
         return 1

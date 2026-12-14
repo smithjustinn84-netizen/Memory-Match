@@ -13,7 +13,7 @@ import io.github.smithjustinn.ui.resources.texture_card_paper
 import io.github.smithjustinn.ui.resources.texture_felt
 import org.jetbrains.compose.resources.imageResource
 
-internal const val FELT_TEXTURE_ALPHA = 0.11f
+internal const val FELT_TEXTURE_ALPHA = 0.10f
 internal const val CARD_PAPER_TEXTURE_ALPHA = 0.13f
 
 /**
