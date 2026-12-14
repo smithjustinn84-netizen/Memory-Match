@@ -462,6 +462,11 @@ def handle_doctor(args):
         if check_command(cmd[0]):
             try:
                 res = subprocess.run(cmd, capture_output=True, text=True)
+                if res.returncode:
+                    detail = (res.stderr or res.stdout).strip() or f"exit code {res.returncode}"
+                    print(f" {Colors.RED}✗{Colors.NC} {name:8} : {detail.splitlines()[0]}")
+                    all_passed = False
+                    continue
                 lines = (res.stdout or res.stderr).splitlines()
                 ver = "Unknown"
                 for line in lines:
@@ -470,8 +475,9 @@ def handle_doctor(args):
                         ver = line
                         break
                 print(f" {Colors.GREEN}✓{Colors.NC} {name:8} : {ver}")
-            except Exception:
-                print(f" {Colors.YELLOW}?{Colors.NC} {name:8} : Found but could not get version")
+            except OSError as exc:
+                print(f" {Colors.RED}✗{Colors.NC} {name:8} : {exc}")
+                all_passed = False
         else:
             print(f" {Colors.RED}✗{Colors.NC} {name:8} : Not found")
             all_passed = False
@@ -479,7 +485,7 @@ def handle_doctor(args):
     if all_passed:
         success("Environment looks good!")
     else:
-        warn("Some dependencies are missing. Please check your PATH.")
+        error("Some environment checks failed. See the errors above.")
 
 def handle_lint(args):
     tasks = []

@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Entry point for coding agents (Claude Code, Gemini, Antigravity, Jules). Read this first; open the linked files only when the task needs them.
+Entry point for coding agents (Codex, Claude Code, Gemini, Antigravity, Jules). Read this first; open the linked files only when the task needs them.
 
 **Scope:** the game is feature-complete. Work is cleanup, polish, artwork and balance. Don't add new modes, mechanics or power-ups; unreachable or half-built features are candidates to remove. Before deleting "unused" code, search every module and the tests: `GameCommentGenerator` (the dealer's lines) is easy to mistake for dead code.
 
@@ -27,6 +27,10 @@ Versions live in `gradle/libs.versions.toml`; lint limits in `config/detekt/dete
 ## 2. Memory-Match CLI (`mm.py`)
 
 Prefer these over raw Gradle.
+
+Codex desktop actions are in [.codex/environments/environment.toml](.codex/environments/environment.toml). Start with `./mm.py doctor`. If Gradle reports a sandbox denial for its cache lock, request access for the build or check that failed. Keep local SDK paths and signing credentials out of version control.
+
+For Android UI work, check `adb devices` first. With one authorized target, `./mm.py build android --run` installs and launches the debug app. If multiple devices are online, set `ANDROID_SERIAL` for the intended target. With no device, use the desktop or headless checks in section 5 and report Android runtime verification as pending.
 
 -   **`./mm.py task new <feat|fix|refactor|chore> <name>`**: create a jj workspace in `../worktrees/<name>` with a `<type>/<name>` bookmark. `task list`, `task remove <name>`.
 -   **`./mm.py context`**: summary of the current change for an agent.

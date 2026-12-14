@@ -1,0 +1,39 @@
+version = 1
+name = "Memory Match"
+
+[setup]
+script = """
+set -e
+if [ ! -e local.properties ]; then
+  sdk=${ANDROID_HOME:-${ANDROID_SDK_ROOT:-"$HOME/Library/Android/sdk"}}
+  if [ -d "$sdk/platforms" ]; then
+    printf 'sdk.dir=%s\\n' "$sdk" > local.properties
+  fi
+fi
+./mm.py doctor
+"""
+
+[[actions]]
+name = "Build Android"
+icon = "tool"
+command = "./mm.py build android"
+
+[[actions]]
+name = "Run Android"
+icon = "run"
+command = "./mm.py build android --run"
+
+[[actions]]
+name = "Test JVM"
+icon = "test"
+command = "./mm.py test jvm"
+
+[[actions]]
+name = "Desktop hot reload"
+icon = "run"
+command = "./mm.py build desktop --hot"
+
+[[actions]]
+name = "Lint"
+icon = "tool"
+command = "./mm.py lint"
