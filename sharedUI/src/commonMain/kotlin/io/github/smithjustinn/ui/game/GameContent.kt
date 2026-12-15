@@ -3,8 +3,6 @@ package io.github.smithjustinn.ui.game
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -15,14 +13,11 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -37,9 +32,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onPlaced
@@ -76,6 +69,7 @@ import io.github.smithjustinn.ui.game.components.hud.GameTopBar
 import io.github.smithjustinn.ui.game.components.hud.GameTopBarState
 import io.github.smithjustinn.ui.game.components.hud.GlassDashboard
 import io.github.smithjustinn.ui.game.components.hud.MutatorIndicators
+import io.github.smithjustinn.ui.game.components.hud.PairDiamonds
 import io.github.smithjustinn.ui.game.components.overlays.PeekCountdownOverlay
 import io.github.smithjustinn.ui.game.components.overlays.WalkthroughOverlay
 import kotlinx.coroutines.delay
@@ -88,16 +82,6 @@ private object LayoutConstants {
     const val SPEECH_BUBBLE_TOP_PADDING_DP = 8
     const val SPEECH_BUBBLE_COMPACT_TOP_PADDING_DP = 4
     const val BOTTOM_PANEL_MAX_WIDTH_DP = 600
-    const val PIP_WIDTH_DP = 18
-    const val PIP_HEIGHT_DP = 6
-    const val PIP_GAP_DP = 6
-    const val PIP_EMPTY_FILL_ALPHA = 0.80f
-    const val PIP_EMPTY_RIM_WIDTH_DP = 0.75f
-    const val PIP_EMPTY_RIM_ALPHA = 0.22f
-    const val PIP_MATCHED_RIM_WIDTH_DP = 0.5f
-    const val PIP_MATCHED_RIM_ALPHA = 0.60f
-    const val PIP_MATCHED_GLOW_ALPHA = 0.35f
-    const val PIP_MATCHED_GLOW_RADIUS_FACTOR = 1.6f
 }
 
 private data class GameHUDState(
@@ -575,19 +559,10 @@ private fun PairsProgress(
 ) {
     val colors = PokerTheme.colors
     val label = stringResource(Res.string.hud_pairs_found_format, matchedPairs, totalPairs)
-    val matchedBrush =
-        Brush.verticalGradient(
-            colors = listOf(colors.champagneGold, colors.goldenYellow),
-        )
-    val emptyFill = colors.feltGreenDark.copy(alpha = LayoutConstants.PIP_EMPTY_FILL_ALPHA)
-    val emptyRim = colors.goldenYellow.copy(alpha = LayoutConstants.PIP_EMPTY_RIM_ALPHA)
-    val matchedRim = colors.champagneGold.copy(alpha = LayoutConstants.PIP_MATCHED_RIM_ALPHA)
-    val glowColor = colors.goldenYellow.copy(alpha = LayoutConstants.PIP_MATCHED_GLOW_ALPHA)
-
     Column(
         // Announced once as "3 of 8 pairs found"; the pips repeat it visually.
         modifier = modifier.clearAndSetSemantics { contentDescription = label },
-        verticalArrangement = Arrangement.spacedBy(PokerTheme.spacing.small),
+        verticalArrangement = Arrangement.spacedBy(PokerTheme.spacing.extraSmall),
     ) {
         Text(
             text = label,
@@ -596,50 +571,7 @@ private fun PairsProgress(
             maxLines = 1,
         )
 
-        Row(horizontalArrangement = Arrangement.spacedBy(LayoutConstants.PIP_GAP_DP.dp)) {
-            repeat(totalPairs) { index ->
-                val isMatched = index < matchedPairs
-                val pipModifier =
-                    if (isMatched) {
-                        Modifier
-                            .drawBehind {
-                                val radius = size.maxDimension * LayoutConstants.PIP_MATCHED_GLOW_RADIUS_FACTOR
-                                drawCircle(
-                                    brush =
-                                        Brush.radialGradient(
-                                            colors = listOf(glowColor, Color.Transparent),
-                                            center = center,
-                                            radius = radius,
-                                        ),
-                                    radius = radius,
-                                    center = center,
-                                )
-                            }.background(brush = matchedBrush, shape = CircleShape)
-                            .border(
-                                width = LayoutConstants.PIP_MATCHED_RIM_WIDTH_DP.dp,
-                                color = matchedRim,
-                                shape = CircleShape,
-                            )
-                    } else {
-                        Modifier
-                            .background(color = emptyFill, shape = CircleShape)
-                            .border(
-                                width = LayoutConstants.PIP_EMPTY_RIM_WIDTH_DP.dp,
-                                color = emptyRim,
-                                shape = CircleShape,
-                            )
-                    }
-
-                Box(
-                    modifier =
-                        Modifier
-                            .weight(1f, fill = false)
-                            .width(LayoutConstants.PIP_WIDTH_DP.dp)
-                            .height(LayoutConstants.PIP_HEIGHT_DP.dp)
-                            .then(pipModifier),
-                )
-            }
-        }
+        PairDiamonds(matchedPairs, totalPairs)
     }
 }
 

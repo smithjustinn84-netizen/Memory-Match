@@ -64,6 +64,7 @@ import io.github.smithjustinn.resources.game_over
 import io.github.smithjustinn.resources.high_roller_suite
 import io.github.smithjustinn.resources.moves_label
 import io.github.smithjustinn.resources.play_again
+import io.github.smithjustinn.resources.receipt_final_score
 import io.github.smithjustinn.resources.receipt_new_high_score
 import io.github.smithjustinn.resources.score_combo_bonus_label
 import io.github.smithjustinn.resources.score_daily_challenge_bonus
@@ -96,8 +97,8 @@ private const val RECEIPT_TILT_DEGREES = -1f
 private const val RECEIPT_CORNER_DP = 6
 private const val RECEIPT_ELEVATION_DP = 18
 private const val RECEIPT_TOP_PADDING_DP = 28
-private const val RECEIPT_SECTION_GAP_DP = 20
-private const val RECEIPT_ROW_GAP_DP = 12
+private const val RECEIPT_SECTION_GAP_DP = 15
+private const val RECEIPT_ROW_GAP_DP = 10
 private const val HEADER_LINE_GAP_DP = 6
 private const val HEADER_ORNAMENT_PADDING_DP = 2
 private const val RECEIPT_PAPER_TEXTURE_FACTOR = 0.7f
@@ -130,6 +131,7 @@ fun ResultsCard(
     modifier: Modifier = Modifier,
     mode: GameMode = GameMode.TIME_ATTACK,
     onScoreTick: () -> Unit = {},
+    onChipLanded: (Int) -> Unit = {},
     onBackToLobby: (() -> Unit)? = null,
     isNewHighScore: Boolean = false,
 ) {
@@ -141,7 +143,7 @@ fun ResultsCard(
             else -> Res.string.game_over
         }
 
-    val animatedScore = rememberAnimatedScore(scoreBreakdown.earnedCurrency, onScoreTick)
+    val animatedScore = rememberAnimatedScore(scoreBreakdown.earnedCurrency, onChipLanded, onScoreTick)
     val scale = rememberResultsScale()
     val roundedScore = remember(animatedScore) { derivedStateOf { animatedScore.value.roundToInt() } }
 
@@ -163,7 +165,7 @@ fun ResultsCard(
             viewport = viewport,
             receipt = {
                 Receipt(scale = { scale.value }) {
-                    CasinoHeader(titleRes, isWon)
+                    CasinoHeader(titleRes, scoreBreakdown.totalScore.takeIf { isWon })
                     ReceiptDivider()
                     // A lost round scores nothing, so it has no line items.
                     if (scoreBreakdown != ScoreBreakdown()) PayoutSection(scoreBreakdown)
@@ -288,7 +290,7 @@ private fun Receipt(
 @Composable
 private fun CasinoHeader(
     titleRes: StringResource,
-    isWon: Boolean,
+    finalScore: Int?,
 ) {
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -300,7 +302,7 @@ private fun CasinoHeader(
             tracking = ReceiptHeaderTracking,
         )
         Text(
-            text = stringResource(if (isWon) Res.string.game_complete else titleRes),
+            text = stringResource(titleRes),
             style =
                 TextStyle(
                     fontFamily = PokerTheme.fonts.display,
@@ -321,10 +323,24 @@ private fun CasinoHeader(
             progressProvider = { 1f },
             modifier = Modifier.padding(vertical = HEADER_ORNAMENT_PADDING_DP.dp),
         )
-        ReceiptCaption(
-            text = stringResource(Res.string.high_roller_suite),
-            tracking = ReceiptHeaderTracking,
-        )
+        if (finalScore != null) {
+            Text(
+                text = stringResource(Res.string.receipt_final_score, formatGrouped(finalScore.toLong())),
+                style =
+                    PokerTheme.typography.titleMedium.copy(
+                        fontFamily = PokerTheme.fonts.mono,
+                        fontWeight = FontWeight.Bold,
+                    ),
+                color = PokerTheme.colors.ink,
+                maxLines = 1,
+                autoSize = TextAutoSize.StepBased(minFontSize = 12.sp, maxFontSize = 18.sp),
+            )
+        } else {
+            ReceiptCaption(
+                text = stringResource(Res.string.high_roller_suite),
+                tracking = ReceiptHeaderTracking,
+            )
+        }
     }
 }
 
@@ -439,13 +455,13 @@ private fun PayoutChips(
 ) {
     val colors = PokerTheme.colors
     Box(modifier = modifier) {
-        repeat(3) { index ->
+        repeat(PAYOUT_CHIP_COUNT) { index ->
             ChipFace(
                 contentColor = if (index == 1) colors.tacticalRed else colors.ink,
                 accentColor = colors.goldenYellow,
                 modifier =
                     Modifier.matchParentSize().graphicsLayer {
-                        val landing = (progress() * 3f - index).coerceIn(0f, 1f)
+                        val landing = (progress() * PAYOUT_CHIP_COUNT - index).coerceIn(0f, 1f)
                         val remaining = 1f - landing
                         alpha = landing
                         translationY = (1 - index) * 7.dp.toPx() - remaining * remaining * 14.dp.toPx()

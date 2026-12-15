@@ -113,6 +113,17 @@ class GamePerformanceTest {
         }
 
     @Test
+    fun chipSoundsFollowTheThreeLandingsEvenWhenThePayoutIsOne() =
+        runComposeUiTest {
+            mainClock.autoAdvance = false
+            val landings = mutableListOf<Int>()
+            setContent { rememberAnimatedScore(score = 1, onChipLanded = { landings.add(it) }) {} }
+            mainClock.advanceTimeBy(2_000L)
+            waitForIdle()
+            assertEquals(listOf(0, 1, 2), landings)
+        }
+
+    @Test
     fun spotlightDoesNotRedrawItsSiblings() =
         runComposeUiTest {
             assertEquals(0, siblingDrawsWhileAnimating { GridBackground(modifier = Modifier.fillMaxSize()) })

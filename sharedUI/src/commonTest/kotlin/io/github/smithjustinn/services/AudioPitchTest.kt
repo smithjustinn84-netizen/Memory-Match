@@ -22,6 +22,16 @@ class AudioPitchTest {
     }
 
     @Test
+    fun chipNotesRiseOneOctaveAcrossTheFourDifficulties() {
+        val notes = (0..3).map(AudioPitch::chipRate)
+        assertTrue(notes.zipWithNext().all { (a, b) -> a < b })
+        assertEquals(1f, notes[1])
+        assertEquals(notes.first() * 2, notes.last(), 0.001f)
+        assertEquals(notes.first(), AudioPitch.chipRate(-1))
+        assertEquals(notes.last(), AudioPitch.chipRate(4))
+    }
+
+    @Test
     fun jitterStaysWithinThreePercent() {
         val random = Random(42)
         repeat(1_000) {

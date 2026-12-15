@@ -22,6 +22,7 @@ private val SPACING_PORTRAIT_COMPACT = 6.dp
 private val SPACING_PORTRAIT_DEFAULT = 12.dp
 
 private val PADDING_GRID_COMPACT = 8.dp
+private val COMPACT_HUD_HEIGHT = 40.dp
 private val PADDING_GRID_DEFAULT = 16.dp
 private val SPACING_GRID_V_COMPACT = 4.dp
 private val SPACING_GRID_V_WIDE = 16.dp
@@ -48,7 +49,7 @@ internal fun calculateGridMetrics(
 ): GridMetrics =
     when {
         config.isLandscape && config.isCompactHeight -> {
-            calculateCompactLandscapeMetrics(cardCount, config.screenWidth)
+            calculateCompactLandscapeMetrics(cardCount, config)
         }
 
         config.isWide -> {
@@ -68,7 +69,7 @@ internal fun calculateGridMetrics(
 
 private fun calculateCompactLandscapeMetrics(
     cardCount: Int,
-    screenWidth: Dp,
+    config: GridScreenConfig,
 ): GridMetrics {
     val cols =
         when {
@@ -77,7 +78,13 @@ private fun calculateCompactLandscapeMetrics(
             cardCount <= LARGE_GRID_THRESHOLD -> COMPACT_COLS_LARGE
             else -> COMPACT_COLS_DEFAULT
         }
-    return GridMetrics(cols, screenWidth)
+    // Limit width by the height of the whole deal so the last row stays above the fold.
+    val spacing = calculateGridSpacing(config)
+    val rows = ceil(cardCount.toFloat() / cols).toInt().coerceAtLeast(1)
+    val room = config.screenHeight - spacing.topPadding - spacing.bottomPadding - spacing.verticalSpacing * (rows - 1)
+    val cardWidth = (room / rows * CARD_ASPECT_RATIO).coerceAtLeast(MIN_CARD_WIDTH_DP.dp)
+    val width = cardWidth * cols + spacing.horizontalSpacing * (cols - 1) + spacing.horizontalPadding * 2
+    return GridMetrics(cols, width.coerceAtMost(config.screenWidth))
 }
 
 private fun calculateWideMetrics(
@@ -145,10 +152,9 @@ private fun calculatePortraitMetrics(
     return GridMetrics(cols, calculatedWidth.coerceAtMost(screenWidth))
 }
 
-internal fun calculateGridSpacing(
-    isWide: Boolean,
-    isCompactHeight: Boolean,
-): GridSpacing {
+internal fun calculateGridSpacing(config: GridScreenConfig): GridSpacing {
+    val isWide = config.isWide
+    val isCompactHeight = config.isCompactHeight
     val hPadding = if (isWide) PADDING_PORTRAIT_H_WIDE else PADDING_PORTRAIT_H_DEFAULT
     val topPadding = if (isCompactHeight) PADDING_GRID_COMPACT else PADDING_GRID_DEFAULT
     val bottomPadding = if (isCompactHeight) PADDING_GRID_COMPACT else PADDING_GRID_DEFAULT
@@ -169,7 +175,7 @@ internal fun calculateGridSpacing(
 
     return GridSpacing(
         horizontalPadding = hPadding,
-        topPadding = topPadding,
+        topPadding = if (isCompactHeight && config.isLandscape) topPadding + COMPACT_HUD_HEIGHT else topPadding,
         bottomPadding = bottomPadding,
         verticalSpacing = vSpacing,
         horizontalSpacing = hSpacing,

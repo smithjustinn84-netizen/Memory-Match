@@ -13,7 +13,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -21,10 +20,13 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.smithjustinn.domain.models.CardSymbolTheme
@@ -47,7 +49,7 @@ private const val FACE_INNER_FRAME_INSET_DP = 3f
 private const val FACE_INNER_FRAME_STROKE_DP = 0.75f
 private const val FACE_INNER_FRAME_ALPHA = 0.26f
 
-private const val SLOT_STROKE_DP = 1.5f
+private const val SLOT_STROKE_DP = 1f
 private const val SLOT_DASH_DP = 5
 private const val SLOT_GAP_DP = 4
 private const val SLOT_OUTLINE_ALPHA = 0.22f
@@ -170,35 +172,46 @@ fun Modifier.cardBorder(
     }
 }
 
-/** The dashed brass-inlaid bay left on the felt where a matched pair has been cleared. */
+// A blind impression of the card-room diamond, with the rays of the lobby engraving.
+private val slotSeal =
+    PathParser()
+        .parsePathString(
+            "M0 -17 Q4 -5 13 0 Q4 5 0 17 Q-4 5 -13 0 Q-4 -5 0 -17 Z M0 -9 L6 0 L0 9 L-6 0 Z " +
+                "M16 0 L22 -2 L34 0 L22 2 Z M12 -5 L27 -10 L22 -6 Z M12 5 L27 10 L22 6 Z " +
+                "M-16 0 L-22 -2 L-34 0 L-22 2 Z M-12 -5 L-27 -10 L-22 -6 Z M-12 5 L-27 10 L-22 6 Z",
+        ).toPath()
+        .apply { fillType = PathFillType.EvenOdd }
+
+/** A recessed felt bay remains after a matched card has cleared. */
 @Composable
 internal fun EmptyCardSlot(modifier: Modifier = Modifier) {
-    val outline = PokerTheme.colors.goldenYellow.copy(alpha = SLOT_OUTLINE_ALPHA)
-    val fill = PokerTheme.colors.feltGreenDark.copy(alpha = SLOT_FILL_ALPHA)
+    val colors = PokerTheme.colors
+    val outline = colors.goldenYellow.copy(alpha = SLOT_OUTLINE_ALPHA)
+    val fill = colors.feltGreenDark.copy(alpha = SLOT_FILL_ALPHA)
 
     Spacer(
-        modifier =
-            modifier
-                .fillMaxSize()
-                .drawBehind {
-                    val stroke = SLOT_STROKE_DP.dp.toPx()
-                    val radius = CornerRadius(CARD_CORNER_RADIUS_DP.dp.toPx())
+        modifier
+            .fillMaxSize()
+            .drawWithCache {
+                val stroke = SLOT_STROKE_DP.dp.toPx()
+                val radius = CornerRadius(CARD_CORNER_RADIUS_DP.dp.toPx())
+                val inset = Offset(stroke / 2, stroke / 2)
+                val bounds = Size(size.width - stroke, size.height - stroke)
+                val dash = PathEffect.dashPathEffect(floatArrayOf(SLOT_DASH_DP.dp.toPx(), SLOT_GAP_DP.dp.toPx()))
+                val stitch = Stroke(width = stroke, pathEffect = dash)
+                val unit = size.minDimension / 130f
+                onDrawBehind {
                     drawRoundRect(color = fill, cornerRadius = radius)
-                    drawRoundRect(
-                        color = outline,
-                        topLeft = Offset(stroke / 2, stroke / 2),
-                        size = Size(size.width - stroke, size.height - stroke),
-                        cornerRadius = radius,
-                        style =
-                            Stroke(
-                                width = stroke,
-                                pathEffect =
-                                    PathEffect.dashPathEffect(
-                                        floatArrayOf(SLOT_DASH_DP.dp.toPx(), SLOT_GAP_DP.dp.toPx()),
-                                    ),
-                            ),
-                    )
-                },
+                    drawRoundRect(outline, inset, bounds, radius, style = stitch)
+                    withTransform({
+                        translate(center.x, center.y)
+                        scale(unit, unit, Offset.Zero)
+                    }) {
+                        translate(top = 1.5f) { drawPath(slotSeal, colors.champagneGold, alpha = 0.18f) }
+                        drawPath(slotSeal, colors.feltGreenDark, alpha = 0.84f)
+                    }
+                }
+            },
     )
 }
 

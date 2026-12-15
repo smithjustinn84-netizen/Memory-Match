@@ -36,6 +36,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.unit.dp
 import io.github.smithjustinn.di.LocalAppGraph
+import io.github.smithjustinn.services.AudioPitch
 import io.github.smithjustinn.services.AudioService
 import io.github.smithjustinn.services.HapticFeedbackType
 import io.github.smithjustinn.theme.AppColors
@@ -272,6 +273,7 @@ private fun BoxScope.GameResultsOverlay(
             hapticsService.vibrateMatch()
         },
         onScoreTick = { hapticsService.vibrateTick() },
+        onChipLanded = { index -> audioService.playEffect(AudioService.SoundEffect.PLINK, AudioPitch.chipRate(index)) },
         isNewHighScore = state.isNewHighScore,
         onBackToLobby = {
             audioService.playEffect(AudioService.SoundEffect.CLICK)

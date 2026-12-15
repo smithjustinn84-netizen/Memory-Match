@@ -51,9 +51,9 @@ import org.jetbrains.compose.resources.stringResource
 
 private const val COMBO_ANIMATION_DURATION_MS = 400
 private const val PULSE_SCALE_HEAT_COMPACT = 1.08f
-private const val PULSE_SCALE_HEAT = 1.15f
+private const val PULSE_SCALE_HEAT = 1.06f
 private const val PULSE_SCALE_DEFAULT_COMPACT = 1.05f
-private const val PULSE_SCALE_DEFAULT = 1.1f
+private const val PULSE_SCALE_DEFAULT = 1.03f
 
 private const val PILL_HEIGHT_COMPACT = 28
 private const val PILL_HEIGHT_NORMAL = 36
@@ -104,7 +104,7 @@ fun ComboBadge(
 
         LaunchedEffect(state.combo) {
             if (state.combo > 1) {
-                popScale.snapTo(1.5f)
+                popScale.snapTo(1.16f)
                 popScale.animateTo(
                     targetValue = 1f,
                     animationSpec =

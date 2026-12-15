@@ -20,11 +20,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.Role
@@ -233,63 +233,50 @@ internal fun ChipFace(
     val ink = PokerTheme.colors.ink
     Spacer(
         modifier.drawWithCache {
+            val radius = size.minDimension / 2
+            val disc = radius * 0.72f
             val bevel =
                 Brush.linearGradient(
-                    listOf(stock.copy(alpha = 0.6f), Color.Transparent, ink.copy(alpha = 0.55f)),
+                    listOf(stock.copy(alpha = 0.52f), Color.Transparent, ink.copy(alpha = 0.65f)),
                 )
             val enamel =
                 Brush.verticalGradient(
-                    listOf(lerp(contentColor, ink, 0.35f), contentColor, lerp(contentColor, stock, 0.09f)),
+                    listOf(lerp(contentColor, ink, 0.44f), contentColor, lerp(contentColor, stock, 0.16f)),
                 )
-            val dash = INLAY_DASH_DP.dp.toPx()
-            val inlay =
-                Stroke(
-                    width = INLAY_WIDTH_DP.dp.toPx(),
-                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(dash, dash), 0f),
-                )
-            onDrawBehind {
-                val radius = size.minDimension / 2
-                val center = Offset(size.width / 2, size.height / 2)
-
-                // Striped edge: alternating card-stock and chip-colour wedges
-                drawCircle(color = contentColor, center = center, radius = radius)
-                val sweep = FULL_CIRCLE_DEGREES / EDGE_WEDGE_COUNT
-                repeat(EDGE_WEDGE_COUNT / 2) { index ->
-                    drawArc(
-                        color = stock,
-                        startAngle = EDGE_START_DEGREES + index * sweep * 2,
-                        sweepAngle = sweep,
-                        useCenter = true,
-                    )
+            val insert =
+                Path().apply {
+                    val x = size.width / 2
+                    moveTo(x, radius * 0.07f)
+                    lineTo(x + radius * 0.065f, radius * 0.15f)
+                    lineTo(x, radius * 0.23f)
+                    lineTo(x - radius * 0.065f, radius * 0.15f)
+                    close()
                 }
-
-                // Raised rim and recessed enamel centre.
+            val step = 360f / CHIP_INSERTS
+            val stroke = Stroke(radius * 0.028f)
+            val edge = Stroke(radius * 0.09f)
+            onDrawBehind {
+                drawCircle(contentColor)
+                repeat(CHIP_INSERTS) { index ->
+                    rotate(index * step) {
+                        // Twin ivory inserts flank each small lozenge in the clay rim.
+                        drawArc(stock, -106f, 8f, useCenter = true)
+                        drawArc(stock, -82f, 8f, useCenter = true)
+                        drawPath(insert, accentColor)
+                    }
+                }
                 drawCircle(bevel)
-                drawCircle(bevel, radius * 0.95f, style = Stroke(radius * 0.10f))
-                val innerRadius = radius * INNER_DISC_RADIUS_FACTOR
-                drawCircle(enamel, innerRadius)
-                drawCircle(accentColor.copy(alpha = 0.75f), innerRadius, style = Stroke(radius * 0.035f))
-
-                // Dashed inlay ring
-                drawCircle(
-                    color = accentColor.copy(alpha = INLAY_ALPHA),
-                    radius = innerRadius - INLAY_INSET_DP.dp.toPx(),
-                    style = inlay,
-                )
+                drawCircle(bevel, radius * 0.95f, style = edge)
+                drawCircle(ink.copy(alpha = 0.6f), disc + radius * 0.025f)
+                drawCircle(enamel, disc)
+                drawCircle(accentColor, disc, style = stroke)
+                drawCircle(accentColor, radius * 0.61f, alpha = 0.55f, style = stroke)
             }
         },
     )
 }
 
-private const val FULL_CIRCLE_DEGREES = 360f
-private const val EDGE_WEDGE_COUNT = 16
-private const val EDGE_START_DEGREES = -101.25f
-private const val INNER_DISC_RADIUS_FACTOR = 0.74f
-private const val INLAY_DASH_DP = 3f
-private const val INLAY_INSET_DP = 2.6f
-private const val INLAY_WIDTH_DP = 1.1f
-private const val INLAY_ALPHA = 0.7f
-
+private const val CHIP_INSERTS = 8
 private const val SCALE_SELECTED = 1.06f
 private const val SCALE_DEFAULT = 0.96f
 private const val SELECTED_TILT_DEG = 6f

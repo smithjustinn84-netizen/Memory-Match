@@ -58,6 +58,7 @@ import io.github.smithjustinn.resources.settings
 import io.github.smithjustinn.resources.shop_title
 import io.github.smithjustinn.resources.stats
 import io.github.smithjustinn.resources.unmute_content_description
+import io.github.smithjustinn.services.AudioPitch
 import io.github.smithjustinn.services.AudioService
 import io.github.smithjustinn.services.HapticFeedbackType
 import io.github.smithjustinn.services.HapticsService
@@ -188,7 +189,7 @@ fun StartContent(
         remember(component, audioService) {
             StartSetupCallbacks(
                 onDifficultySelected = { level ->
-                    audioService.playEffect(AudioService.SoundEffect.PLINK)
+                    audioService.playEffect(AudioService.SoundEffect.PLINK, AudioPitch.chipRate(level.type.ordinal))
                     component.onDifficultySelected(level)
                 },
                 onModeSelected = { mode ->

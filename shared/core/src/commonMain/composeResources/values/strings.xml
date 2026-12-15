@@ -127,7 +127,8 @@
     <string name="buy_in_back_to_lobby">Back to lobby</string>
     <string name="mutator_blackout">BLACKOUT</string>
     <string name="mutator_mirage">MIRAGE</string>
-    <string name="score_daily_challenge_bonus">Daily Challenge bonus</string>
+    <string name="score_daily_challenge_bonus">Daily bonus (chips)</string>
+    <string name="receipt_final_score">Final score · %1$s</string>
 
     <!-- Shop -->
     <string name="shop_title">The Shop</string>

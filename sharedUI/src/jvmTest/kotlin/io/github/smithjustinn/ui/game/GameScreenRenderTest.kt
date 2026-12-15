@@ -366,6 +366,7 @@ class GameScreenRenderTest {
             waitForIdle()
 
             onNodeWithText("Game Complete!").assertIsDisplayed()
+            onNodeWithText("Final score · 4,850").assertIsDisplayed()
             onNode(hasContentDescription("Heater active!", substring = true)).assertDoesNotExist()
             onNodeWithText("NEW HIGH SCORE").assertIsDisplayed()
             onNodeWithText("Play again").assertIsDisplayed()

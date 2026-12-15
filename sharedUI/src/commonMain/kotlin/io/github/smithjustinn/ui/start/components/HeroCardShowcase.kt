@@ -67,7 +67,7 @@ import kotlinx.coroutines.launch
 import kotlin.math.PI
 import kotlin.math.sin
 
-private const val PAIR_WIDTH_FACTOR = 2.15f
+private const val PAIR_WIDTH_FACTOR = 2.92f
 private const val CARD_ELEVATION_DP = 12
 private const val CARD_INNER_FRAME_INSET_DP = 6f
 private const val CARD_INNER_FRAME_RADIUS_DP = 8f
@@ -86,7 +86,7 @@ private const val IDLE_MAX_SWAY_DEG = 2.0f
 private const val IDLE_HALO_PULSE_MIN = 0.88f
 private const val IDLE_HALO_PULSE_MAX = 1.08f
 
-private const val BLOOM_RADIUS_FACTOR = 1.08f
+private const val BLOOM_RADIUS_FACTOR = 0.76f
 private const val BLOOM_CORE_ALPHA = 0.56f
 private const val BLOOM_MID_ALPHA = 0.20f
 
@@ -98,7 +98,7 @@ private const val FLOURISH_DURATION_MS = 520
 private const val FLOURISH_RIGHT_DELAY_MS = 75L
 private const val GLINT_MIN_SCALE = 0.35f
 private const val GLINT_PEAK_ALPHA = 0.85f
-private const val GLINT_HALO_ALPHA = 0.30f
+private const val GLINT_HALO_ALPHA = 0.48f
 private const val GLINT_ROTATION_DEG = 25f
 private const val TWO_PI = (2.0 * PI).toFloat()
 
@@ -112,12 +112,12 @@ private data class BrassGlintSpec(
 
 private val HeroGlints: List<BrassGlintSpec> =
     listOf(
-        BrassGlintSpec(-0.42f, -0.36f, 8.5f, 0.0f),
-        BrassGlintSpec(0.45f, -0.32f, 6.5f, 1.4f),
-        BrassGlintSpec(-0.46f, 0.24f, 5.5f, 2.8f),
-        BrassGlintSpec(0.42f, 0.34f, 7.5f, 4.1f),
-        BrassGlintSpec(0.06f, -0.50f, 5.0f, 5.2f),
-        BrassGlintSpec(-0.18f, 0.44f, 4.5f, 2.0f),
+        BrassGlintSpec(-0.37f, -0.43f, 8.5f, 0.0f),
+        BrassGlintSpec(0.41f, -0.36f, 6.5f, 1.4f),
+        BrassGlintSpec(-0.44f, 0.29f, 5.5f, 2.8f),
+        BrassGlintSpec(0.33f, 0.41f, 7.5f, 4.1f),
+        BrassGlintSpec(0.0f, -0.46f, 5.0f, 5.2f),
+        BrassGlintSpec(-0.30f, 0.45f, 4.5f, 2.0f),
     )
 
 @Immutable
@@ -244,6 +244,13 @@ fun HeroCardShowcase(
             modifier = Modifier.matchParentSize(),
         )
 
+        BrassWings(introTimeProvider, Modifier.matchParentSize())
+        HeroBrassGlints(
+            introTimeProvider = introTimeProvider,
+            glintPhaseProvider = { glintPhase.value },
+            modifier = Modifier.matchParentSize(),
+        )
+
         HeroShowcaseCards(
             cardWidth = cardWidth,
             style = style,
@@ -252,12 +259,6 @@ fun HeroCardShowcase(
             idleSwayDegProvider = { idleSwayDeg.value },
             leftFlourish = { leftFlourish.value },
             rightFlourish = { rightFlourish.value },
-        )
-
-        HeroBrassGlints(
-            introTimeProvider = introTimeProvider,
-            glintPhaseProvider = { glintPhase.value },
-            modifier = Modifier.matchParentSize(),
         )
     }
 }
@@ -356,6 +357,7 @@ private fun HeroBrassGlints(
                 .graphicsLayer()
                 .drawWithCache {
                     val densityPx = 1.dp.toPx()
+                    val halo = Brush.radialGradient(listOf(gold, gold.copy(alpha = 0f)), Offset.Zero, 1.8f)
                     val unitStarPath =
                         Path().apply {
                             moveTo(0f, -1f)
@@ -381,19 +383,14 @@ private fun HeroBrassGlints(
                                 val radius = glint.radiusDp * densityPx * lerp(GLINT_MIN_SCALE, 1f, wave)
                                 val cx = centerX + size.width * glint.offsetXFactor
                                 val cy = centerY + size.height * glint.offsetYFactor
-                                val angle = sin(phase * 0.5f + glint.phase) * GLINT_ROTATION_DEG
+                                val angle = sin(phase + glint.phase) * GLINT_ROTATION_DEG
 
-                                drawCircle(
-                                    color = gold,
-                                    radius = radius * 1.2f,
-                                    center = Offset(cx, cy),
-                                    alpha = alpha * GLINT_HALO_ALPHA,
-                                )
                                 withTransform({
                                     translate(left = cx, top = cy)
                                     rotate(degrees = angle, pivot = Offset.Zero)
                                     scale(scaleX = radius, scaleY = radius, pivot = Offset.Zero)
                                 }) {
+                                    drawCircle(halo, 1.8f, Offset.Zero, alpha = alpha * GLINT_HALO_ALPHA)
                                     drawPath(path = unitStarPath, color = champagne, alpha = alpha)
                                 }
                             }

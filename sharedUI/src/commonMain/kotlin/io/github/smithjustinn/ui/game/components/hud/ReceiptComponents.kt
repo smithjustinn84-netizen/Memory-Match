@@ -55,6 +55,7 @@ private const val RULE_GAP_DP = 4f
 private const val RECEIPT_TOOTH_WIDTH_DP = 14
 private const val RECEIPT_TOOTH_HEIGHT_DP = 7
 private const val LINE_ITEM_GAP_DP = 12
+internal const val PAYOUT_CHIP_COUNT = 3
 private const val SCORE_TICK_DURATION_MS = 1500
 private const val HIGH_SCORE_THRESHOLD = 100
 private const val HIGH_SCORE_STEP = 10
@@ -142,18 +143,30 @@ fun ReceiptCaption(
 @Composable
 fun rememberAnimatedScore(
     score: Int,
+    onChipLanded: (Int) -> Unit = {},
     onScoreTick: () -> Unit,
 ): State<Float> {
     val animatedScore = remember { Animatable(0f) }
+    val chipLandingHandler by rememberUpdatedState(onChipLanded)
     val scoreTickHandler by rememberUpdatedState(onScoreTick)
 
     LaunchedEffect(score) {
         val step = if (score > HIGH_SCORE_THRESHOLD) HIGH_SCORE_STEP else LOW_SCORE_STEP
+
+        // Match the stack's continuous progress, even for a one-chip payout or a doubled reward.
+        fun landedChips(amount: Float) = (amount / score.coerceAtLeast(1) * PAYOUT_CHIP_COUNT).toInt()
+        var landed = landedChips(animatedScore.value)
         var lastTick = animatedScore.value.roundToInt()
         animatedScore.animateTo(
             targetValue = score.toFloat(),
             animationSpec = tween(durationMillis = SCORE_TICK_DURATION_MS, easing = FastOutSlowInEasing),
         ) {
+            // If motion is skipped, play only the final landing instead of a burst.
+            val count = landedChips(value)
+            if (count > landed) {
+                landed = count
+                chipLandingHandler(count - 1)
+            }
             // Several frames can round to the same chip amount as the counter settles.
             val amount = value.roundToInt()
             val tickDue = amount % step == 0 || amount == score

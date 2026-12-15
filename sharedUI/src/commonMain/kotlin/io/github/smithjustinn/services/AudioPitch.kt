@@ -8,6 +8,12 @@ object AudioPitch {
     /** Semitone offsets climbed by successive combo levels: a major-pentatonic run, then held. */
     private val COMBO_STEPS = intArrayOf(0, 2, 4, 7)
 
+    // A major triad and its octave, with the default difficulty at the original pitch.
+    private val CHIP_STEPS = intArrayOf(-4, 0, 3, 8)
+
+    /** Zero-based chip index, shared by the difficulty row and the receipt stack. */
+    fun chipRate(index: Int): Float = semitones(CHIP_STEPS[index.coerceIn(CHIP_STEPS.indices)])
+
     private const val SEMITONES_PER_OCTAVE = 12.0
     private const val JITTER_RANGE = 0.06f
     private const val HALF = 0.5f

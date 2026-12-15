@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -384,8 +385,12 @@ private fun DifficultyItem(
         Text(
             text = difficultyName,
             style = PokerTheme.typography.labelMedium,
-            modifier = Modifier.padding(horizontal = PokerTheme.spacing.extraSmall).clearAndSetSemantics { },
-            color = if (isSelected) colors.ivory else colors.sageLight,
+            modifier =
+                Modifier
+                    .padding(horizontal = PokerTheme.spacing.extraSmall)
+                    .widthIn(max = 60.dp)
+                    .clearAndSetSemantics { },
+            color = if (isSelected) colors.champagneGold else colors.sageLight,
             textAlign = TextAlign.Center,
             maxLines = 2,
         )

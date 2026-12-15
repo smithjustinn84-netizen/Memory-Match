@@ -157,7 +157,7 @@ private fun rememberGridLayoutConfig(
         )
 
     val metrics = remember(cardCount, screenConfig) { calculateGridMetrics(cardCount, screenConfig) }
-    val spacing = remember(isWide, isCompactHeight) { calculateGridSpacing(isWide, isCompactHeight) }
+    val spacing = remember(screenConfig) { calculateGridSpacing(screenConfig) }
 
     return remember(metrics, spacing) { GridLayoutConfig(metrics, spacing) }
 }
