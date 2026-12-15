@@ -274,6 +274,7 @@ internal fun ClassicCardBack(
     val palette = rememberCardBackPalette(patternAlpha = 0f, isHeatMode)
     val gold = if (isHeatMode) HeatGold else colors.goldenYellow
     val accent = if (isHeatMode) HeatAmber else gold
+    val sealCache = LocalSealCache.current
     Spacer(
         modifier =
             Modifier.fillMaxSize().clip(CardBackShape).drawWithCache {
@@ -286,10 +287,11 @@ internal fun ClassicCardBack(
                         listOf(gold, colors.ivory, gold, colors.champagneGold, accent),
                         end = Offset(160f, 216f),
                     )
+                val seal = sealCache?.image(size, foil, accent)
                 onDrawBehind {
                     drawRect(stock)
                     paper?.let { drawRect(it, alpha = 0.08f) }
-                    drawClassicSeal(foil, accent)
+                    if (seal == null) drawClassicSeal(foil, accent) else drawImage(seal)
                     drawBackBorder(palette)
                 }
             },

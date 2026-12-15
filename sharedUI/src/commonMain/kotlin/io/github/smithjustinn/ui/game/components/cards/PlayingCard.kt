@@ -131,7 +131,6 @@ data class CardContainerVisuals(
     val vanish: State<Float>,
     val matchedGlowAlpha: State<Float>,
     val shadowElevation: State<Dp>,
-    val shadowYOffset: State<Dp>,
 )
 
 data class CardInteractions(
@@ -145,7 +144,6 @@ data class CardAnimations(
     val shakeOffset: State<Float>,
     val matchedGlowAlpha: State<Float>,
     val shadowElevation: State<Dp>,
-    val shadowYOffset: State<Dp>,
 )
 
 @Composable
@@ -209,7 +207,6 @@ fun PlayingCard(
                 vanish = vanish,
                 matchedGlowAlpha = animations.matchedGlowAlpha,
                 shadowElevation = animations.shadowElevation,
-                shadowYOffset = animations.shadowYOffset,
             )
         }
 
@@ -314,7 +311,6 @@ private const val ELEVATION_RECENTLY_MATCHED = 12
 private const val ELEVATION_MATCHED = 0
 private const val ELEVATION_HOVERED = 16
 private const val ELEVATION_DEFAULT = 2
-private const val SHADOW_OFFSET_DIVISOR = 3
 
 // Helper class to encapsulate all states that drive animations
 private data class AnimationTargetState(
@@ -406,7 +402,7 @@ private fun rememberCardAnimations(
 
     val (rotation, scale) = rememberCardTransform(targetState)
     val (shakeOffset, matchedGlowAlpha) = rememberCardEffects(visualState)
-    val (shadowElevation, shadowYOffset) = rememberShadowAnimation(visualState, isHovered, isPressed)
+    val shadowElevation = rememberShadowAnimation(visualState, isHovered, isPressed)
 
     // Bolt: Return stable object to prevent downstream recompositions
     return remember(
@@ -415,7 +411,6 @@ private fun rememberCardAnimations(
         shakeOffset,
         matchedGlowAlpha,
         shadowElevation,
-        shadowYOffset,
     ) {
         CardAnimations(
             rotation = rotation,
@@ -423,7 +418,6 @@ private fun rememberCardAnimations(
             shakeOffset = shakeOffset,
             matchedGlowAlpha = matchedGlowAlpha,
             shadowElevation = shadowElevation,
-            shadowYOffset = shadowYOffset,
         )
     }
 }
@@ -470,7 +464,7 @@ private fun rememberShadowAnimation(
     visualState: CardVisualState,
     isHovered: Boolean,
     isPressed: Boolean,
-): Pair<State<Dp>, State<Dp>> {
+): State<Dp> {
     val targetElevation =
         when {
             visualState.isRecentlyMatched -> ELEVATION_RECENTLY_MATCHED.dp
@@ -480,21 +474,11 @@ private fun rememberShadowAnimation(
             else -> ELEVATION_DEFAULT.dp
         }
 
-    val shadowElevation =
-        animateDpAsState(
-            targetValue = targetElevation,
-            animationSpec = spring(stiffness = Spring.StiffnessLow),
-            label = "shadowElevation",
-        )
-
-    val shadowYOffset =
-        animateDpAsState(
-            targetValue = (targetElevation.value / SHADOW_OFFSET_DIVISOR).dp,
-            animationSpec = spring(stiffness = Spring.StiffnessLow),
-            label = "shadowYOffset",
-        )
-
-    return shadowElevation to shadowYOffset
+    return animateDpAsState(
+        targetValue = targetElevation,
+        animationSpec = spring(stiffness = Spring.StiffnessLow),
+        label = "shadowElevation",
+    )
 }
 
 @Composable
@@ -641,7 +625,6 @@ private fun CardBody(
     ) {
         CardShadowLayer(
             elevation = visuals.shadowElevation,
-            yOffset = visuals.shadowYOffset,
             isRecentlyMatched = visuals.visualState.isRecentlyMatched,
         )
 

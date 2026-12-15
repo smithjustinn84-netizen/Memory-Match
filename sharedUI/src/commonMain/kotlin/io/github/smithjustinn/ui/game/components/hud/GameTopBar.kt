@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -36,11 +35,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.drawscope.inset
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.layout
@@ -48,6 +49,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.github.smithjustinn.domain.models.GameMode
 import io.github.smithjustinn.resources.Res
@@ -69,7 +71,6 @@ import io.github.smithjustinn.ui.game.components.timer.TimerLayout
 import io.github.smithjustinn.ui.game.components.timer.TimerState
 import io.github.smithjustinn.ui.game.positionInTable
 import org.jetbrains.compose.resources.stringResource
-import kotlin.math.roundToInt
 
 @Composable
 fun GameTopBar(
@@ -424,16 +425,20 @@ private fun TimeProgressBar(
             label = "lowTimeBlend",
         )
     val pulsingAlpha =
-        infiniteTransition.animateFloat(
-            initialValue = 1f,
-            targetValue = PULSE_MIN_ALPHA,
-            animationSpec =
-                infiniteRepeatable(
-                    animation = tween(PULSE_DURATION, easing = LinearEasing),
-                    repeatMode = RepeatMode.Reverse,
-                ),
-            label = "pulseAlpha",
-        )
+        if (isLowTime) {
+            infiniteTransition.animateFloat(
+                initialValue = 1f,
+                targetValue = PULSE_MIN_ALPHA,
+                animationSpec =
+                    infiniteRepeatable(
+                        animation = tween(PULSE_DURATION, easing = LinearEasing),
+                        repeatMode = RepeatMode.Reverse,
+                    ),
+                label = "pulseAlpha",
+            )
+        } else {
+            null
+        }
 
     Box(
         modifier =
@@ -451,29 +456,26 @@ private fun TimeProgressBar(
         Box(
             modifier =
                 Modifier
-                    // Bolt: Use layout modifier to update width without recomposition during animation
-                    .layout { measurable, constraints ->
-                        val progress = progressState.value
-                        val width = (constraints.maxWidth * progress).roundToInt()
-                        val placeable = measurable.measure(constraints.copy(minWidth = width, maxWidth = width))
-                        layout(width, placeable.height) {
-                            placeable.place(0, 0)
-                        }
-                    }.fillMaxHeight()
-                    .graphicsLayer {
-                        alpha = if (isLowTime) pulsingAlpha.value else 1f
-                    }.clip(CircleShape)
+                    .matchParentSize()
+                    .graphicsLayer { alpha = pulsingAlpha?.value ?: 1f }
                     .drawWithCache {
                         val brassFill =
                             Brush.horizontalGradient(
                                 colors = listOf(colors.goldDeep, colors.goldenYellow, colors.champagneGold),
                             )
-                        val lowTimeColor = colors.tacticalRed
+                        val rtl = layoutDirection == LayoutDirection.Rtl
                         onDrawBehind {
-                            drawRect(brush = brassFill)
-                            val blend = lowTimeBlendState.value
-                            if (blend > 0f) {
-                                drawRect(color = lowTimeColor, alpha = blend)
+                            // Keep the layout fixed. Inset the drawing area so the gradient follows the fill.
+                            val width = size.width * progressState.value.coerceIn(0f, 1f)
+                            if (width <= 0f) return@onDrawBehind
+                            val gap = size.width - width
+                            val radius = CornerRadius(minOf(width, size.height) / 2f)
+                            inset(left = if (rtl) gap else 0f, top = 0f, right = if (rtl) 0f else gap, bottom = 0f) {
+                                drawRoundRect(brush = brassFill, cornerRadius = radius)
+                                val blend = lowTimeBlendState.value
+                                if (blend > 0f) {
+                                    drawRoundRect(color = colors.tacticalRed, alpha = blend, cornerRadius = radius)
+                                }
                             }
                         }
                     },

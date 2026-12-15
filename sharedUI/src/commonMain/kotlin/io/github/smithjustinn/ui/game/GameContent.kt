@@ -29,6 +29,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -54,6 +55,7 @@ import io.github.smithjustinn.di.LocalAppGraph
 import io.github.smithjustinn.domain.models.DailyChallengeMutator
 import io.github.smithjustinn.domain.models.GameMode
 import io.github.smithjustinn.domain.models.MatchComment
+import io.github.smithjustinn.domain.models.MemoryGameState
 import io.github.smithjustinn.resources.Res
 import io.github.smithjustinn.resources.hud_pairs_found_format
 import io.github.smithjustinn.services.AudioService
@@ -115,20 +117,22 @@ fun GameContent(
     component: GameComponent,
     modifier: Modifier = Modifier,
 ) {
-    val state by component.state.collectAsState()
+    // Read the latest snapshot in each consumer so a tick only invalidates the timer.
+    val snapshot = component.state.collectAsState()
+    val source = remember(snapshot) { { snapshot.value } }
+    val isHeatMode by remember(source) { derivedStateOf { source().isHeatMode } }
+    val isGameOver by remember(source) { derivedStateOf { source().game.isGameOver } }
     val scope = rememberCoroutineScope()
     val shakeOffset = remember { Animatable(LayoutConstants.SHAKE_RESET_OFFSET) }
     var showSteam by remember { mutableStateOf(false) }
 
-    val isLowTime =
-        state.game.mode == GameMode.TIME_ATTACK &&
-            state.elapsedTimeSeconds <= GameTopBarState.LOW_TIME_THRESHOLD_SEC
+    val isLowTime by remember(source) { derivedStateOf { source().isLowTime } }
 
     GameEventHandler(
         component = component,
-        isHeatMode = state.isHeatMode,
+        isHeatMode = isHeatMode,
         isLowTime = isLowTime,
-        isGameOver = state.game.isGameOver,
+        isGameOver = isGameOver,
         onTheNuts = {
             showSteam = true
             scope.launch {
@@ -143,7 +147,7 @@ fun GameContent(
 
     AdaptiveDensity {
         HeatModeTransitionHandler(
-            isHeatMode = state.isHeatMode,
+            isHeatMode = isHeatMode,
             onHeatLost = {
                 showSteam = true
                 scope.launch { runShakeAnimation(shakeOffset) }
@@ -156,8 +160,10 @@ fun GameContent(
 
         // Bolt: Pass shakeOffset object to defer read to draw phase
         GameMainScreenWrapper(
-            state = state,
+            source = source,
             component = component,
+            isHeatMode = isHeatMode,
+            isGameOver = isGameOver,
             shakeOffset = shakeOffset,
             showSteam = showSteam,
             modifier = modifier,
@@ -168,14 +174,17 @@ fun GameContent(
 // Bolt: Pass Animatable instead of Float to read .value inside graphicsLayer, avoiding composition during animation
 @Composable
 private fun GameMainScreenWrapper(
-    state: GameUIState,
+    source: () -> GameUIState,
     component: GameComponent,
+    isHeatMode: Boolean,
+    isGameOver: Boolean,
     shakeOffset: Animatable<Float, AnimationVector1D>,
     showSteam: Boolean,
     modifier: Modifier = Modifier,
 ) {
+    val comboMultiplier by remember(source) { derivedStateOf { source().game.comboMultiplier } }
     val currentColors = PokerTheme.colors
-    val targetColors = if (state.isHeatMode) HeatAppColors else currentColors
+    val targetColors = if (isHeatMode) HeatAppColors else currentColors
     val tableOrigin = remember { TableOrigin() }
 
     CompositionLocalProvider(LocalAppColors provides targetColors, LocalTableOrigin provides tableOrigin) {
@@ -192,19 +201,19 @@ private fun GameMainScreenWrapper(
             // Inside the shake layer: positions measured against this node ignore the shake.
             Box(modifier = Modifier.fillMaxSize().onPlaced { tableOrigin.coordinates = it }) {
                 GameBackground(
-                    isHeatMode = state.isHeatMode,
-                    comboMultiplier = state.game.comboMultiplier,
+                    isHeatMode = isHeatMode,
+                    comboMultiplier = comboMultiplier,
                     coldColors = currentColors,
-                    isGameOver = state.game.isGameOver,
+                    isGameOver = isGameOver,
                 )
                 GameMainScreen(
-                    state = state,
+                    source = source,
                     component = component,
                     useCompactUI = useCompactUI,
                 )
 
                 // Embers overlay - Foreground. Off once the round ends, so they don't drift over the receipt.
-                ParticleEmbers(isHeatMode = state.isHeatMode && !state.game.isGameOver)
+                ParticleEmbers(isHeatMode = isHeatMode && !isGameOver)
 
                 // Steam Cool Down Effect
                 SteamEffect(isVisible = showSteam)
@@ -215,7 +224,7 @@ private fun GameMainScreenWrapper(
 
 @Composable
 private fun GameMainScreen(
-    state: GameUIState,
+    source: () -> GameUIState,
     component: GameComponent,
     useCompactUI: Boolean,
 ) {
@@ -228,11 +237,11 @@ private fun GameMainScreen(
         modifier = Modifier.fillMaxSize(),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
-            GameTopBarContent(state, component, useCompactUI, onScorePositioned)
+            GameTopBarContent(source, component, useCompactUI, onScorePositioned)
         },
     ) { paddingValues ->
         GameMainContent(
-            state = state,
+            source = source,
             component = component,
             useCompactUI = useCompactUI,
             scorePosition = scorePosition,
@@ -243,7 +252,7 @@ private fun GameMainScreen(
 
 @Composable
 private fun GameTopBarContent(
-    state: GameUIState,
+    source: () -> GameUIState,
     component: GameComponent,
     useCompactUI: Boolean,
     onScorePositioned: (Offset) -> Unit,
@@ -277,24 +286,9 @@ private fun GameTopBarContent(
             }
         }
 
-    val gameTopBarState =
-        remember(
-            state.elapsedTimeSeconds,
-            state.game.mode,
-            state.maxTimeSeconds,
-            state.showTimeGain,
-            state.timeGainAmount,
-            state.showTimeLoss,
-            state.timeLossAmount,
-            state.isMegaBonus,
-            useCompactUI,
-            state.isMusicEnabled,
-            state.isSoundEnabled,
-            state.game.score,
-            state.game.currentPot,
-            state.isHeatMode,
-            state.game.comboMultiplier,
-        ) {
+    val gameTopBarState by remember(source, useCompactUI) {
+        derivedStateOf {
+            val state = source()
             GameTopBarState(
                 time = state.elapsedTimeSeconds,
                 mode = state.game.mode,
@@ -306,9 +300,7 @@ private fun GameTopBarContent(
                 isMegaBonus = state.isMegaBonus,
                 compact = useCompactUI,
                 isAudioEnabled = state.isMusicEnabled || state.isSoundEnabled,
-                isLowTime =
-                    state.game.mode == GameMode.TIME_ATTACK &&
-                        state.elapsedTimeSeconds <= GameTopBarState.LOW_TIME_THRESHOLD_SEC,
+                isLowTime = state.isLowTime,
                 isCriticalTime =
                     state.game.mode == GameMode.TIME_ATTACK &&
                         state.elapsedTimeSeconds <= GameTopBarState.CRITICAL_TIME_THRESHOLD_SEC,
@@ -318,6 +310,7 @@ private fun GameTopBarContent(
                 comboMultiplier = state.game.comboMultiplier,
             )
         }
+    }
 
     GameTopBar(
         state = gameTopBarState,
@@ -328,36 +321,38 @@ private fun GameTopBarContent(
     )
 }
 
-@Composable
-private fun rememberGridCardState(state: GameUIState) =
-    remember(state.game.cards, state.game.lastMatchedIds, state.isPeeking) {
-        GridCardState(
-            cards = state.game.cards,
-            lastMatchedIds = state.game.lastMatchedIds,
-            isPeeking = state.isPeeking,
-        )
-    }
+private val GameUIState.isLowTime: Boolean
+    get() = game.mode == GameMode.TIME_ATTACK && elapsedTimeSeconds <= GameTopBarState.LOW_TIME_THRESHOLD_SEC
+
+// The board changes on moves and settings updates. A clock tick belongs to the top bar.
+internal data class TableState(
+    val game: MemoryGameState,
+    val isMegaBonus: Boolean,
+    val isPeeking: Boolean,
+    val settings: GridSettings,
+)
+
+private fun GameUIState.tableState() =
+    TableState(
+        game = game,
+        isMegaBonus = isMegaBonus,
+        isPeeking = isPeeking,
+        settings =
+            GridSettings(
+                cardTheme = cardTheme,
+                areSuitsMultiColored = areSuitsMultiColored,
+                isThirdEyeEnabled = isThirdEyeEnabled,
+                showComboExplosion = showComboExplosion,
+                isHeatMode = isHeatMode,
+            ),
+    )
 
 @Composable
-private fun rememberGridSettings(state: GameUIState) =
-    remember(
-        state.cardTheme,
-        state.areSuitsMultiColored,
-        state.isThirdEyeEnabled,
-        state.showComboExplosion,
-        state.isHeatMode,
-    ) {
-        GridSettings(
-            cardTheme = state.cardTheme,
-            areSuitsMultiColored = state.areSuitsMultiColored,
-            isThirdEyeEnabled = state.isThirdEyeEnabled,
-            showComboExplosion = state.showComboExplosion,
-            isHeatMode = state.isHeatMode,
-        )
-    }
+internal fun rememberTableState(source: () -> GameUIState) =
+    remember(source) { derivedStateOf { source().tableState() } }
 
 @Composable
-private fun rememberGameHUDState(state: GameUIState): GameHUDState {
+private fun rememberGameHUDState(state: TableState): GameHUDState {
     // A miss resets its cards before the previous comment expires. Keep that line hidden
     // for the rest of this move, even when a shield preserves the combo.
     val missedMove = remember(state.game.moves) { state.game.cards.any { it.isError } }
@@ -365,7 +360,7 @@ private fun rememberGameHUDState(state: GameUIState): GameHUDState {
         missedMove,
         state.game.comboMultiplier,
         state.isMegaBonus,
-        state.isHeatMode,
+        state.settings.isHeatMode,
         state.game.activeMutators,
         state.game.matchComment,
         state.game.cards,
@@ -373,7 +368,7 @@ private fun rememberGameHUDState(state: GameUIState): GameHUDState {
         GameHUDState(
             comboMultiplier = state.game.comboMultiplier,
             isMegaBonus = state.isMegaBonus,
-            isHeatMode = state.isHeatMode,
+            isHeatMode = state.settings.isHeatMode,
             activeMutators = state.game.activeMutators,
             matchComment = state.game.matchComment.takeUnless { missedMove },
             isMismatch = missedMove && state.game.cards.any { it.isError },
@@ -385,7 +380,7 @@ private fun rememberGameHUDState(state: GameUIState): GameHUDState {
 
 @Composable
 private fun GameMainContent(
-    state: GameUIState,
+    source: () -> GameUIState,
     component: GameComponent,
     useCompactUI: Boolean,
     scorePosition: Offset,
@@ -398,8 +393,15 @@ private fun GameMainContent(
             }
         }
 
-    val gridCardState = rememberGridCardState(state)
-    val gridSettings = rememberGridSettings(state)
+    val state by rememberTableState(source)
+    val gridCardState =
+        remember(state.game.cards, state.game.lastMatchedIds, state.isPeeking) {
+            GridCardState(
+                cards = state.game.cards,
+                lastMatchedIds = state.game.lastMatchedIds,
+                isPeeking = state.isPeeking,
+            )
+        }
     val hudState = rememberGameHUDState(state)
 
     // The bottom panel floats over the table; the grid keeps clear of it by its measured height.
@@ -424,7 +426,7 @@ private fun GameMainContent(
             Box(modifier = Modifier.weight(1f)) {
                 GameGrid(
                     gridCardState = gridCardState,
-                    settings = gridSettings,
+                    settings = state.settings,
                     onCardClick = onCardClick,
                     scorePositionInTable = scorePosition,
                     bottomInset = if (showBottomPanel) bottomPanelHeight else 0.dp,
@@ -453,7 +455,7 @@ private fun GameMainContent(
         }
 
         GameOverlays(
-            state = state,
+            source = source,
             component = component,
             useCompactUI = useCompactUI,
         )
@@ -643,10 +645,14 @@ private fun PairsProgress(
 
 @Composable
 private fun GameOverlays(
-    state: GameUIState,
+    source: () -> GameUIState,
     component: GameComponent,
     useCompactUI: Boolean,
 ) {
+    val overlay by remember(source) {
+        derivedStateOf { source().takeIf { it.isPeeking || it.showWalkthrough || it.game.isGameOver } }
+    }
+    val state = overlay ?: return
     if (state.isPeeking) {
         PeekCountdownOverlay(countdown = state.peekCountdown)
     }

@@ -10,7 +10,6 @@ import kotlin.random.Random
 
 internal object MatchConstants {
     const val PAIR_SIZE = 2
-    const val SINGLE_CARD = 1
 }
 
 /**
@@ -25,17 +24,42 @@ object MatchEvaluator {
         cardId: Int,
         random: Random = Random,
     ): Pair<MemoryGameState, GameDomainEvent?> {
-        val cardAtIndex = state.cards.getOrNull(cardId)
-        val index =
-            if (cardAtIndex?.id == cardId) cardId else state.cards.indexOfFirst { it.id == cardId }
-        val cardToFlip = state.cards.getOrNull(index)
+        if (state.isGameOver) return state to null
 
-        return if (canFlip(state, cardToFlip)) {
-            val newState = applyFlip(state, index, cardToFlip!!)
-            val activeCards = findActiveCards(newState.cards)
-            evaluateMatch(newState, activeCards, random)
-        } else {
+        // A shuffle can move a card away from its id. Locate it and the open card in one pass.
+        var index = -1
+        var openIndex = -1
+        for (i in state.cards.indices) {
+            val card = state.cards[i]
+            if (card.id == cardId) index = i
+            if (card.isFaceUp && !card.isMatched) {
+                if (openIndex >= 0) return state to null // Waiting for the mismatch reset.
+                openIndex = i
+            }
+        }
+        val card = state.cards.getOrNull(index)
+        return if (card == null || card.isMatched || card.isFaceUp) {
             state to null
+        } else {
+            reveal(state, card, index, openIndex, random)
+        }
+    }
+
+    private fun reveal(
+        state: MemoryGameState,
+        card: CardState,
+        index: Int,
+        openIndex: Int,
+        random: Random,
+    ): Pair<MemoryGameState, GameDomainEvent?> {
+        val cards = state.cards.replacingAt(index, card.copy(isFaceUp = true))
+        return if (openIndex < 0) {
+            state.copy(cards = cards, lastMatchedIds = persistentListOf()) to GameDomainEvent.CardFlipped
+        } else {
+            // Match effects and saved ids use board order, even when the right card was tapped first.
+            val first = cards[minOf(index, openIndex)]
+            val second = cards[maxOf(index, openIndex)]
+            checkForMatch(state.copy(cards = cards), first, second, random)
         }
     }
 
@@ -57,48 +81,17 @@ object MatchEvaluator {
     }
 }
 
-private fun canFlip(
-    state: MemoryGameState,
-    card: CardState?,
-): Boolean {
-    val isGameOverOrInvalidCard = state.isGameOver || card == null || card.isFaceUp || card.isMatched
-    return if (isGameOverOrInvalidCard) {
-        false
-    } else {
-        // Bolt optimization: Count active cards without full iteration if possible
-        countActiveCardsAndCheckIfCanFlip(state)
-    }
-}
-
-private fun countActiveCardsAndCheckIfCanFlip(state: MemoryGameState): Boolean {
-    var faceUpCount = 0
-    var canStillFlip = true
-    for (c in state.cards) {
-        if (c.isFaceUp && !c.isMatched) {
-            faceUpCount++
-            if (faceUpCount >= MatchConstants.PAIR_SIZE) {
-                canStillFlip = false
-                break
-            }
-        }
-    }
-    return canStillFlip && faceUpCount < MatchConstants.PAIR_SIZE
-}
-
 private fun checkForMatch(
     state: MemoryGameState,
-    activeCards: List<CardState>,
+    first: CardState,
+    second: CardState,
     random: Random,
-): Pair<MemoryGameState, GameDomainEvent?> {
-    val (first, second) =
-        activeCards.takeIf { it.size == MatchConstants.PAIR_SIZE } ?: return state to null
-
-    return if (first.suit == second.suit && first.rank == second.rank) {
+): Pair<MemoryGameState, GameDomainEvent?> =
+    if (first.suit == second.suit && first.rank == second.rank) {
         handleMatchSuccess(state, first, second, random)
     } else {
         handleMatchFailure(state, first, second)
     }
-}
 
 private fun handleMatchSuccess(
     state: MemoryGameState,
@@ -153,41 +146,4 @@ private fun handleMatchFailure(
             createStandardFailureState(state, errorCards) to GameDomainEvent.MatchFailure
         }
     }
-}
-
-private fun applyFlip(
-    state: MemoryGameState,
-    index: Int,
-    card: CardState,
-): MemoryGameState {
-    val newCards = state.cards.replacingAt(index, card.copy(isFaceUp = true))
-    val faceUpCountBefore = state.cards.count { it.isFaceUp && !it.isMatched }
-    return state.copy(
-        cards = newCards,
-        lastMatchedIds =
-            if (faceUpCountBefore == 0) persistentListOf() else state.lastMatchedIds,
-    )
-}
-
-private fun evaluateMatch(
-    state: MemoryGameState,
-    activeCards: List<CardState>,
-    random: Random,
-): Pair<MemoryGameState, GameDomainEvent?> =
-    when (activeCards.size) {
-        MatchConstants.SINGLE_CARD -> state to GameDomainEvent.CardFlipped
-        MatchConstants.PAIR_SIZE -> checkForMatch(state, activeCards, random)
-        else -> state to null
-    }
-
-private fun findActiveCards(cards: List<CardState>): List<CardState> {
-    val activeCards = mutableListOf<CardState>()
-    for (i in 0 until cards.size) {
-        val c = cards[i]
-        if (c.isFaceUp && !c.isMatched) {
-            activeCards.add(c)
-            if (activeCards.size == MatchConstants.PAIR_SIZE) break
-        }
-    }
-    return activeCards
 }

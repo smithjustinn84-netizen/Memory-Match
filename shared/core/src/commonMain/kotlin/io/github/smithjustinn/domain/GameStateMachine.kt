@@ -74,8 +74,9 @@ class GameStateMachine(
         val next = transition.snapshot
         snapshot.value = next
 
-        if (next.game != previous.game) _state.value = next.game
-        if (next.game != previous.game || next.timeSeconds != previous.timeSeconds) {
+        val gameChanged = next.game != previous.game
+        if (gameChanged) _state.value = next.game
+        if (gameChanged || next.timeSeconds != previous.timeSeconds) {
             val priority =
                 if (next.game.isGameOver || next.game.moves > previous.game.moves) {
                     GameStateSyncManager.Priority.HIGH

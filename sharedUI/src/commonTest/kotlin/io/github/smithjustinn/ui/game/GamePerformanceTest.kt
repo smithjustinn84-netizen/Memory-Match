@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -13,6 +14,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onPlaced
@@ -23,7 +26,10 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import io.github.smithjustinn.theme.AppTheme
 import io.github.smithjustinn.theme.PokerTheme
+import io.github.smithjustinn.ui.components.DUST_CYCLES
+import io.github.smithjustinn.ui.components.dustPhase
 import io.github.smithjustinn.ui.game.components.cards.MatchFoil
+import io.github.smithjustinn.ui.game.components.cards.SealCache
 import io.github.smithjustinn.ui.game.components.cards.ShimmerEffect
 import io.github.smithjustinn.ui.game.components.effects.HeatFlames
 import io.github.smithjustinn.ui.game.components.effects.SteamEffect
@@ -31,6 +37,9 @@ import io.github.smithjustinn.ui.game.components.grid.GridBackground
 import io.github.smithjustinn.ui.game.components.hud.rememberAnimatedScore
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNotSame
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 private const val FRAMES = 30
@@ -43,6 +52,55 @@ private const val SETTLE_FRAMES = 3
  */
 @OptIn(ExperimentalTestApi::class)
 class GamePerformanceTest {
+    @Test
+    fun timerTicksSkipTheTableButPeekingUpdatesIt() =
+        runComposeUiTest {
+            val source = mutableStateOf(GameUIState())
+            val peeks = mutableListOf<Boolean>()
+            setContent {
+                val table by rememberTableState { source.value }
+                val peeking = table.isPeeking
+                SideEffect { peeks.add(peeking) }
+            }
+            waitForIdle()
+            repeat(3) {
+                source.value = source.value.copy(elapsedTimeSeconds = it + 1L)
+                waitForIdle()
+            }
+            assertEquals(listOf(false), peeks)
+            source.value = source.value.copy(isPeeking = true)
+            waitForIdle()
+            assertEquals(listOf(false, true), peeks)
+        }
+
+    @Test
+    fun classicSealReusesBothGridColumnWidths() =
+        runComposeUiTest {
+            val cache = SealCache()
+            setContent {
+                AppTheme {
+                    val gold = PokerTheme.colors.goldenYellow
+                    val foil = Brush.linearGradient(listOf(gold, PokerTheme.colors.ivory))
+                    val left = Size(160f, 216f)
+                    val right = Size(161f, 216f)
+                    val first = assertNotNull(cache.image(left, foil, gold))
+                    val second = assertNotNull(cache.image(right, foil, gold))
+                    assertNotSame(first, second)
+                    assertSame(first, cache.image(left, foil, gold))
+                    assertSame(second, cache.image(right, foil, gold))
+                }
+            }
+        }
+
+    @Test
+    fun driftingDustLoopsWithoutResettingSlowerMotesEarly() {
+        assertEquals(0.85f, dustPhase(1f, 0.85f))
+        for (step in 16..30) {
+            val speed = step / 20f
+            assertEquals(dustPhase(0f, speed), dustPhase(DUST_CYCLES.toFloat(), speed))
+        }
+    }
+
     @Test
     fun payoutVibratesOnceWhenTheSameAmountSpansMultipleFrames() =
         runComposeUiTest {

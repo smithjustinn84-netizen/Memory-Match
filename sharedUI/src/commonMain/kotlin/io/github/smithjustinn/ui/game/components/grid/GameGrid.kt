@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -46,7 +47,9 @@ import io.github.smithjustinn.ui.assets.toColor
 import io.github.smithjustinn.ui.game.LocalTableOrigin
 import io.github.smithjustinn.ui.game.components.cards.CardContent
 import io.github.smithjustinn.ui.game.components.cards.CardVisualState
+import io.github.smithjustinn.ui.game.components.cards.LocalSealCache
 import io.github.smithjustinn.ui.game.components.cards.PlayingCard
+import io.github.smithjustinn.ui.game.components.cards.SealCache
 import io.github.smithjustinn.ui.game.components.cards.WarmMatchFoil
 import io.github.smithjustinn.ui.game.components.effects.ExplosionEffect
 import io.github.smithjustinn.ui.game.components.effects.ScoreFlyingEffect
@@ -101,15 +104,18 @@ internal fun GameGrid(
                     cardCount = gridCardState.cards.size,
                 )
 
-            GridContent(
-                gridCardState = gridCardState,
-                layoutConfig = layoutConfig,
-                availableWidth = maxWidth,
-                bottomInset = bottomInset,
-                settings = settings,
-                onCardClick = onCardClick,
-                cardLayouts = cardLayouts,
-            )
+            val seals = remember(constraints, bottomInset, PokerTheme.colors, settings.isHeatMode) { SealCache() }
+            CompositionLocalProvider(LocalSealCache provides seals) {
+                GridContent(
+                    gridCardState = gridCardState,
+                    layoutConfig = layoutConfig,
+                    availableWidth = maxWidth,
+                    bottomInset = bottomInset,
+                    settings = settings,
+                    onCardClick = onCardClick,
+                    cardLayouts = cardLayouts,
+                )
+            }
 
             GridEffects(
                 gridCardState = gridCardState,

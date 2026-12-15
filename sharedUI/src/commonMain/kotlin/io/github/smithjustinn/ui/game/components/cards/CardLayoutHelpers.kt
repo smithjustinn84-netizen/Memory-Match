@@ -53,6 +53,7 @@ private const val SLOT_GAP_DP = 4
 private const val SLOT_OUTLINE_ALPHA = 0.22f
 private const val SLOT_FILL_ALPHA = 0.40f
 
+private const val SHADOW_OFFSET_DIVISOR = 3f
 private const val BADGE_SIZE_DP = 20
 private const val BADGE_OVERHANG_DP = 6
 
@@ -60,7 +61,6 @@ private const val BADGE_OVERHANG_DP = 6
 @Suppress("ktlint:compose:state-param-check")
 fun CardShadowLayer(
     elevation: State<Dp>,
-    yOffset: State<Dp>,
     isRecentlyMatched: Boolean,
 ) {
     val glowColor = PokerTheme.colors.goldenYellow
@@ -72,8 +72,8 @@ fun CardShadowLayer(
             Modifier
                 .fillMaxSize()
                 .graphicsLayer {
-                    translationY = yOffset.value.toPx()
                     shadowElevation = elevation.value.toPx()
+                    translationY = shadowElevation / SHADOW_OFFSET_DIVISOR
                     shape = shadowShape
                     clip = false
                     ambientShadowColor = baseShadowColor.copy(alpha = SHADOW_AMBIENT_ALPHA)

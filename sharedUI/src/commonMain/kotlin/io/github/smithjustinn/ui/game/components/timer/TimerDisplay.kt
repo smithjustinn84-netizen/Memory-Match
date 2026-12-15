@@ -19,16 +19,16 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
-import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorProducer
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.semantics
@@ -119,36 +119,26 @@ private fun calculateTimerScale(
     showTimeLoss: Boolean,
     isCriticalTime: Boolean,
 ): State<Float> {
-    val infinitePulseScaleState =
-        infiniteTransition.animateFloat(
-            initialValue = 1f,
-            targetValue = PULSE_SCALE_TARGET,
-            animationSpec =
-                infiniteRepeatable(
-                    animation = tween(COLOR_TRANSITION_DURATION_MS, easing = LinearEasing),
-                    repeatMode = RepeatMode.Reverse,
-                ),
-        )
-
-    val lossPulseScaleState =
+    val lossScale =
         animateFloatAsState(
             targetValue = if (showTimeLoss) LOSS_SCALE_TARGET else 1f,
-            animationSpec =
-                if (showTimeLoss) {
-                    spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium)
-                } else {
-                    spring(stiffness = Spring.StiffnessLow)
-                },
+            animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
         )
 
-    return remember(showTimeLoss, isCriticalTime) {
-        derivedStateOf {
-            when {
-                showTimeLoss -> lossPulseScaleState.value
-                isCriticalTime -> infinitePulseScaleState.value
-                else -> 1f
-            }
-        }
+    // An invisible pulse still requests a frame. Subscribe only while the digits are critical.
+    return when {
+        showTimeLoss -> lossScale
+        isCriticalTime ->
+            infiniteTransition.animateFloat(
+                initialValue = 1f,
+                targetValue = PULSE_SCALE_TARGET,
+                animationSpec =
+                    infiniteRepeatable(
+                        animation = tween(COLOR_TRANSITION_DURATION_MS, easing = LinearEasing),
+                        repeatMode = RepeatMode.Reverse,
+                    ),
+            )
+        else -> rememberUpdatedState(1f)
     }
 }
 
@@ -194,7 +184,7 @@ private fun TimerDigits(
     style: TextStyle,
     modifier: Modifier = Modifier,
 ) {
-    Text(
+    BasicText(
         text = formatTime(time),
         style = style,
         modifier =
@@ -204,7 +194,7 @@ private fun TimerDigits(
                     scaleY = visuals.scale.value
                     transformOrigin = TransformOrigin(0f, PIVOT_CENTER)
                 },
-        color = visuals.color.value,
+        color = ColorProducer { visuals.color.value },
         maxLines = 1,
         softWrap = false,
     )

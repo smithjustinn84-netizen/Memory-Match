@@ -1,17 +1,23 @@
 package io.github.smithjustinn.ui.game.components.cards
 
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathFillType
+import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -75,5 +81,29 @@ internal fun DrawScope.drawClassicSeal(
         drawCircle(foil, 48f, dieCenter, style = rule)
         drawCircle(foil, 36f, dieCenter, style = rule)
         drawPath(diamond, accent)
+    }
+}
+
+// The grid can split a spare pixel across columns. Keep both widths without retaining old
+// tables after a resize. Only the static engraving is shared, never the flip's moving foil.
+internal val LocalSealCache = staticCompositionLocalOf<SealCache?> { null }
+
+internal class SealCache {
+    private val images = mutableMapOf<Size, ImageBitmap>()
+
+    fun image(
+        size: Size,
+        foil: Brush,
+        accent: Color,
+    ): ImageBitmap? {
+        if (size.minDimension < 1f) return null
+        return images.getOrPut(size) {
+            val image = ImageBitmap(size.width.toInt(), size.height.toInt())
+            CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, Canvas(image), size) {
+                drawClassicSeal(foil, accent)
+            }
+            image.prepareToDraw()
+            image
+        }
     }
 }

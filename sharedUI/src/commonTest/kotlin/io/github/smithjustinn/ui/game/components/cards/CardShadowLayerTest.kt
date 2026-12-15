@@ -12,12 +12,10 @@ class CardShadowLayerTest {
     fun testCardShadowLayerRendersWithoutCrash() =
         runComposeUiTest {
             val elevationState = mutableStateOf(0.dp)
-            val yOffsetState = mutableStateOf(0.dp)
 
             setContent {
                 CardShadowLayer(
                     elevation = elevationState,
-                    yOffset = yOffsetState,
                     isRecentlyMatched = false,
                 )
             }
@@ -25,7 +23,7 @@ class CardShadowLayerTest {
             elevationState.value = 10.dp
             waitForIdle()
 
-            yOffsetState.value = 5.dp
+            elevationState.value = 0.dp
             waitForIdle()
         }
 }

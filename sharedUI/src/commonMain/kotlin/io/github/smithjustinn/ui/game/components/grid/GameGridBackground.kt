@@ -30,6 +30,8 @@ import io.github.smithjustinn.theme.HeatAmber
 import io.github.smithjustinn.theme.HeatAppColors
 import io.github.smithjustinn.theme.HeatCoral
 import io.github.smithjustinn.theme.PokerTheme
+import io.github.smithjustinn.ui.components.dustPhase
+import io.github.smithjustinn.ui.components.dustProgress
 import io.github.smithjustinn.ui.game.components.effects.FELT_BURN_DURATION_MS
 import kotlinx.coroutines.delay
 import kotlin.math.PI
@@ -133,17 +135,6 @@ internal fun GridBackground(modifier: Modifier = Modifier) {
                 ),
             label = "spotlightX",
         )
-    val motesProgressState =
-        infiniteTransition.animateFloat(
-            initialValue = 0f,
-            targetValue = 1f,
-            animationSpec =
-                infiniteRepeatable(
-                    animation = tween(durationMillis = MOTES_CYCLE_DURATION_MS, easing = LinearEasing),
-                    repeatMode = RepeatMode.Restart,
-                ),
-            label = "tableMotes",
-        )
 
     Box(modifier = modifier) {
         DriftingSpotlightLayer(
@@ -158,8 +149,9 @@ internal fun GridBackground(modifier: Modifier = Modifier) {
             modifier = Modifier.matchParentSize(),
         )
 
+        val motesProgress = infiniteTransition.dustProgress(MOTES_CYCLE_DURATION_MS)
         TableDustMotesLayer(
-            motesProgressProvider = { motesProgressState.value },
+            motesProgressProvider = { motesProgress.value },
             coolAtmosphereAlphaProvider = { (1f - burnProgress.value).coerceIn(0f, 1f) },
             modifier = Modifier.matchParentSize(),
         )
@@ -276,9 +268,10 @@ private fun TableDustMotesLayer(
 
                         val progress = motesProgressProvider()
                         TableDustMotes.forEach { mote ->
-                            val rawY = (mote.yOffset - progress * mote.speed) % 1f
+                            val phase = dustPhase(progress, mote.speed)
+                            val rawY = mote.yOffset - phase
                             val yFrac = if (rawY < 0f) rawY + 1f else rawY
-                            val sway = sin(progress * TWO_PI * mote.speed + mote.phaseOffset) * MOTE_DRIFT_X_FACTOR
+                            val sway = sin(phase * TWO_PI + mote.phaseOffset) * MOTE_DRIFT_X_FACTOR
                             val x = size.width * (mote.xFraction + sway)
                             val y = size.height * yFrac
                             val edgeFade = computeVerticalEdgeFade(yFrac)
