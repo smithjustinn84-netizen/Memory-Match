@@ -31,13 +31,13 @@ The "Card Room" look: deep felt, brass gold and ivory card stock, set in Fraunce
 <p align="center">
   <img src="screenshots/start.png" width="180" alt="Memory Match lobby with four difficulty chips, Casual Player selected and Time Attack ready to start">
   <img src="screenshots/game.png" width="180" alt="Sixteen Classic Oxblood cards with gold diamond seals on green felt">
-  <img src="screenshots/match.png" width="180" alt="The dealer says Reading the tells! beside a 2x combo and a face-up Queen of Diamonds">
-  <img src="screenshots/heat.png" width="180" alt="Heat Mode with a 4x combo, a King of Hearts and amber reflections on coal-black cards">
+  <img src="screenshots/match.png" width="180" alt="The dealer says Photographic memory? Amazing! above a face-up Jack of Spades and a 2x combo">
+  <img src="screenshots/heat.png" width="180" alt="Heat Mode with a 4x combo, flames rising behind coal-black cards and a face-up Two of Diamonds">
 </p>
 <p align="center">
-  <img src="screenshots/results.png" width="180" alt="Game Complete receipt with a stack of chips, a 255-chip payout and a new high score stamp">
-  <img src="screenshots/settings.png" width="180" alt="Classic Oxblood and Navy backs, Standard and Minimal faces, and audio controls">
-  <img src="screenshots/high-scores.png" width="180" alt="Four Casual Player scores in Time Attack, led by 20,460 points">
+  <img src="screenshots/results.png" width="180" alt="Game Complete receipt with a stack of chips, a 240-chip payout and a new high score stamp">
+  <img src="screenshots/settings.png" width="180" alt="Settings with the Classic Oxblood back, the Standard face, and sound and music controls">
+  <img src="screenshots/high-scores.png" width="180" alt="Three Casual Player scores in Time Attack, led by 19,380 points">
   <img src="screenshots/shop.png" width="180" alt="Fanned cards preview the Standard and Minimal faces above their equip and price controls">
 </p>
 
