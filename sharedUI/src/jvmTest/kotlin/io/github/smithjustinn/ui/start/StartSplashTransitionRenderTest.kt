@@ -55,7 +55,7 @@ class StartSplashTransitionRenderTest {
 
             onNodeWithText("Memory Match").assertIsDisplayed()
             onNodeWithText("Start new game").assertIsDisplayed()
-            onNodeWithText("12,450").assertIsDisplayed()
+            onNodeWithText("12,450", useUnmergedTree = true).assertIsDisplayed()
             maybeSaveSnapshot("start_portrait_390x844.png")
         }
 
@@ -283,7 +283,7 @@ class StartSplashTransitionRenderTest {
     }
 }
 
-private class FakeStartComponent(
+internal class FakeStartComponent(
     initialState: DifficultyState,
 ) : StartComponent {
     private val _state = MutableStateFlow(initialState)

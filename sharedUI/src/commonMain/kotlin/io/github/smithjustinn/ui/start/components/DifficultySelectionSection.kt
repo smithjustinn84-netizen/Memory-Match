@@ -33,6 +33,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -209,6 +210,7 @@ private fun DifficultySelector(
                 style = PokerTheme.typography.labelMedium.copy(letterSpacing = SECTION_LETTER_SPACING_EM.em),
                 color = colors.sage,
                 maxLines = 1,
+                modifier = Modifier.semantics { heading() },
             )
 
             val selected = state.selectedDifficulty

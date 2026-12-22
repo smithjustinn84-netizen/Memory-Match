@@ -2,7 +2,6 @@ package io.github.smithjustinn.ui.game.components.hud
 
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
@@ -35,6 +34,7 @@ import io.github.smithjustinn.resources.Res
 import io.github.smithjustinn.resources.mutator_blackout
 import io.github.smithjustinn.resources.mutator_mirage
 import io.github.smithjustinn.theme.PokerTheme
+import io.github.smithjustinn.theme.animateFloatOrStill
 import io.github.smithjustinn.ui.components.AppIcons
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -176,7 +176,8 @@ private fun MutatorBadge(
 
 @Composable
 private fun rememberPulsingAlpha() =
-    rememberInfiniteTransition(label = "mutator_glimmer").animateFloat(
+    rememberInfiniteTransition(label = "mutator_glimmer").animateFloatOrStill(
+        still = PULSE_ALPHA_MAX,
         initialValue = PULSE_ALPHA_MIN,
         targetValue = PULSE_ALPHA_MAX,
         animationSpec =

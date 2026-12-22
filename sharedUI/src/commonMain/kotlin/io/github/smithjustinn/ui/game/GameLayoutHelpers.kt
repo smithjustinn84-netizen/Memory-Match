@@ -216,7 +216,7 @@ fun GameGameOverOverlay(
                 .fillMaxSize()
                 .background(PokerTheme.colors.oakWood.copy(alpha = RESULTS_SCRIM_ALPHA)),
     ) {
-        if (state.game.isGameWon) {
+        if (state.game.isGameWon && !PokerTheme.isMotionReduced) {
             CardFountainOverlay(
                 cards = state.game.cards,
                 theme = state.cardTheme,

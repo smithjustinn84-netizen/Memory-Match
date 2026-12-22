@@ -23,6 +23,15 @@ globs: "**/*Content.kt, **/*Component.kt, **/ui/**/*.kt, **/theme/**/*.kt"
 - Every user-facing string goes in `shared/core/src/commonMain/composeResources/values/strings.xml` and is read via `Res.string` (write `%` and `'` literally—Compose resources do not unescape `%%`).
 - Icon-only buttons and images need a `contentDescription` from `Res.string`.
 - Use `Modifier.selectable` with a `Role` for custom radio and segmented controls.
+- **One element per thing**: a tappable card with a button inside is read twice. Label the card's click, put its state in `stateDescription`, and clear the button's semantics (see `ShopItemCard`).
+- **Playing cards**: `cardSemantics` is the only source of a card's label ("Card 7, face down"). It follows the game state, never what is drawn, so a card shown by the peek or still turning over is not named. Keep names out of anything else a hidden card draws.
+- **Announcements**: the game screen has one live region, `GameAnnouncer`. Add a new event to `GameAnnouncement.next` rather than a second region (iOS reads only the last one that changed). The walkthrough's text is the one exception, while it covers the table. Never announce the clock.
+- **Large text**: the lobby and game cap the font scale at 1.15 (`AdaptiveDensity`); Settings, High Scores and Shop do not, so check those at 2x.
+
+## Reduced motion
+- `PokerTheme.isMotionReduced` follows the system setting on Android and iOS, and changes while the app runs. Desktop and tests count as normal motion; pass `ComposeUiTestConfig(effectContext = NoMotion)` to test it.
+- Compose already makes finite animations jump to their end. An endless one would freeze on its *target* value, so use `animateFloatOrStill` and pick the frame to rest on. `withFrameNanos` loops and `delay` are not affected at all: check the flag yourself.
+- Skip large movement (shakes, flights, confetti), but keep what tells the player something, and never change game timing. Add new loops to `ReducedMotionTest`.
 
 ## Design system ("Card Room")
 

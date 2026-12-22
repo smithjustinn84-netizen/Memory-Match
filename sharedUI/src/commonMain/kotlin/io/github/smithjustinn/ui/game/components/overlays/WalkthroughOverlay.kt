@@ -1,7 +1,7 @@
 package io.github.smithjustinn.ui.game.components.overlays
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,7 +24,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -36,6 +40,7 @@ import io.github.smithjustinn.resources.walkthrough_desc_welcome
 import io.github.smithjustinn.resources.walkthrough_got_it
 import io.github.smithjustinn.resources.walkthrough_next
 import io.github.smithjustinn.resources.walkthrough_skip
+import io.github.smithjustinn.resources.walkthrough_step_format
 import io.github.smithjustinn.resources.walkthrough_title_combos
 import io.github.smithjustinn.resources.walkthrough_title_find_pairs
 import io.github.smithjustinn.resources.walkthrough_title_welcome
@@ -72,7 +77,7 @@ fun WalkthroughOverlay(
                 .fillMaxSize()
                 .background(PokerTheme.colors.oakWood.copy(alpha = SCRIM_ALPHA))
                 // Consume clicks so the table underneath is inactive during onboarding.
-                .clickable(enabled = false) {},
+                .pointerInput(Unit) { detectTapGestures { } },
     ) {
         WalkthroughDialog(
             step = step,
@@ -152,6 +157,8 @@ private fun WalkthroughTexts(step: Int) {
         style = PokerTheme.typography.bodyLarge,
         textAlign = TextAlign.Center,
         color = colors.ivory,
+        // "Next" keeps the focus, so the new step has to speak up.
+        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
     )
 }
 
@@ -163,8 +170,10 @@ private fun WalkthroughStepDots(currentStep: Int) {
             colors = listOf(colors.champagneGold, colors.goldenYellow),
         )
     val clampedStep = currentStep.coerceIn(0, LAST_STEP)
+    val stepDescription = stringResource(Res.string.walkthrough_step_format, clampedStep + 1, STEP_COUNT)
 
     Row(
+        modifier = Modifier.semantics { contentDescription = stepDescription },
         horizontalArrangement = Arrangement.spacedBy(DOT_GAP_DP.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

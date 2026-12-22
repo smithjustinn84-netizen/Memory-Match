@@ -89,7 +89,7 @@ fun PokerButton(
             animationSpec = spring(stiffness = Spring.StiffnessMedium),
             label = "pressProgress",
         )
-    val sheenState = if (showSheen && enabled) rememberSheenProgress() else null
+    val sheenState = if (showSheen && enabled && !PokerTheme.isMotionReduced) rememberSheenProgress() else null
 
     val colors = PokerTheme.colors
     val buttonColors = rememberPokerButtonColors(isPrimary, containerColor, contentColor, enabled)

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -19,12 +20,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
 import io.github.smithjustinn.resources.Res
 import io.github.smithjustinn.resources.back_content_description
 import io.github.smithjustinn.services.AudioService
 import io.github.smithjustinn.theme.PokerTheme
 import org.jetbrains.compose.resources.stringResource
 
+private const val TITLE_MIN_SP = 11
 private const val BACK_MEDALLION_SIZE_DP = 42
 private const val BACK_MEDALLION_ICON_SIZE_DP = 20
 private const val TOP_BAR_CONTENT_GAP_DP = 12
@@ -114,6 +117,11 @@ fun ParlorTopBar(
                 color = colors.ivory,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
+                autoSize =
+                    TextAutoSize.StepBased(
+                        minFontSize = TITLE_MIN_SP.sp,
+                        maxFontSize = PokerTheme.typography.headlineSmall.fontSize,
+                    ),
                 modifier =
                     Modifier
                         .weight(1f)

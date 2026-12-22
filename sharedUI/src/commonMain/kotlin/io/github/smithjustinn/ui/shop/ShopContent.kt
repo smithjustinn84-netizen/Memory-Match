@@ -45,6 +45,11 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -61,10 +66,13 @@ import io.github.smithjustinn.resources.shop_ad_reward_cooldown
 import io.github.smithjustinn.resources.shop_ad_reward_description
 import io.github.smithjustinn.resources.shop_ad_reward_title
 import io.github.smithjustinn.resources.shop_back_description
-import io.github.smithjustinn.resources.shop_bankroll_description
+import io.github.smithjustinn.resources.shop_bankroll_description_format
 import io.github.smithjustinn.resources.shop_item_active
+import io.github.smithjustinn.resources.shop_item_buy
 import io.github.smithjustinn.resources.shop_item_equip
+import io.github.smithjustinn.resources.shop_item_owned
 import io.github.smithjustinn.resources.shop_item_unlocked
+import io.github.smithjustinn.resources.shop_price_description_format
 import io.github.smithjustinn.resources.shop_section_card_backs
 import io.github.smithjustinn.resources.shop_section_card_faces
 import io.github.smithjustinn.resources.shop_section_upgrades
@@ -158,13 +166,14 @@ private fun ShopBankrollPill(
     modifier: Modifier = Modifier,
 ) {
     val colors = PokerTheme.colors
-    val bankrollDescription = stringResource(Res.string.shop_bankroll_description)
+    val bankrollDescription = stringResource(Res.string.shop_bankroll_description_format, formatGrouped(balance))
 
     BrassMedallionPill(
         onClick = {},
         contentDescription = bankrollDescription,
         height = BANKROLL_PILL_HEIGHT_DP.dp,
-        modifier = modifier,
+        // A readout, not a button: only the balance is worth hearing.
+        modifier = modifier.clearAndSetSemantics { contentDescription = bankrollDescription },
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -410,6 +419,7 @@ fun ShopItemCard(
     val isUnlockedFeature = shopItemState is ShopItemState.UnlockedFeature
     val isOwned = shopItemState is ShopItemState.Owned || isEquipped || isUnlockedFeature
     val canClick = !isEquipped && !isUnlockedFeature
+    val stateLabel = shopItemState.accessibleLabel()
     val cardBorder =
         when {
             isEquipped ->
@@ -444,9 +454,14 @@ fun ShopItemCard(
         modifier =
             modifier
                 .fillMaxWidth()
-                .clickable(enabled = canClick) {
+                .clickable(
+                    enabled = canClick,
+                    onClickLabel =
+                        stringResource(if (isOwned) Res.string.shop_item_equip else Res.string.shop_item_buy),
+                    role = Role.Button,
+                ) {
                     if (isOwned) onEquip() else onBuy()
-                },
+                }.semantics { stateDescription = stateLabel },
         border = cardBorder,
         contentPadding = PaddingValues(SHOP_CARD_PADDING_DP.dp),
     ) {
@@ -458,7 +473,7 @@ fun ShopItemCard(
                 itemId = item.id,
                 hexColor = item.hexColor,
                 isEquipped = isEquipped,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().clearAndSetSemantics { },
             )
 
             Spacer(modifier = Modifier.height(SHOP_CARD_SECTION_GAP_DP.dp))
@@ -475,11 +490,21 @@ fun ShopItemCard(
                 shopItemState = shopItemState,
                 onBuy = onBuy,
                 onEquip = onEquip,
-                modifier = Modifier.fillMaxWidth(),
+                // The card above is the one element read out, with the same action and state.
+                modifier = Modifier.fillMaxWidth().clearAndSetSemantics { },
             )
         }
     }
 }
+
+@Composable
+private fun ShopItemState.accessibleLabel(): String =
+    when (this) {
+        is ShopItemState.Equipped -> stringResource(Res.string.shop_item_active)
+        is ShopItemState.Owned -> stringResource(Res.string.shop_item_owned)
+        is ShopItemState.UnlockedFeature -> stringResource(Res.string.shop_item_unlocked)
+        is ShopItemState.Locked -> stringResource(Res.string.shop_price_description_format, formatGrouped(price))
+    }
 
 @Composable
 private fun ShopItemPreview(
@@ -724,6 +749,8 @@ private fun ShopAdRewardCard(
 ) {
     val colors = PokerTheme.colors
     val spacing = PokerTheme.spacing
+    val actionLabel =
+        stringResource(if (isAvailable) Res.string.shop_ad_reward_button else Res.string.shop_ad_reward_cooldown)
     val adBorder =
         if (isAvailable) {
             BorderStroke(
@@ -745,7 +772,8 @@ private fun ShopAdRewardCard(
         modifier =
             modifier
                 .fillMaxWidth()
-                .clickable(enabled = isAvailable) { onWatchAd() },
+                .clickable(enabled = isAvailable, onClickLabel = actionLabel, role = Role.Button) { onWatchAd() }
+                .semantics { if (!isAvailable) stateDescription = actionLabel },
         border = adBorder,
     ) {
         Row(
@@ -773,15 +801,12 @@ private fun ShopAdRewardCard(
         Spacer(modifier = Modifier.height(spacing.medium))
 
         PokerButton(
-            text =
-                stringResource(
-                    if (isAvailable) Res.string.shop_ad_reward_button else Res.string.shop_ad_reward_cooldown,
-                ),
+            text = actionLabel,
             onClick = onWatchAd,
             enabled = isAvailable,
             isPrimary = isAvailable,
             showSheen = isAvailable,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().clearAndSetSemantics { },
         )
     }
 }

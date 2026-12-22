@@ -29,6 +29,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -109,6 +110,7 @@ fun GameContent(
     val scope = rememberCoroutineScope()
     val shakeOffset = remember { Animatable(LayoutConstants.SHAKE_RESET_OFFSET) }
     var showSteam by remember { mutableStateOf(false) }
+    val isMotionReduced by rememberUpdatedState(PokerTheme.isMotionReduced)
 
     val isLowTime by remember(source) { derivedStateOf { source().isLowTime } }
 
@@ -119,9 +121,7 @@ fun GameContent(
         isGameOver = isGameOver,
         onTheNuts = {
             showSteam = true
-            scope.launch {
-                runShakeAnimation(shakeOffset)
-            }
+            if (!isMotionReduced) scope.launch { runShakeAnimation(shakeOffset) }
             scope.launch {
                 delay(STEAM_DURATION_MS.toLong())
                 showSteam = false
@@ -134,7 +134,7 @@ fun GameContent(
             isHeatMode = isHeatMode,
             onHeatLost = {
                 showSteam = true
-                scope.launch { runShakeAnimation(shakeOffset) }
+                if (!isMotionReduced) scope.launch { runShakeAnimation(shakeOffset) }
                 scope.launch {
                     delay(STEAM_DURATION_MS.toLong())
                     showSteam = false
@@ -197,10 +197,13 @@ private fun GameMainScreenWrapper(
                 )
 
                 // Embers overlay - Foreground. Off once the round ends, so they don't drift over the receipt.
-                ParticleEmbers(isHeatMode = isHeatMode && !isGameOver)
+                if (!PokerTheme.isMotionReduced) ParticleEmbers(isHeatMode = isHeatMode && !isGameOver)
 
                 // Steam Cool Down Effect
                 SteamEffect(isVisible = showSteam)
+
+                // Last, so that no overlay covers it, and at the end of the reading order.
+                GameAnnouncer(source, Modifier.align(Alignment.BottomStart))
             }
         }
     }
@@ -387,6 +390,11 @@ private fun GameMainContent(
             )
         }
     val hudState = rememberGameHUDState(state)
+    // Drawn over but still laid out: a screen reader must not wander into the cards behind an overlay.
+    val isTableCovered by remember(source) {
+        derivedStateOf { source().showWalkthrough || source().game.isGameOver }
+    }
+    val tableSemantics = if (isTableCovered) Modifier.clearAndSetSemantics { } else Modifier
 
     // The bottom panel floats over the table; the grid keeps clear of it by its measured height.
     val density = LocalDensity.current
@@ -396,7 +404,7 @@ private fun GameMainContent(
     val showPortraitMutators = !useCompactUI && hudState.activeMutators.isNotEmpty()
 
     Box(modifier = modifier.fillMaxSize()) {
-        Column(modifier = Modifier.fillMaxSize()) {
+        Column(modifier = Modifier.fillMaxSize().then(tableSemantics)) {
             // Above the cards, not over them. Compact landscape has no height to spare, so GameHUD floats them.
             if (showPortraitMutators) {
                 MutatorIndicators(
@@ -432,6 +440,7 @@ private fun GameMainContent(
                 modifier =
                     Modifier
                         .align(Alignment.BottomCenter)
+                        .then(tableSemantics)
                         .onSizeChanged { bottomPanelHeight = with(density) { it.height.toDp() } }
                         // Keeps its space so the table does not move, but must not show behind the results.
                         .graphicsLayer { alpha = if (state.game.isGameOver) 0f else 1f },

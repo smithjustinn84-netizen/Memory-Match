@@ -20,12 +20,14 @@ import androidx.compose.ui.unit.dp
 import io.github.smithjustinn.theme.HeatAmber
 import io.github.smithjustinn.theme.HeatCoral
 import io.github.smithjustinn.theme.HeatGold
+import io.github.smithjustinn.theme.PokerTheme
 import io.github.smithjustinn.ui.components.AuroraEffect
 import io.github.smithjustinn.ui.components.ShaderProgram
 import io.github.smithjustinn.ui.components.createShaderProgram
 
 private val FLAME_CELL = 36.dp
 private const val NANOS_PER_SECOND = 1_000_000_000f
+private const val STILL_FLAME_SECONDS = 2f
 
 /**
  * Rising noise, thinned out with height and coloured by how hot it is. uCell is the size of one
@@ -92,8 +94,13 @@ private fun ShaderFlames(
     height: Dp,
     modifier: Modifier = Modifier,
 ) {
-    val seconds = remember { mutableFloatStateOf(0f) }
-    LaunchedEffect(Unit) {
+    val isMotionReduced = PokerTheme.isMotionReduced
+    val seconds = remember { mutableFloatStateOf(if (isMotionReduced) STILL_FLAME_SECONDS else 0f) }
+    LaunchedEffect(isMotionReduced) {
+        if (isMotionReduced) {
+            seconds.floatValue = STILL_FLAME_SECONDS
+            return@LaunchedEffect
+        }
         val start = withInfiniteAnimationFrameNanos { it }
         while (true) {
             withInfiniteAnimationFrameNanos { seconds.floatValue = (it - start) / NANOS_PER_SECOND }

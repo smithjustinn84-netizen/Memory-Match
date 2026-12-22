@@ -4,7 +4,6 @@ import androidx.compose.animation.core.InfiniteTransition
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
@@ -46,11 +45,15 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import io.github.smithjustinn.di.LocalAppGraph
 import io.github.smithjustinn.domain.models.GameMode
 import io.github.smithjustinn.resources.Res
 import io.github.smithjustinn.resources.back_content_description
@@ -58,10 +61,12 @@ import io.github.smithjustinn.resources.combo_badge_format
 import io.github.smithjustinn.resources.hud_heat_label
 import io.github.smithjustinn.resources.hud_pot_label
 import io.github.smithjustinn.resources.hud_score_label
-import io.github.smithjustinn.resources.mute_content_description
+import io.github.smithjustinn.resources.mute_all_content_description
 import io.github.smithjustinn.resources.restart_content_description
-import io.github.smithjustinn.resources.unmute_content_description
+import io.github.smithjustinn.resources.unmute_all_content_description
+import io.github.smithjustinn.services.HapticFeedbackType
 import io.github.smithjustinn.theme.PokerTheme
+import io.github.smithjustinn.theme.animateFloatOrStill
 import io.github.smithjustinn.ui.components.AppIcons
 import io.github.smithjustinn.ui.components.BrassMedallionButton
 import io.github.smithjustinn.ui.game.LocalTableOrigin
@@ -302,9 +307,10 @@ private fun HudStat(
     valueShadow: Shadow? = null,
 ) {
     val numeralStyle = hudNumeralStyle(dense = dense)
+    // Cleared, since iOS would read the label and then both texts again.
     Column(
         modifier =
-            modifier.semantics(mergeDescendants = true) {
+            modifier.clearAndSetSemantics {
                 contentDescription = "$label: $value"
             },
         verticalArrangement = Arrangement.spacedBy(1.dp),
@@ -330,16 +336,27 @@ private fun HudIconButton(
     compact: Boolean,
     modifier: Modifier = Modifier,
 ) {
+    val hapticsService = LocalAppGraph.current.hapticsService
     TooltipBox(
         positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
         tooltip = { Text(contentDesc) },
         state = rememberTooltipState(),
+        // The tooltip's anchor is a nameless element of its own around the button; make them one.
+        modifier =
+            modifier.clearAndSetSemantics {
+                contentDescription = contentDesc
+                role = Role.Button
+                onClick {
+                    hapticsService.performHapticFeedback(HapticFeedbackType.LIGHT)
+                    onClick()
+                    true
+                }
+            },
     ) {
         BrassMedallionButton(
             icon = icon,
             contentDescription = contentDesc,
             onClick = onClick,
-            modifier = modifier,
             size = if (compact) BUTTON_SIZE_COMPACT_DP.dp else BUTTON_SIZE_DP.dp,
             iconSize = if (compact) ICON_SIZE_COMPACT_DP.dp else ICON_SIZE_DP.dp,
             tint = tint,
@@ -391,9 +408,9 @@ private fun MuteButton(
         contentDesc =
             stringResource(
                 if (isAudioEnabled) {
-                    Res.string.mute_content_description
+                    Res.string.mute_all_content_description
                 } else {
-                    Res.string.unmute_content_description
+                    Res.string.unmute_all_content_description
                 },
             ),
         tint = if (isAudioEnabled) PokerTheme.colors.goldenYellow else PokerTheme.colors.alertRed,
@@ -426,7 +443,8 @@ private fun TimeProgressBar(
         )
     val pulsingAlpha =
         if (isLowTime) {
-            infiniteTransition.animateFloat(
+            infiniteTransition.animateFloatOrStill(
+                still = 1f,
                 initialValue = 1f,
                 targetValue = PULSE_MIN_ALPHA,
                 animationSpec =

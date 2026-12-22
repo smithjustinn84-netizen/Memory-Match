@@ -45,8 +45,10 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
@@ -75,6 +77,7 @@ import io.github.smithjustinn.resources.settings_reset_walkthrough_desc
 import io.github.smithjustinn.resources.settings_sound_effects
 import io.github.smithjustinn.resources.settings_sound_effects_desc
 import io.github.smithjustinn.resources.settings_symbol_style
+import io.github.smithjustinn.resources.settings_volume_description_format
 import io.github.smithjustinn.services.AudioService
 import io.github.smithjustinn.services.HapticFeedbackType
 import io.github.smithjustinn.theme.PokerTheme
@@ -333,7 +336,7 @@ private fun AudioSetting(
             VolumeSlider(
                 value = volume,
                 onValueChange = onVolumeChange,
-                label = title,
+                label = stringResource(Res.string.settings_volume_description_format, title),
             )
         }
     }
@@ -404,6 +407,7 @@ private fun VolumeSlider(
     modifier: Modifier = Modifier,
 ) {
     val colors = PokerTheme.colors
+    val readout = stringResource(Res.string.settings_percentage_format, (value * PERCENT).roundToInt())
     val volumeIcon =
         when {
             value == 0f -> AppIcons.VolumeOff
@@ -432,12 +436,15 @@ private fun VolumeSlider(
             modifier =
                 Modifier
                     .weight(1f)
-                    .semantics { contentDescription = label },
+                    .semantics {
+                        contentDescription = label
+                        stateDescription = readout
+                    },
             thumb = { VolumeThumb() },
             track = { currentState -> VolumeTrack(fraction = currentState.value.coerceIn(0f, 1f)) },
         )
         Text(
-            text = stringResource(Res.string.settings_percentage_format, (value * PERCENT).roundToInt()),
+            text = readout,
             style =
                 PokerTheme.typography.labelMedium.copy(
                     fontFamily = PokerTheme.fonts.mono,
@@ -447,7 +454,7 @@ private fun VolumeSlider(
             color = colors.champagneGold,
             textAlign = TextAlign.End,
             maxLines = 1,
-            modifier = Modifier.width(VOLUME_READOUT_WIDTH_DP.dp),
+            modifier = Modifier.width(VOLUME_READOUT_WIDTH_DP.dp).clearAndSetSemantics { },
         )
     }
 }

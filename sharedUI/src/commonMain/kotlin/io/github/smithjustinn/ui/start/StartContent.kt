@@ -45,6 +45,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
@@ -159,18 +160,20 @@ fun StartContent(
     val hapticsService = graph.hapticsService
     val currentOnSplashFinished by rememberUpdatedState(onSplashIntroFinished)
 
-    val clock = remember { Animatable(if (playSplashIntro) 0f else SplashTimeline.TOTAL_INTRO_MS.toFloat()) }
+    // With reduced motion the lobby is simply there: no deal, flip or morph, and none of their sounds.
+    val animateIntro = playSplashIntro && !PokerTheme.isMotionReduced
+    val clock = remember { Animatable(if (animateIntro) 0f else SplashTimeline.TOTAL_INTRO_MS.toFloat()) }
     var skipRequested by remember { mutableStateOf(false) }
-    var introActive by remember { mutableStateOf(playSplashIntro) }
+    var introActive by remember { mutableStateOf(animateIntro) }
 
     SplashAudioHapticsEffect(
-        enabled = playSplashIntro && !skipRequested,
+        enabled = animateIntro && !skipRequested,
         audioService = audioService,
         hapticsService = hapticsService,
     )
 
     SplashClockEffect(
-        playSplashIntro = playSplashIntro,
+        playSplashIntro = animateIntro,
         skipRequested = skipRequested,
         clock = clock,
         onSettled = {
@@ -714,7 +717,8 @@ private fun ShopWalletPill(
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(PILL_CONTENT_GAP_DP.dp),
-            modifier = Modifier.padding(horizontal = PILL_START_PADDING_DP.dp),
+            // Already in the pill's own label, which iOS would follow with these texts.
+            modifier = Modifier.padding(horizontal = PILL_START_PADDING_DP.dp).clearAndSetSemantics { },
         ) {
             Icon(
                 imageVector = ShopIcons.CasinoChip,

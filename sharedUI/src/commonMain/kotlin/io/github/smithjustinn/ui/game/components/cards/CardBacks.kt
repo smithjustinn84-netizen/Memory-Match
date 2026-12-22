@@ -2,7 +2,6 @@ package io.github.smithjustinn.ui.game.components.cards
 
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
@@ -46,6 +45,7 @@ import io.github.smithjustinn.theme.HeatGold
 import io.github.smithjustinn.theme.ModernGold
 import io.github.smithjustinn.theme.OxbloodBack
 import io.github.smithjustinn.theme.PokerTheme
+import io.github.smithjustinn.theme.animateFloatOrStill
 import io.github.smithjustinn.ui.assets.getPreferredColor
 import io.github.smithjustinn.ui.assets.toColor
 import kotlin.math.PI
@@ -57,6 +57,7 @@ import kotlin.math.sin
 // Animation durations (milliseconds)
 private const val SHIMMER_ANIMATION_DURATION_MS = 1500
 private const val SHIMMER_TRANSLATE_TARGET = 2000f
+private const val SHIMMER_TRANSLATE_STILL = 500f
 private const val SHIMMER_OFFSET = 500f
 
 // Pattern backs: card-stock border, a framed pattern and a gold emblem of their own
@@ -175,7 +176,8 @@ internal fun CardBack(
 internal fun ShimmerEffect() {
     val infiniteTransition = rememberInfiniteTransition()
     val translateState =
-        infiniteTransition.animateFloat(
+        infiniteTransition.animateFloatOrStill(
+            still = SHIMMER_TRANSLATE_STILL,
             initialValue = 0f,
             targetValue = SHIMMER_TRANSLATE_TARGET,
             animationSpec =

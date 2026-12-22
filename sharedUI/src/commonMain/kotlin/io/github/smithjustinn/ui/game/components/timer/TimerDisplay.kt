@@ -6,7 +6,6 @@ import androidx.compose.animation.core.InfiniteTransition
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.spring
@@ -41,6 +40,7 @@ import io.github.smithjustinn.resources.stats_time_header
 import io.github.smithjustinn.resources.timer_minus_seconds_format
 import io.github.smithjustinn.resources.timer_plus_seconds_format
 import io.github.smithjustinn.theme.PokerTheme
+import io.github.smithjustinn.theme.animateFloatOrStill
 import io.github.smithjustinn.ui.game.components.hud.HudStatLabel
 import io.github.smithjustinn.ui.game.components.hud.hudNumeralStyle
 import io.github.smithjustinn.utils.formatTime
@@ -129,7 +129,8 @@ private fun calculateTimerScale(
     return when {
         showTimeLoss -> lossScale
         isCriticalTime ->
-            infiniteTransition.animateFloat(
+            infiniteTransition.animateFloatOrStill(
+                still = 1f,
                 initialValue = 1f,
                 targetValue = PULSE_SCALE_TARGET,
                 animationSpec =

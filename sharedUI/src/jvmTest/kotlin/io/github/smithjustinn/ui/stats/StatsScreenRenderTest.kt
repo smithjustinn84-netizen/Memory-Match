@@ -6,18 +6,24 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toAwtImage
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.mokkery.answering.returns
@@ -41,6 +47,7 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import java.io.File
 import javax.imageio.ImageIO
 import kotlin.test.Test
+import kotlin.test.assertFalse
 
 @OptIn(ExperimentalTestApi::class)
 class StatsScreenRenderTest {
@@ -85,16 +92,55 @@ class StatsScreenRenderTest {
             onNodeWithText("High Scores").assertIsDisplayed()
             onNodeWithText("CASUAL PLAYER").assertIsDisplayed()
             onNodeWithText("8 PAIRS").assertIsDisplayed()
-            onNodeWithText("4,850").assertIsDisplayed()
-            onNodeWithText("4,320").assertIsDisplayed()
-            onNodeWithText("3,910").assertIsDisplayed()
-            onNodeWithText("3,480").assertIsDisplayed()
-            onNodeWithText("2,950").assertIsDisplayed()
+            onNodeWithText("4,850", useUnmergedTree = true).assertIsDisplayed()
+            onNodeWithText("4,320", useUnmergedTree = true).assertIsDisplayed()
+            onNodeWithText("3,910", useUnmergedTree = true).assertIsDisplayed()
+            onNodeWithText("3,480", useUnmergedTree = true).assertIsDisplayed()
+            onNodeWithText("2,950", useUnmergedTree = true).assertIsDisplayed()
             onNodeWithText("00:38").assertIsDisplayed()
             onNodeWithText("01:07").assertIsDisplayed()
+            // One stop per entry for a screen reader.
+            onNodeWithContentDescription("Score: 4850").assert(hasText("00:38") and hasText("MOVES") and hasText("11"))
             // Time Attack records the seconds left on the clock, not the time taken.
             onAllNodesWithText("TIME LEFT").assertCountEquals(casualEntries.size)
             maybeSaveSnapshot("stats_portrait_390x844.png")
+        }
+
+    @Test
+    fun largeTextKeepsScoresTitleAndModesReadable() =
+        runComposeUiTest {
+            mainClock.autoAdvance = false
+            val context = createTestContext()
+            val entries = sampleCasualEntries()
+            val level = DifficultyLevel.defaultLevels.first { it.type == DifficultyType.CASUAL }
+            val component =
+                FakeStatsComponent(
+                    StatsState(
+                        difficultyLeaderboards = persistentListOf(level to entries),
+                        selectedGameMode = GameMode.TIME_ATTACK,
+                    ),
+                )
+            setContent {
+                StatsTestHarness(context = context, width = PORTRAIT_WIDTH_DP.dp, height = PORTRAIT_HEIGHT_DP.dp) {
+                    CompositionLocalProvider(LocalDensity provides Density(1f, fontScale = 2f)) {
+                        StatsContent(component = component)
+                    }
+                }
+            }
+            mainClock.advanceTimeBy(INITIAL_SETTLE_MS)
+            waitForIdle()
+
+            maybeSaveSnapshot("stats_large_text_390x844.png")
+
+            listOf("High Scores", "Time Attack", "Daily Challenge", "4,850").forEach { text ->
+                val layouts = mutableListOf<TextLayoutResult>()
+                onNodeWithText(text, useUnmergedTree = true)
+                    .fetchSemanticsNode()
+                    .config[SemanticsActions.GetTextLayoutResult]
+                    .action
+                    ?.invoke(layouts)
+                assertFalse(layouts.single().isLineEllipsized(0), "$text is cut off")
+            }
         }
 
     @Test

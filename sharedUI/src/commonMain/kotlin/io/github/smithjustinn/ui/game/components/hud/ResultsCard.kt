@@ -43,6 +43,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -422,13 +424,18 @@ private fun TotalPayout(
             }
             // Reserve the final width so the stack stays still as digits are added.
             val amountStyle = monoBold.copy(fontSize = TotalValueFontSize, lineHeight = TotalValueFontSize)
-            Box(modifier = Modifier.alignByBaseline(), contentAlignment = Alignment.CenterEnd) {
+            // Screen readers get the final amount at once, not wherever the count has got to.
+            val payoutText = formatGrouped(payout.toLong())
+            Box(
+                modifier = Modifier.alignByBaseline().clearAndSetSemantics { text = AnnotatedString(payoutText) },
+                contentAlignment = Alignment.CenterEnd,
+            ) {
                 Text(
-                    text = formatGrouped(payout.toLong()),
+                    text = payoutText,
                     style = amountStyle,
                     maxLines = 1,
                     softWrap = false,
-                    modifier = Modifier.alpha(0f).clearAndSetSemantics { },
+                    modifier = Modifier.alpha(0f),
                 )
                 Text(
                     text = formatGrouped(animatedScore().toLong()),

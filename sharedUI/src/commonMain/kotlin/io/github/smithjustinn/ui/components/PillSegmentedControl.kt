@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -32,6 +33,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.github.smithjustinn.di.LocalAppGraph
 import io.github.smithjustinn.services.HapticFeedbackType
 import io.github.smithjustinn.theme.PokerTheme
@@ -162,12 +164,20 @@ private fun <T> SegmentLabels(
                     fontWeight = FontWeight.SemiBold,
                     color = if (isSelected) colors.ink else colors.sageLight,
                     textAlign = TextAlign.Center,
+                    // Shrinks rather than losing its second word when the system text is large.
+                    maxLines = 1,
+                    autoSize =
+                        TextAutoSize.StepBased(
+                            minFontSize = LABEL_MIN_SP.sp,
+                            maxFontSize = PokerTheme.typography.labelLarge.fontSize,
+                        ),
                 )
             }
         }
     }
 }
 
+private const val LABEL_MIN_SP = 8
 private const val TRACK_HEIGHT_DP = 48
 private const val TRACK_RADIUS_DP = 14
 private const val INDICATOR_RADIUS_DP = 10

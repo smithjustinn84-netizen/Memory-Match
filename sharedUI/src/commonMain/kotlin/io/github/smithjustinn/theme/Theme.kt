@@ -71,6 +71,12 @@ object PokerTheme {
         @ReadOnlyComposable
         get() = LocalAppTextures.current
 
+    /** The system's reduced-motion setting: hold decoration still, and swap large movement for a cut. */
+    val isMotionReduced: Boolean
+        @Composable
+        @ReadOnlyComposable
+        get() = LocalReducedMotion.current
+
     val cardTheme: CardTheme
         @Composable
         @ReadOnlyComposable
@@ -97,6 +103,7 @@ fun AppTheme(
         LocalAppFonts provides fonts,
         LocalAppTextures provides textures,
         LocalAppTypography provides typography,
+        LocalReducedMotion provides isReducedMotionRequested(),
     ) {
         onThemeChanged(isDark)
         MaterialTheme(

@@ -5,7 +5,6 @@ import androidx.compose.animation.core.EaseInOutSine
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
@@ -46,6 +45,7 @@ import io.github.smithjustinn.domain.models.CardTheme
 import io.github.smithjustinn.domain.models.Rank
 import io.github.smithjustinn.theme.CARD_PAPER_TEXTURE_ALPHA
 import io.github.smithjustinn.theme.PokerTheme
+import io.github.smithjustinn.theme.animateFloatOrStill
 import io.github.smithjustinn.ui.assets.getPreferredColor
 import io.github.smithjustinn.ui.assets.toColor
 import io.github.smithjustinn.ui.game.components.cards.CardBack
@@ -145,7 +145,8 @@ fun HeroCardShowcase(
 ) {
     val infiniteTransition = rememberInfiniteTransition(label = "hero_showcase_idle")
     val idleFloatDp =
-        infiniteTransition.animateFloat(
+        infiniteTransition.animateFloatOrStill(
+            still = 0f,
             initialValue = -IDLE_MAX_FLOAT_DP,
             targetValue = IDLE_MAX_FLOAT_DP,
             animationSpec =
@@ -156,7 +157,8 @@ fun HeroCardShowcase(
             label = "hero_float",
         )
     val idleSwayDeg =
-        infiniteTransition.animateFloat(
+        infiniteTransition.animateFloatOrStill(
+            still = 0f,
             initialValue = -IDLE_MAX_SWAY_DEG,
             targetValue = IDLE_MAX_SWAY_DEG,
             animationSpec =
@@ -167,7 +169,8 @@ fun HeroCardShowcase(
             label = "hero_sway",
         )
     val haloBreath =
-        infiniteTransition.animateFloat(
+        infiniteTransition.animateFloatOrStill(
+            still = 1f,
             initialValue = IDLE_HALO_PULSE_MIN,
             targetValue = IDLE_HALO_PULSE_MAX,
             animationSpec =
@@ -178,7 +181,8 @@ fun HeroCardShowcase(
             label = "hero_halo_breath",
         )
     val glintPhase =
-        infiniteTransition.animateFloat(
+        infiniteTransition.animateFloatOrStill(
+            still = 0f,
             initialValue = 0f,
             targetValue = TWO_PI,
             animationSpec =
@@ -194,8 +198,9 @@ fun HeroCardShowcase(
     val rightFlourish = remember { Animatable(0f) }
 
     val clickModifier =
-        if (isInteractive) {
-            Modifier.clickable(
+        if (isInteractive && !PokerTheme.isMotionReduced) {
+            // A flourish for the eye only, so screen readers are not offered a nameless button.
+            Modifier.clearAndSetSemantics { }.clickable(
                 interactionSource = null,
                 indication = null,
                 onClick = {

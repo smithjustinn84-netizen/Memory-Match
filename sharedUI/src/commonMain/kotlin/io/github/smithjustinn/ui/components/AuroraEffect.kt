@@ -2,7 +2,6 @@ package io.github.smithjustinn.ui.components
 
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
@@ -24,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import io.github.smithjustinn.theme.EmeraldGreen
 import io.github.smithjustinn.theme.ModernGold
 import io.github.smithjustinn.theme.SoftBlue
+import io.github.smithjustinn.theme.animateFloatOrStill
 import kotlin.math.PI
 import kotlin.math.sin
 
@@ -48,7 +48,8 @@ fun AuroraEffect(
 
     // Use State objects directly to defer reads to the draw phase
     val phase1State =
-        transition.animateFloat(
+        transition.animateFloatOrStill(
+            still = STILL_PHASE_1,
             initialValue = 0f,
             targetValue = 2 * PI.toFloat(),
             animationSpec =
@@ -60,7 +61,8 @@ fun AuroraEffect(
         )
 
     val phase2State =
-        transition.animateFloat(
+        transition.animateFloatOrStill(
+            still = STILL_PHASE_2,
             initialValue = 0f,
             targetValue = 2 * PI.toFloat(),
             animationSpec =
@@ -195,3 +197,7 @@ private fun buildWavePath(
     path.lineTo(width, height)
     path.close()
 }
+
+// Crests spread across the width, so the still waves do not read as one hump.
+private const val STILL_PHASE_1 = 0.9f
+private const val STILL_PHASE_2 = 2.2f

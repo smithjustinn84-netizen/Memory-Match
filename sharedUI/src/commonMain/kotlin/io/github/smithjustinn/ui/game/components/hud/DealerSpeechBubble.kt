@@ -172,10 +172,11 @@ private fun TypewriterText(
     fontWeight: FontWeight? = null,
     textAlign: TextAlign? = null,
 ) {
-    var visibleLength by remember(text) { mutableStateOf(0) }
+    val isMotionReduced = PokerTheme.isMotionReduced
+    var visibleLength by remember(text) { mutableStateOf(if (isMotionReduced) text.length else 0) }
 
     LaunchedEffect(text) {
-        var currentIndex = 0
+        var currentIndex = visibleLength
         while (currentIndex < text.length) {
             delay(TYPEWRITER_DELAY_MS)
 

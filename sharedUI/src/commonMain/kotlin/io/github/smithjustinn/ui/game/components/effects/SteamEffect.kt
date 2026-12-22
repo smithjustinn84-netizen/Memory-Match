@@ -17,6 +17,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
+import io.github.smithjustinn.theme.PokerTheme
 import io.github.smithjustinn.ui.components.ShaderProgram
 import io.github.smithjustinn.ui.components.createShaderProgram
 import kotlin.random.Random
@@ -94,7 +95,7 @@ fun SteamEffect(
 ) {
     // Compiled with the table, so the first burst doesn't pay for it.
     val shader = remember { createShaderProgram(STEAM_SHADER) }
-    if (!isVisible) return
+    if (!isVisible || PokerTheme.isMotionReduced) return
 
     if (shader != null) ShaderSteam(shader, modifier) else ParticleSteam(modifier)
 }

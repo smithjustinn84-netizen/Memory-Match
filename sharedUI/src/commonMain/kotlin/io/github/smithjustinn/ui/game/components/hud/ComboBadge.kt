@@ -6,7 +6,6 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.InfiniteTransition
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -47,6 +46,7 @@ import io.github.smithjustinn.resources.Res
 import io.github.smithjustinn.resources.combo_badge_format
 import io.github.smithjustinn.resources.hud_combo_label
 import io.github.smithjustinn.theme.PokerTheme
+import io.github.smithjustinn.theme.animateFloatOrStill
 import org.jetbrains.compose.resources.stringResource
 
 private const val COMBO_ANIMATION_DURATION_MS = 400
@@ -85,7 +85,8 @@ fun ComboBadge(
         modifier = modifier,
     ) {
         val comboPulseScaleState =
-            infiniteTransition.animateFloat(
+            infiniteTransition.animateFloatOrStill(
+                still = 1f,
                 initialValue = 1f,
                 targetValue =
                     when {
@@ -102,8 +103,9 @@ fun ComboBadge(
 
         val popScale = remember { Animatable(1f) }
 
-        LaunchedEffect(state.combo) {
-            if (state.combo > 1) {
+        val isMotionReduced = PokerTheme.isMotionReduced
+        LaunchedEffect(state.combo, isMotionReduced) {
+            if (state.combo > 1 && !isMotionReduced) {
                 popScale.snapTo(1.16f)
                 popScale.animateTo(
                     targetValue = 1f,

@@ -9,8 +9,10 @@ import androidx.compose.ui.graphics.toAwtImage
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -78,11 +80,11 @@ class SettingsScreenRenderTest {
             onNodeWithText("Memory aid").assertIsDisplayed()
             onNodeWithText("GAMEPLAY & AUDIO").assertIsDisplayed()
             onNodeWithText("Sound effects").assertIsDisplayed()
-            onNodeWithText("80%").assertIsDisplayed()
+            onNodeWithContentDescription("Sound effects volume").assert(hasStateDescription("80%"))
             maybeSaveSnapshot("settings_portrait_390x844.png")
 
             onNodeWithText("Game music").assertExists()
-            onNodeWithText("65%").assertExists()
+            onNodeWithContentDescription("Game music volume").assert(hasStateDescription("65%"))
             onNodeWithText("Enable memory peek").assertExists()
             onNodeWithText("Reset walkthrough").assertExists()
             onNodeWithText("Reset").assertExists()
@@ -132,9 +134,9 @@ class SettingsScreenRenderTest {
             onNodeWithText("Memory aid").assertIsDisplayed()
             onNodeWithText("Heat shield").assertIsDisplayed()
             onNodeWithText("Sound effects").assertExists()
-            onNodeWithText("75%").assertExists()
+            onNodeWithContentDescription("Sound effects volume").assert(hasStateDescription("75%"))
             onNodeWithText("Game music").assertExists()
-            onNodeWithText("50%").assertExists()
+            onNodeWithContentDescription("Game music volume").assert(hasStateDescription("50%"))
             onNodeWithText("Enable memory peek").assertExists()
             onNodeWithText("Reset walkthrough").assertExists()
             onNodeWithText("Reset").assertExists()

@@ -7,9 +7,16 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toAwtImage
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -55,15 +62,20 @@ class ShopScreenRenderTest {
             waitForIdle()
 
             onNodeWithText("The Shop").assertIsDisplayed()
-            onNodeWithText("2,155").assertIsDisplayed()
+            onNodeWithText("2,155", useUnmergedTree = true).assertIsDisplayed()
             onNodeWithContentDescription("Back").assertIsDisplayed()
             onNodeWithText("Free chips!").assertIsDisplayed()
-            onNodeWithText("Watch ad").assertIsDisplayed()
+            // One element per item for a screen reader: its name, its state and one action.
+            onNodeWithContentDescription("Bankroll: 2,155 chips").assertHasNoClickAction()
+            onNodeWithText("Free chips!").assert(hasClickLabel("Watch ad"))
+            onNodeWithText("Standard Face").assert(hasStateDescription("Active")).assertIsNotEnabled()
+            onNodeWithText("Minimal Face").assert(hasStateDescription("Owned") and hasClickLabel("Equip"))
+            onNodeWithText("Watch ad", useUnmergedTree = true).assertIsDisplayed()
             onNodeWithText("CARD FACES").assertIsDisplayed()
             onNodeWithText("Standard Face").assertIsDisplayed()
-            onNodeWithText("Active").assertIsDisplayed()
+            onNodeWithText("Active", useUnmergedTree = true).assertIsDisplayed()
             onNodeWithText("Minimal Face").assertIsDisplayed()
-            onNodeWithText("Equip").assertIsDisplayed()
+            onNodeWithText("Equip", useUnmergedTree = true).assertIsDisplayed()
             onNodeWithText("CARD BACKS").assertIsDisplayed()
 
             maybeSaveSnapshot("shop_portrait_390x844.png")
@@ -71,10 +83,10 @@ class ShopScreenRenderTest {
             onNodeWithContentDescription("Back").performClick()
             assertEquals(1, component.backClickCount)
 
-            onNodeWithText("Watch ad").performClick()
+            onNodeWithText("Watch ad", useUnmergedTree = true).performClick()
             assertEquals(1, component.watchAdClickCount)
 
-            onNodeWithText("Equip").performClick()
+            onNodeWithText("Equip", useUnmergedTree = true).performClick()
             assertEquals(listOf("skin_minimal"), component.equippedItemIds)
         }
 
@@ -104,12 +116,13 @@ class ShopScreenRenderTest {
 
             onNodeWithText("CARD BACKS").assertIsDisplayed()
             onNodeWithText("Gilded Deco").assertIsDisplayed()
-            onNodeWithText("800").assertIsDisplayed()
+            onNodeWithText("800", useUnmergedTree = true).assertIsDisplayed()
             onNodeWithText("Midnight Celestial").assertIsDisplayed()
-            onNodeWithText("3,000").assertIsDisplayed()
+            onNodeWithText("3,000", useUnmergedTree = true).assertIsDisplayed()
 
             maybeSaveSnapshot("shop_backs.png")
-            onNodeWithText("800").performClick()
+            onNodeWithText("Gilded Deco").assert(hasStateDescription("800 chips") and hasClickLabel("Buy"))
+            onNodeWithText("800", useUnmergedTree = true).performClick()
             assertEquals(listOf("theme_art_deco"), component.boughtItemIds)
         }
 
@@ -137,13 +150,13 @@ class ShopScreenRenderTest {
             mainClock.advanceTimeBy(SETTLE_MS)
             waitForIdle()
 
-            onNodeWithText("Available soon").assertIsDisplayed()
+            onNodeWithText("Available soon", useUnmergedTree = true).assertIsDisplayed()
             onNodeWithText("UPGRADES").assertIsDisplayed()
             maybeSaveSnapshot("shop_upgrades.png")
             onNodeWithText("Four Color Deck").assertIsDisplayed()
-            onNodeWithText("Unlocked").assertIsDisplayed()
+            onNodeWithText("Unlocked", useUnmergedTree = true).assertIsDisplayed()
             onNodeWithText("Heat Shield").assertIsDisplayed()
-            onNodeWithText("1,500").assertIsDisplayed()
+            onNodeWithText("1,500", useUnmergedTree = true).assertIsDisplayed()
         }
 
     @Test
@@ -163,10 +176,10 @@ class ShopScreenRenderTest {
             waitForIdle()
 
             onNodeWithText("The Shop").assertIsDisplayed()
-            onNodeWithText("99,999").assertIsDisplayed()
+            onNodeWithText("99,999", useUnmergedTree = true).assertIsDisplayed()
             onNodeWithContentDescription("Back").assertIsDisplayed()
             onNodeWithText("Free chips!").assertIsDisplayed()
-            onNodeWithText("Watch ad").assertIsDisplayed()
+            onNodeWithText("Watch ad", useUnmergedTree = true).assertIsDisplayed()
             onNodeWithText("CARD FACES").assertIsDisplayed()
             onNodeWithText("Standard Face").assertIsDisplayed()
             onNodeWithText("Minimal Face").assertIsDisplayed()
@@ -174,7 +187,7 @@ class ShopScreenRenderTest {
             maybeSaveSnapshot("shop_compact.png")
             val rootBounds = onNodeWithTag(ROOT_TAG).fetchSemanticsNode().boundsInRoot
             val titleBounds = onNodeWithText("The Shop").fetchSemanticsNode().boundsInRoot
-            val balanceBounds = onNodeWithText("99,999").fetchSemanticsNode().boundsInRoot
+            val balanceBounds = onNodeWithText("99,999", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
 
             assertTrue(
                 titleBounds.right <= balanceBounds.left,
@@ -184,6 +197,11 @@ class ShopScreenRenderTest {
                 balanceBounds.right <= rootBounds.right,
                 "Expected balance pill (${balanceBounds.right}) to fit within compact width (${rootBounds.right})",
             )
+        }
+
+    private fun hasClickLabel(label: String) =
+        SemanticsMatcher("click action is labelled '$label'") {
+            it.config.getOrNull(SemanticsActions.OnClick)?.label == label
         }
 
     private fun buildRichShopState(balance: Long): ShopState =

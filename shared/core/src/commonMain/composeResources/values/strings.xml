@@ -8,6 +8,18 @@
     <string name="restart_content_description">Restart game</string>
     <string name="mute_content_description">Mute music</string>
     <string name="unmute_content_description">Unmute music</string>
+    <string name="mute_all_content_description">Mute sound and music</string>
+    <string name="unmute_all_content_description">Unmute sound and music</string>
+    <string name="announce_match_format">%1$s. Match! %2$s</string>
+    <string name="announce_won_format">Game complete! Final score %1$s.</string>
+    <string name="announce_times_up">Time's up. Game over.</string>
+    <string name="announce_no_match_format">%1$s. No match.</string>
+    <string name="announce_no_match">No match.</string>
+    <string name="announce_cards_turned_down">Cards face down. Your turn.</string>
+    <plurals name="announce_low_time">
+        <item quantity="one">%1$d second left.</item>
+        <item quantity="other">%1$d seconds left.</item>
+    </plurals>
     <string name="start">Start new game</string>
     <string name="play_again">Play again</string>
     <string name="time_label">Time: %1$s</string>
@@ -59,6 +71,7 @@
 
     <!-- Walkthrough -->
     <string name="walkthrough_skip">Skip</string>
+    <string name="walkthrough_step_format">Step %1$d of %2$d</string>
     <string name="walkthrough_next">Next</string>
     <string name="walkthrough_got_it">Got it!</string>
     <string name="walkthrough_title_welcome">Welcome to Memory Match!</string>
@@ -134,7 +147,10 @@
     <!-- Shop -->
     <string name="shop_title">The Shop</string>
     <string name="shop_back_description">Back</string>
-    <string name="shop_bankroll_description">Bankroll</string>
+    <string name="shop_bankroll_description_format">Bankroll: %1$s chips</string>
+    <string name="shop_price_description_format">%1$s chips</string>
+    <string name="shop_item_buy">Buy</string>
+    <string name="shop_item_owned">Owned</string>
     <string name="shop_item_active">Active</string>
     <string name="shop_item_equip">Equip</string>
     <string name="shop_item_unlocked">Unlocked</string>
@@ -143,6 +159,7 @@
     <string name="shop_section_upgrades">Upgrades</string>
 
     <!-- Settings -->
+    <string name="settings_volume_description_format">%1$s volume</string>
     <string name="settings_percentage_format">%1$d%</string>
 
     <!-- Timer -->
@@ -174,9 +191,12 @@
     <string name="debug_ad_status_error">Error: %1$s</string>
 
     <!-- Accessibility -->
-    <string name="card_face_down">Card face down</string>
+    <string name="card_face_down">face down</string>
+    <string name="card_face_down_seen">face down, seen before</string>
+    <string name="card_position_format">Card %1$d, %2$s</string>
+    <string name="card_flip_action">turn over</string>
     <string name="card_name_format">%1$s of %2$s</string>
-    <string name="card_matched_format">Matched %1$s</string>
+    <string name="card_matched_format">%1$s, matched</string>
 
     <string name="rank_ace">Ace</string>
     <string name="rank_two">Two</string>

@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -26,6 +27,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -195,40 +197,48 @@ private fun LeaderboardRow(
     val scoreColor = if (rank == RANK_1) colors.champagneGold else colors.ivory
 
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        // One stop per entry for a screen reader, not one per number.
+        modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) { },
         horizontalArrangement = Arrangement.spacedBy(ROW_GAP_DP.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         RankMedal(rank)
 
-        Text(
-            text = formatGrouped(entry.score.toLong()),
-            style =
-                PokerTheme.typography.titleLarge.copy(
-                    fontFamily = PokerTheme.fonts.mono,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = SCORE_SP.sp,
-                    lineHeight = SCORE_LINE_HEIGHT_SP.sp,
-                ),
-            color = scoreColor,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier =
-                Modifier
-                    .weight(1f)
-                    .semantics { contentDescription = scoreDescription },
-        )
+        // The time and moves drop below the score when large text leaves no room beside it.
+        FlowRow(
+            modifier = Modifier.weight(1f),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(modifier = Modifier.clearAndSetSemantics { contentDescription = scoreDescription }) {
+                Text(
+                    text = formatGrouped(entry.score.toLong()),
+                    style =
+                        PokerTheme.typography.titleLarge.copy(
+                            fontFamily = PokerTheme.fonts.mono,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = SCORE_SP.sp,
+                            lineHeight = SCORE_LINE_HEIGHT_SP.sp,
+                        ),
+                    color = scoreColor,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
 
-        StatMiniItem(
-            label = stringResource(timeLabel),
-            value = formatTime(entry.timeSeconds),
-            modifier = Modifier.widthIn(min = TIME_MIN_WIDTH_DP.dp),
-        )
-        StatMiniItem(
-            label = stringResource(Res.string.stats_moves_header),
-            value = entry.moves.toString(),
-            modifier = Modifier.widthIn(min = MOVES_MIN_WIDTH_DP.dp),
-        )
+            Row(horizontalArrangement = Arrangement.spacedBy(ROW_GAP_DP.dp)) {
+                StatMiniItem(
+                    label = stringResource(timeLabel),
+                    value = formatTime(entry.timeSeconds),
+                    modifier = Modifier.widthIn(min = TIME_MIN_WIDTH_DP.dp),
+                )
+                StatMiniItem(
+                    label = stringResource(Res.string.stats_moves_header),
+                    value = entry.moves.toString(),
+                    modifier = Modifier.widthIn(min = MOVES_MIN_WIDTH_DP.dp),
+                )
+            }
+        }
     }
 }
 

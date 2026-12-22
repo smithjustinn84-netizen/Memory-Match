@@ -4,7 +4,6 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
@@ -30,6 +29,7 @@ import io.github.smithjustinn.theme.HeatAmber
 import io.github.smithjustinn.theme.HeatAppColors
 import io.github.smithjustinn.theme.HeatCoral
 import io.github.smithjustinn.theme.PokerTheme
+import io.github.smithjustinn.theme.animateFloatOrStill
 import io.github.smithjustinn.ui.components.dustPhase
 import io.github.smithjustinn.ui.components.dustProgress
 import io.github.smithjustinn.ui.game.components.effects.FELT_BURN_DURATION_MS
@@ -39,6 +39,7 @@ import kotlin.math.sin
 
 private const val SPOTLIGHT_X_START = 0.2f
 private const val SPOTLIGHT_X_END = 0.8f
+private const val SPOTLIGHT_X_STILL = 0.5f
 private const val SPOTLIGHT_Y_OFFSET_FRACTION = 0.3f
 private const val SPOTLIGHT_DURATION_MS = 15000
 private const val SPOTLIGHT_OUT_MS = 150
@@ -114,7 +115,9 @@ internal fun GridBackground(modifier: Modifier = Modifier) {
     // spotlight goes out and comes back in the new colour once the burn is over.
     var spotlightColor by remember { mutableStateOf(targetColor) }
     val strength = remember { Animatable(1f) }
+    val isMotionReduced = PokerTheme.isMotionReduced
     LaunchedEffect(targetColor) {
+        if (isMotionReduced) spotlightColor = targetColor
         if (spotlightColor != targetColor) {
             strength.animateTo(0f, tween(SPOTLIGHT_OUT_MS))
             spotlightColor = targetColor
@@ -125,7 +128,8 @@ internal fun GridBackground(modifier: Modifier = Modifier) {
 
     val infiniteTransition = rememberInfiniteTransition(label = "tableAtmosphere")
     val spotlightXState =
-        infiniteTransition.animateFloat(
+        infiniteTransition.animateFloatOrStill(
+            still = SPOTLIGHT_X_STILL,
             initialValue = SPOTLIGHT_X_START,
             targetValue = SPOTLIGHT_X_END,
             animationSpec =

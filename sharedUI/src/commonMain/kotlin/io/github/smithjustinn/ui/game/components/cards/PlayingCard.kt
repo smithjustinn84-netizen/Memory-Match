@@ -40,44 +40,19 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.smithjustinn.domain.models.CardTheme
 import io.github.smithjustinn.domain.models.Rank
 import io.github.smithjustinn.domain.models.Suit
-import io.github.smithjustinn.resources.Res
-import io.github.smithjustinn.resources.card_face_down
-import io.github.smithjustinn.resources.card_matched_format
-import io.github.smithjustinn.resources.card_name_format
-import io.github.smithjustinn.resources.rank_ace
-import io.github.smithjustinn.resources.rank_eight
-import io.github.smithjustinn.resources.rank_five
-import io.github.smithjustinn.resources.rank_four
-import io.github.smithjustinn.resources.rank_jack
-import io.github.smithjustinn.resources.rank_king
-import io.github.smithjustinn.resources.rank_nine
-import io.github.smithjustinn.resources.rank_queen
-import io.github.smithjustinn.resources.rank_seven
-import io.github.smithjustinn.resources.rank_six
-import io.github.smithjustinn.resources.rank_ten
-import io.github.smithjustinn.resources.rank_three
-import io.github.smithjustinn.resources.rank_two
-import io.github.smithjustinn.resources.settings_enable_third_eye
-import io.github.smithjustinn.resources.suit_clubs
-import io.github.smithjustinn.resources.suit_diamonds
-import io.github.smithjustinn.resources.suit_hearts
-import io.github.smithjustinn.resources.suit_spades
 import io.github.smithjustinn.theme.CARD_PAPER_TEXTURE_ALPHA
 import io.github.smithjustinn.theme.CoalBack
 import io.github.smithjustinn.theme.PokerTheme
 import io.github.smithjustinn.ui.components.AppIcons
 import io.github.smithjustinn.ui.extensions.pokerClickable
 import io.github.smithjustinn.ui.game.components.grid.CARD_ASPECT_RATIO
-import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.stringResource
+import kotlinx.coroutines.delay
 import kotlin.math.PI
 import kotlin.math.sin
 
@@ -111,11 +86,17 @@ private const val GLOW_SIZE_MULTIPLIER = 0.75f
 private const val GLOW_SOLID_STOP = 0.5f
 private const val SHAKE_REPEAT_COUNT = 3
 
+/**
+ * @property isFaceUp the card has been turned over in the game.
+ * @property isPeeking it only shows its face for the opening peek. It is drawn face up, but still
+ *   counts, and is announced, as face down.
+ */
 data class CardVisualState(
     val isFaceUp: Boolean,
     val isMatched: Boolean = false,
     val isRecentlyMatched: Boolean = false,
     val isError: Boolean = false,
+    val isPeeking: Boolean = false,
 )
 
 data class CardContent(
@@ -159,6 +140,8 @@ fun PlayingCard(
     vanishesWhenMatched: Boolean = true,
     isHeatMode: Boolean = false,
     cardWidth: Dp = Dp.Unspecified,
+    // Where the card lies, counted along the rows from 1. Without one it is decoration, and not announced.
+    position: Int? = null,
     onClick: () -> Unit = {},
 ) {
     val interactionSource = remember { MutableInteractionSource() }
@@ -170,6 +153,7 @@ fun PlayingCard(
     // The next flip ends the match for the game, but the card keeps its gold until it has gone.
     val visualState =
         content.visualState.copy(
+            isFaceUp = content.visualState.isFaceUp || content.visualState.isPeeking,
             isRecentlyMatched = content.visualState.isRecentlyMatched || (isVanishing && !isGone),
         )
     val animations =
@@ -182,20 +166,6 @@ fun PlayingCard(
     val suitColor = calculateSuitColor(content.suit, areSuitsMultiColored, theme.skin)
     // Heat mode deals from a coal deck with ember accents, whichever back colour is equipped.
     val effectiveBackColor = if (isHeatMode) CoalBack else backColor
-
-    val contentDescription =
-        if (content.visualState.isFaceUp || content.visualState.isMatched) {
-            val rankName = stringResource(getRankResource(content.rank))
-            val suitName = stringResource(getSuitResource(content.suit))
-            val cardName = stringResource(Res.string.card_name_format, rankName, suitName)
-            if (content.visualState.isMatched) {
-                stringResource(Res.string.card_matched_format, cardName)
-            } else {
-                cardName
-            }
-        } else {
-            stringResource(Res.string.card_face_down)
-        }
 
     // Bolt: Memoize visuals to prevent unnecessary CardContainer recompositions on parent layout changes
     val visuals =
@@ -215,7 +185,7 @@ fun PlayingCard(
         visuals = visuals,
         shakeOffset = animations.shakeOffset,
         backColor = effectiveBackColor,
-        contentDescription = contentDescription,
+        semanticsModifier = cardSemantics(content, position, wasSeen && isThirdEyeEnabled, onClick),
         interactions = CardInteractions(interactionSource = interactionSource, onClick = onClick),
         showEmptySlot = isVanishing,
         isGone = isGone,
@@ -287,7 +257,7 @@ private fun CardContentSelectors(
             if (wasSeen && isThirdEyeEnabled && !content.visualState.isMatched) {
                 Icon(
                     imageVector = AppIcons.Visibility,
-                    contentDescription = stringResource(Res.string.settings_enable_third_eye),
+                    contentDescription = null,
                     modifier =
                         Modifier
                             .align(Alignment.TopEnd)
@@ -360,7 +330,8 @@ private fun rememberCardTransform(targetState: AnimationTargetState): Pair<State
 
 @Composable
 private fun rememberCardEffects(visualState: CardVisualState): Pair<State<Float>, State<Float>> {
-    val shakeOffset = rememberShakeAnimation(visualState.isError)
+    // The red border still marks a miss when the card holds still.
+    val shakeOffset = rememberShakeAnimation(visualState.isError && !PokerTheme.isMotionReduced)
     val matchedGlowAlpha = rememberMatchedGlowAnimation(visualState.isRecentlyMatched)
     return shakeOffset to matchedGlowAlpha
 }
@@ -372,8 +343,13 @@ private fun rememberCardEffects(visualState: CardVisualState): Pair<State<Float>
 @Composable
 private fun rememberVanish(isVanishing: Boolean): State<Float> {
     val vanish = remember { Animatable(if (isVanishing) 1f else 0f) }
-    LaunchedEffect(isVanishing) {
-        if (isVanishing) {
+    val isMotionReduced = PokerTheme.isMotionReduced
+    LaunchedEffect(isVanishing, isMotionReduced) {
+        if (isVanishing && isMotionReduced) {
+            // Without motion a tween skips its delay too, and the pair would go before it is seen.
+            delay(MATCH_HOLD_MS.toLong())
+            vanish.snapTo(1f)
+        } else if (isVanishing) {
             vanish.animateTo(1f, tween(VANISH_DURATION_MS, delayMillis = MATCH_HOLD_MS))
         } else {
             vanish.snapTo(0f)
@@ -488,7 +464,7 @@ private fun CardContainer(
     visuals: CardContainerVisuals,
     shakeOffset: State<Float>,
     backColor: Color,
-    contentDescription: String,
+    semanticsModifier: Modifier = Modifier,
     interactions: CardInteractions,
     showEmptySlot: Boolean,
     isGone: Boolean,
@@ -499,21 +475,16 @@ private fun CardContainer(
         modifier =
             modifier
                 .widthIn(min = 60.dp)
-                .aspectRatio(CARD_ASPECT_RATIO),
+                .aspectRatio(CARD_ASPECT_RATIO)
+                .then(semanticsModifier),
     ) {
-        if (showEmptySlot) {
-            // Once the card has gone the slot speaks for it.
-            val description =
-                if (isGone) Modifier.semantics { this.contentDescription = contentDescription } else Modifier
-            EmptyCardSlot(description)
-        }
+        if (showEmptySlot) EmptyCardSlot()
         if (isGone) return@Box
 
         CardBody(
             visuals = visuals,
             shakeOffset = shakeOffset,
             backColor = backColor,
-            contentDescription = contentDescription,
             interactions = interactions,
             content = content,
         )
@@ -578,7 +549,6 @@ private fun CardBody(
     visuals: CardContainerVisuals,
     shakeOffset: State<Float>,
     backColor: Color,
-    contentDescription: String,
     interactions: CardInteractions,
     content: @Composable () -> Unit,
 ) {
@@ -636,10 +606,7 @@ private fun CardBody(
                         interactionSource = interactions.interactionSource,
                         role = Role.Button,
                     ).fillMaxSize()
-                    .cardBorder(visuals.rotation, visuals.visualState)
-                    .semantics {
-                        this.contentDescription = contentDescription
-                    },
+                    .cardBorder(visuals.rotation, visuals.visualState),
             shape = RoundedCornerShape(CARD_CORNER_RADIUS_DP.dp),
             colors =
                 CardDefaults.cardColors(
@@ -664,28 +631,3 @@ private fun CardBody(
         }
     }
 }
-
-private fun getRankResource(rank: Rank): StringResource =
-    when (rank) {
-        Rank.Ace -> Res.string.rank_ace
-        Rank.Two -> Res.string.rank_two
-        Rank.Three -> Res.string.rank_three
-        Rank.Four -> Res.string.rank_four
-        Rank.Five -> Res.string.rank_five
-        Rank.Six -> Res.string.rank_six
-        Rank.Seven -> Res.string.rank_seven
-        Rank.Eight -> Res.string.rank_eight
-        Rank.Nine -> Res.string.rank_nine
-        Rank.Ten -> Res.string.rank_ten
-        Rank.Jack -> Res.string.rank_jack
-        Rank.Queen -> Res.string.rank_queen
-        Rank.King -> Res.string.rank_king
-    }
-
-private fun getSuitResource(suit: Suit): StringResource =
-    when (suit) {
-        Suit.Hearts -> Res.string.suit_hearts
-        Suit.Diamonds -> Res.string.suit_diamonds
-        Suit.Clubs -> Res.string.suit_clubs
-        Suit.Spades -> Res.string.suit_spades
-    }

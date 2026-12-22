@@ -2,7 +2,6 @@ package io.github.smithjustinn.ui.components
 
 import androidx.compose.animation.core.EaseInOutSine
 import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
@@ -25,6 +24,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import io.github.smithjustinn.theme.FELT_TEXTURE_ALPHA
 import io.github.smithjustinn.theme.PokerTheme
+import io.github.smithjustinn.theme.animateFloatOrStill
 import kotlin.math.PI
 import kotlin.math.sin
 
@@ -143,7 +143,8 @@ fun CardRoomTableBackground(
 ) {
     val transition = rememberInfiniteTransition(label = "card_room_backdrop")
     val lampBreath =
-        transition.animateFloat(
+        transition.animateFloatOrStill(
+            still = 0f,
             initialValue = -1f,
             targetValue = 1f,
             animationSpec =

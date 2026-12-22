@@ -14,7 +14,7 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -117,13 +117,16 @@ internal fun GameGrid(
                 )
             }
 
-            GridEffects(
-                gridCardState = gridCardState,
-                settings = settings,
-                cardLayouts = cardLayouts,
-                gridPosition = gridPosition,
-                scorePositionInTable = scorePositionInTable,
-            )
+            // Chips and sparks in flight; the HUD's numbers say the same without them.
+            if (!PokerTheme.isMotionReduced) {
+                GridEffects(
+                    gridCardState = gridCardState,
+                    settings = settings,
+                    cardLayouts = cardLayouts,
+                    gridPosition = gridPosition,
+                    scorePositionInTable = scorePositionInTable,
+                )
+            }
         } else {
             val loadingDescription = stringResource(Res.string.splash_dealing_cards)
             CircularProgressIndicator(
@@ -263,10 +266,11 @@ private fun GridContent(
                 .fillMaxHeight()
                 .widthIn(max = layoutConfig.metrics.maxWidth),
     ) {
-        items(gridCardState.cards, key = { it.id }) { card ->
+        itemsIndexed(gridCardState.cards, key = { _, card -> card.id }) { index, card ->
             // Bolt: Pass boolean to prevent unnecessary recompositions of GridItem when matched list changes
             GridItem(
                 card = card,
+                position = index + 1,
                 isPeeking = gridCardState.isPeeking,
                 isRecentlyMatched = lastMatchedIdsSet.contains(card.id),
                 cardTheme = settings.cardTheme,
@@ -284,6 +288,7 @@ private fun GridContent(
 @Composable
 private fun GridItem(
     card: CardState,
+    position: Int,
     isPeeking: Boolean,
     isRecentlyMatched: Boolean,
     cardTheme: CardTheme,
@@ -317,10 +322,11 @@ private fun GridItem(
                 rank = card.rank,
                 visualState =
                     CardVisualState(
-                        isFaceUp = card.isFaceUp || isPeeking,
+                        isFaceUp = card.isFaceUp,
                         isMatched = card.isMatched,
                         isRecentlyMatched = isRecentlyMatched,
                         isError = card.isError,
+                        isPeeking = isPeeking,
                     ),
             ),
         theme = cardTheme,
@@ -330,6 +336,7 @@ private fun GridItem(
         isThirdEyeEnabled = isThirdEyeEnabled,
         isHeatMode = isHeatMode,
         cardWidth = cardWidth,
+        position = position,
         onClick = onClick,
         modifier = modifier,
     )

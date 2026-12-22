@@ -143,8 +143,8 @@ class GameScreenRenderTest {
             mainClock.advanceTimeBy(TYPEWRITER_SETTLE_MS)
             waitForIdle()
 
-            onNodeWithText("850").assertIsDisplayed()
-            onNodeWithText("300").assertIsDisplayed()
+            onNodeWithText("850", useUnmergedTree = true).assertIsDisplayed()
+            onNodeWithText("300", useUnmergedTree = true).assertIsDisplayed()
             onNodeWithText("3x").assertIsDisplayed()
             onNode(
                 hasText("1 of 8 pairs found") or hasContentDescription("1 of 8 pairs found"),
@@ -192,7 +192,7 @@ class GameScreenRenderTest {
             mainClock.advanceTimeBy(HEAT_SETTLE_MS)
             waitForIdle()
 
-            onNodeWithText("960").assertIsDisplayed()
+            onNodeWithText("960", useUnmergedTree = true).assertIsDisplayed()
             onNodeWithText("BLACKOUT").assertIsDisplayed()
             onNodeWithText("MIRAGE").assertIsDisplayed()
             onNodeWithText("5x").assertIsDisplayed()
@@ -238,7 +238,7 @@ class GameScreenRenderTest {
             mainClock.advanceTimeBy(OVERLAY_SETTLE_MS)
             waitForIdle()
 
-            onNodeWithText("920").assertIsDisplayed()
+            onNodeWithText("920", useUnmergedTree = true).assertIsDisplayed()
             onNodeWithText("3x").assertIsDisplayed()
             onNodeWithText("BLACKOUT").assertIsDisplayed()
             maybeSaveSnapshot("game_landscape_844x390.png")
@@ -362,6 +362,10 @@ class GameScreenRenderTest {
                 }
             }
 
+            // Read as the final amount while the figures are still counting up.
+            mainClock.advanceTimeByFrame()
+            mainClock.advanceTimeByFrame()
+            onNodeWithText("485").assertExists()
             mainClock.advanceTimeBy(RESULTS_SETTLE_MS)
             waitForIdle()
 
@@ -372,7 +376,7 @@ class GameScreenRenderTest {
             onNodeWithText("Play again").assertIsDisplayed()
             onNodeWithText("Share receipt").assertIsDisplayed()
             onNodeWithText("Back to lobby").assertIsDisplayed()
-            onNodeWithText("485", useUnmergedTree = true).assertIsDisplayed()
+            onNodeWithText("485").assertIsDisplayed()
             maybeSaveSnapshot("game_results_390x844.png")
         }
 
@@ -490,7 +494,7 @@ class GameScreenRenderTest {
     }
 }
 
-private class FakeGameComponent(
+internal class FakeGameComponent(
     initialState: GameUIState,
     override val events: Flow<GameUiEvent> = emptyFlow(),
 ) : GameComponent {

@@ -19,6 +19,9 @@ import io.github.smithjustinn.ui.game.components.effects.SHADER_NOISE
 
 private const val NANOS_PER_SECOND = 1_000_000_000f
 
+/** Gilded, with the light partway across: the frame a still foil rests on. */
+private const val STILL_FOIL_SECONDS = 0.55f
+
 /** Brushed gold leaf: light rolls across it corner to corner, and single flecks catch it. */
 private const val FOIL_SHADER =
     SHADER_NOISE + """
@@ -78,8 +81,13 @@ private fun ShaderFoil(
     modifier: Modifier = Modifier,
 ) {
     val colors = PokerTheme.colors
-    val seconds = remember { mutableFloatStateOf(0f) }
-    LaunchedEffect(Unit) {
+    val isMotionReduced = PokerTheme.isMotionReduced
+    val seconds = remember { mutableFloatStateOf(if (isMotionReduced) STILL_FOIL_SECONDS else 0f) }
+    LaunchedEffect(isMotionReduced) {
+        if (isMotionReduced) {
+            seconds.floatValue = STILL_FOIL_SECONDS
+            return@LaunchedEffect
+        }
         val start = withInfiniteAnimationFrameNanos { it }
         while (true) {
             withInfiniteAnimationFrameNanos { seconds.floatValue = (it - start) / NANOS_PER_SECOND }
