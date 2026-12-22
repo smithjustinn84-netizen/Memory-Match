@@ -9,6 +9,7 @@ import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import com.arkivanov.decompose.DefaultComponentContext
+import com.arkivanov.decompose.extensions.compose.lifecycle.LifecycleController
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
 import io.github.smithjustinn.App
 import io.github.smithjustinn.di.AppGraph
@@ -42,6 +43,7 @@ fun main() {
                 size = DpSize(WINDOW_WIDTH.dp, WINDOW_HEIGHT.dp),
                 placement = WindowPlacement.Floating,
             )
+        LifecycleController(lifecycle, windowState)
 
         val windowIcon = loadWindowIcon()
 

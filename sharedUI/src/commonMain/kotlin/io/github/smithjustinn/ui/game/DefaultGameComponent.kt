@@ -2,6 +2,8 @@ package io.github.smithjustinn.ui.game
 
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.essenty.lifecycle.doOnDestroy
+import com.arkivanov.essenty.lifecycle.doOnStart
+import com.arkivanov.essenty.lifecycle.doOnStop
 import io.github.smithjustinn.domain.GameAction
 import io.github.smithjustinn.domain.GameEffect
 import io.github.smithjustinn.domain.GameStateMachine
@@ -19,6 +21,7 @@ import io.github.smithjustinn.resources.ad_unit_id
 import io.github.smithjustinn.utils.Constants
 import io.github.smithjustinn.utils.TimeConstants
 import io.github.smithjustinn.utils.componentScope
+import io.github.smithjustinn.utils.delayInForeground
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -37,6 +40,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.serialization.builtins.serializer
 import org.jetbrains.compose.resources.getString
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
@@ -62,24 +66,37 @@ class DefaultGameComponent(
     override val events: Flow<GameUiEvent> = _events.asSharedFlow()
 
     private var gameStateMachine: GameStateMachine? = null
+    private val isForeground = MutableStateFlow(true)
     private var lastAdShownTimestamp: Long = 0L
     private var lastEarnedAmount: Long = 0
     private var hasDoubledRewards: Boolean = false
 
     init {
         registerLifecycleObservers()
-        initializeGame()
+        // Set when the system closed the app and is now rebuilding this screen. [args] still say how the
+        // game was first opened, so forceNewGame would deal over the game being restored.
+        val isRestored = stateKeeper.consume(KEY_OPENED, Boolean.serializer()) ?: false
+        stateKeeper.register(KEY_OPENED, Boolean.serializer()) { true }
+        initializeGame(if (isRestored) args.copy(forceNewGame = false) else args)
     }
 
     private fun registerLifecycleObservers() {
-        lifecycle.doOnDestroy {
-            scope.launch {
-                gameStateMachine?.flush()
-            }
+        // Stopped means off screen. Merely losing focus (a system dialog, split screen) leaves the cards
+        // visible, so the clock keeps running.
+        lifecycle.doOnStart { isForeground.value = true }
+        lifecycle.doOnStop {
+            isForeground.value = false
+            // The system can end the app without warning from here on.
+            flushGame()
         }
+        lifecycle.doOnDestroy(::flushGame)
     }
 
-    private fun initializeGame() {
+    private fun flushGame() {
+        scope.launch { gameStateMachine?.flush() }
+    }
+
+    private fun initializeGame(args: GameArgs) {
         scope.launch {
             val settingsFlow = createSettingsFlow()
 
@@ -289,6 +306,7 @@ class DefaultGameComponent(
                 initialTimeSeconds = initialTime,
                 onSaveState = { state, time -> saveGame(state, time) },
                 isResumed = isResumed,
+                isForeground = isForeground,
             ).also { machine ->
                 sessionScope.launch {
                     machine.state.collectLatest { gameState ->
@@ -334,7 +352,7 @@ class DefaultGameComponent(
             for (i in GameConstants.PEEK_DURATION_SECONDS downTo 1) {
                 _state.update { it.copy(peekCountdown = i) }
                 _events.tryEmit(GameUiEvent.VibrateTick)
-                delay(GameConstants.PEEK_COUNTDOWN_DELAY_MS)
+                delayInForeground(GameConstants.PEEK_COUNTDOWN_DELAY_MS, isForeground)
             }
 
             _state.update { it.copy(isPeeking = false, peekCountdown = 0) }
@@ -568,10 +586,13 @@ class DefaultGameComponent(
         mode: GameMode,
         difficulty: DifficultyType,
     ): Boolean =
-        savedGame.gameState.pairCount == pairCount &&
-            !savedGame.gameState.isGameOver &&
+        !savedGame.gameState.isGameOver &&
             savedGame.gameState.mode == mode &&
-            savedGame.gameState.difficulty == difficulty
+            // A Daily Challenge has its own board and difficulty, whatever the lobby had selected.
+            (
+                mode == GameMode.DAILY_CHALLENGE ||
+                    (savedGame.gameState.pairCount == pairCount && savedGame.gameState.difficulty == difficulty)
+            )
 
     private fun saveGame(
         game: MemoryGameState,
@@ -603,5 +624,6 @@ class DefaultGameComponent(
 
     companion object {
         private val AD_COOLDOWN_MILLIS = 10.minutes.inWholeMilliseconds
+        private const val KEY_OPENED = "opened"
     }
 }

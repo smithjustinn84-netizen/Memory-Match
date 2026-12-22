@@ -134,6 +134,7 @@ graph TD
 ### Host
 *   **Ordering**: actions go through one channel and are reduced one at a time, in the order they were dispatched.
 *   **`GameTimer`**: runs on its own coroutine and dispatches `Tick`.
+*   **Background**: while the app is off screen (lifecycle stopped) the clock, the mismatch reset and the peek countdown wait, and the game is saved. Losing focus alone does not pause.
 *   **Saving**: after each transition that changes the game or the time, the host saves through `GameStateSyncManager` (immediately for moves and game over, debounced otherwise).
 
 ### Effects System

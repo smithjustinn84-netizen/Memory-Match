@@ -2,9 +2,9 @@ package io.github.smithjustinn.domain
 
 import io.github.smithjustinn.domain.models.MemoryGameState
 import io.github.smithjustinn.utils.CoroutineDispatchers
+import io.github.smithjustinn.utils.delayInForeground
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -18,6 +18,8 @@ import kotlin.random.Random
  * Runs [GameReducer] for one game session. All the rules live in the reducer; this class only
  * feeds it actions one at a time, publishes the state, delivers effects, carries out
  * [GameCommand]s (the clock and delayed actions) and saves the game.
+ *
+ * @param isForeground While false, the clock and delayed actions wait, so nothing happens unseen.
  */
 class GameStateMachine(
     private val scope: CoroutineScope,
@@ -27,6 +29,7 @@ class GameStateMachine(
     onSaveState: (MemoryGameState, Long) -> Unit,
     isResumed: Boolean = false,
     private val random: Random = Random,
+    private val isForeground: StateFlow<Boolean> = MutableStateFlow(true),
 ) {
     // Written only by the action loop, but flush() reads it from other threads; a StateFlow publishes it safely.
     private val snapshot = MutableStateFlow(GameSnapshot(initialState, initialTimeSeconds))
@@ -41,7 +44,7 @@ class GameStateMachine(
     // One consumer handles actions strictly in the order they were dispatched.
     private val actions = Channel<GameAction>(Channel.UNLIMITED)
 
-    private val gameTimer = GameTimer(scope) { dispatch(GameAction.Tick) }
+    private val gameTimer = GameTimer(scope, isForeground) { dispatch(GameAction.Tick) }
     private val syncManager = GameStateSyncManager(scope, dispatchers, onSaveState)
 
     init {
@@ -62,7 +65,7 @@ class GameStateMachine(
     fun stopTimer() = gameTimer.stop()
 
     /**
-     * Ensures all pending state changes are saved. Call this when the game session ends.
+     * Ensures all pending state changes are saved. Call this when the game goes to the background or ends.
      */
     suspend fun flush() {
         val current = snapshot.value
@@ -104,7 +107,7 @@ class GameStateMachine(
     ) {
         if (!scope.isActive) return
         scope.launch {
-            delay(delayMs)
+            delayInForeground(delayMs, isForeground)
             dispatch(action)
         }
     }

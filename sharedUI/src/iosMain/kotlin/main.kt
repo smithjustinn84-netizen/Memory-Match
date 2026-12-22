@@ -3,7 +3,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.window.ComposeUIViewController
 import com.arkivanov.decompose.DefaultComponentContext
-import com.arkivanov.essenty.lifecycle.LifecycleRegistry
+import com.arkivanov.essenty.lifecycle.ApplicationLifecycle
 import io.github.smithjustinn.App
 import io.github.smithjustinn.di.createIosGraph
 import io.github.smithjustinn.ui.root.DefaultRootComponent
@@ -18,7 +18,8 @@ import kotlin.experimental.ExperimentalNativeApi
 fun MainViewController(): UIViewController =
     ComposeUIViewController {
         val appGraph = remember { createIosGraph() }
-        val lifecycle = remember { LifecycleRegistry() }
+        // Follows the app itself; this is its only view controller, so both live equally long.
+        val lifecycle = remember { ApplicationLifecycle() }
         val root =
             remember {
                 DefaultRootComponent(

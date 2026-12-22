@@ -1,6 +1,7 @@
 package io.github.smithjustinn.test
 
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
+import com.arkivanov.essenty.lifecycle.destroy
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestDispatcher
@@ -28,9 +29,9 @@ fun runComponentTest(
     try {
         block(lifecycle)
     } finally {
-        lifecycle.onPause()
-        lifecycle.onStop()
-        lifecycle.onDestroy()
+        // Works from any state. A test that failed while stopped must still destroy its component: a live
+        // one keeps repeating timers, and runTest would then advance virtual time forever.
+        lifecycle.destroy()
     }
 }
 

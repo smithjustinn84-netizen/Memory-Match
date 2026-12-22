@@ -35,7 +35,8 @@ class AppActivity : ComponentActivity() {
                 isDebugBuild = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0,
             )
 
-        handleIntent(intent)
+        // A rebuilt activity gets its first intent again; following its link twice would replace the game.
+        if (savedInstanceState == null) handleIntent(intent)
 
         setContent {
             App(
