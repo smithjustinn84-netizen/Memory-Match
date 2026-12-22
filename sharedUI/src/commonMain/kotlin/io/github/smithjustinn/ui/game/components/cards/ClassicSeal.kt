@@ -88,20 +88,29 @@ internal fun DrawScope.drawClassicSeal(
 // tables after a resize. Only the static engraving is shared, never the flip's moving foil.
 internal val LocalSealCache = staticCompositionLocalOf<SealCache?> { null }
 
+/**
+ * Bitmaps of the card backs' static art, shared by every card on the table. Drawn as paths, detailed
+ * art is rasterised again for each card on every frame.
+ */
 internal class SealCache {
-    private val images = mutableMapOf<Size, ImageBitmap>()
+    private val images = mutableMapOf<Any, ImageBitmap>()
 
     fun image(
         size: Size,
         foil: Brush,
         accent: Color,
+    ): ImageBitmap? = image(size, key = size) { drawClassicSeal(foil, accent) }
+
+    /** The bitmap for [key], drawn by [draw] the first time. [key] must cover all that [draw] depends on. */
+    fun image(
+        size: Size,
+        key: Any,
+        draw: DrawScope.() -> Unit,
     ): ImageBitmap? {
         if (size.minDimension < 1f) return null
-        return images.getOrPut(size) {
+        return images.getOrPut(key) {
             val image = ImageBitmap(size.width.toInt(), size.height.toInt())
-            CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, Canvas(image), size) {
-                drawClassicSeal(foil, accent)
-            }
+            CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, Canvas(image), size, draw)
             image.prepareToDraw()
             image
         }

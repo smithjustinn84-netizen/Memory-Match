@@ -29,6 +29,7 @@ import io.github.smithjustinn.domain.models.Rank
 import io.github.smithjustinn.domain.models.Suit
 import io.github.smithjustinn.theme.CARD_PAPER_TEXTURE_ALPHA
 import io.github.smithjustinn.theme.PokerTheme
+import io.github.smithjustinn.ui.components.flipTexture
 
 // Corner rank of the classic face, relative to BASE_CARD_WIDTH
 private const val CLASSIC_INDEX_FONT_SIZE = 18f
@@ -45,7 +46,13 @@ internal fun CardFace(
     theme: CardSymbolTheme,
     cardWidth: Dp = Dp.Unspecified,
 ) {
-    val modifier = Modifier.fillMaxSize().padding(CARD_FACE_PADDING)
+    // The lobby and shop show tilted cards, which stay sharper drawn as paths.
+    val isOnTable = LocalSealCache.current != null
+    val modifier =
+        Modifier
+            .fillMaxSize()
+            .then(if (isOnTable) Modifier.flipTexture() else Modifier)
+            .padding(CARD_FACE_PADDING)
     if (cardWidth.isSpecified) {
         // The caller knows the width, so the face skips a subcomposition when it first appears mid-flip.
         Box(modifier = modifier) {

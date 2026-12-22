@@ -11,6 +11,7 @@ globs: "**/*Content.kt, **/*Component.kt, **/ui/**/*.kt, **/theme/**/*.kt"
 - **Modifiers**: the first optional parameter is `modifier: Modifier = Modifier`.
 - **Slots**: use `@Composable` lambdas for flexible content.
 - **State**: immutable collections in UI state so strong skipping works. Read fast-changing animated values in `graphicsLayer` / `drawBehind`, not in composition.
+- **Card art**: the table redraws every frame, so detailed paths must not be drawn live there. Card backs draw their art through `SealCache` (one shared bitmap); on Android, `CardFace` keeps a texture on the table (`flipTexture`).
 - **Data flow**: content renders state and calls the component; no game logic in composables.
 
 ## Audio, haptics, navigation

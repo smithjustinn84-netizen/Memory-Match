@@ -634,6 +634,7 @@ internal fun BotanicalCardBack(
  * A back whose middle is vector [art], scaled to fit inside the border and centred. It takes the
  * place of the emblem, so only the border is drawn over it. A non-zero [outlineWidth], in art
  * units, also strokes every coloured layer, thickening hairline art so it still reads on a phone grid.
+ * On the table the art comes from the shared [SealCache]; elsewhere it is drawn as paths.
  */
 @Composable
 private fun ArtCardBack(
@@ -643,6 +644,7 @@ private fun ArtCardBack(
     outlineWidth: Float = 0f,
     inkColor: (ArtInk) -> Color,
 ) {
+    val sealCache = LocalSealCache.current
     Spacer(
         modifier =
             Modifier
@@ -656,7 +658,7 @@ private fun ArtCardBack(
                     val layers = art.paths.map { (ink, path) -> Triple(path, inkColor(ink), ink != ArtInk.BASE) }
                     val outline = if (outlineWidth > 0f) Stroke(width = outlineWidth) else null
 
-                    onDrawBehind {
+                    val drawArt: DrawScope.() -> Unit = {
                         drawRect(baseColor)
                         withTransform({
                             translate(left, top)
@@ -667,6 +669,12 @@ private fun ArtCardBack(
                                 if (outline != null && isInk) drawPath(path, color, style = outline)
                             }
                         }
+                    }
+                    val artKey = listOf(size, art, baseColor, layers.map { it.second })
+                    val image = sealCache?.image(size, artKey, drawArt)
+
+                    onDrawBehind {
+                        if (image == null) drawArt() else drawImage(image)
                         drawBackBorder(palette)
                     }
                 },

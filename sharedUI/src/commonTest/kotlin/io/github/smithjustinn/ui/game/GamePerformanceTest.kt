@@ -93,6 +93,17 @@ class GamePerformanceTest {
         }
 
     @Test
+    fun cardsWithTheSameBackShareOneDrawing() {
+        val cache = SealCache()
+        var draws = 0
+        val first = assertNotNull(cache.image(Size(160f, 216f), key = "celestial") { draws++ })
+        assertSame(first, cache.image(Size(160f, 216f), key = "celestial") { draws++ })
+        assertEquals(1, draws)
+        assertNotSame(first, cache.image(Size(160f, 216f), key = "botanical") { draws++ })
+        assertEquals(2, draws)
+    }
+
+    @Test
     fun driftingDustLoopsWithoutResettingSlowerMotesEarly() {
         assertEquals(0.85f, dustPhase(1f, 0.85f))
         for (step in 16..30) {
