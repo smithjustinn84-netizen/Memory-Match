@@ -32,7 +32,7 @@ abstract class AppDatabase : RoomDatabase() {
 
     @Suppress("MagicNumber")
     companion object {
-        const val DATABASE_VERSION = 8
+        const val DATABASE_VERSION = 9
 
         val MIGRATION_3_4 =
             object : androidx.room.migration.Migration(3, 4) {
@@ -69,6 +69,46 @@ abstract class AppDatabase : RoomDatabase() {
                     ).forEach { sql -> connection.prepare(sql).use { it.step() } }
                 }
             }
+
+        /**
+         * Splits the records by game mode and drops the best time, which nothing read.
+         *
+         * Version 8 kept one record per pair count, so Daily Challenge and Time Attack shared the one for 8
+         * pairs. The leaderboard has every finished game with its mode: Daily Challenge records come from it,
+         * and Time Attack keeps the rest. A best score that Daily Challenge does not account for stays with
+         * Time Attack even if the leaderboard lacks it, and the total of games played does not change.
+         */
+        val MIGRATION_8_9 =
+            object : androidx.room.migration.Migration(8, 9) {
+                override fun migrate(connection: androidx.sqlite.SQLiteConnection) {
+                    listOf(
+                        "CREATE TABLE `game_stats_new` (`pairCount` INTEGER NOT NULL, `gameMode` TEXT NOT NULL, " +
+                            "`bestScore` INTEGER NOT NULL, `gamesPlayed` INTEGER NOT NULL, " +
+                            "PRIMARY KEY(`pairCount`, `gameMode`))",
+                        "INSERT INTO `game_stats_new` (`pairCount`, `gameMode`, `bestScore`, `gamesPlayed`) " +
+                            "SELECT old.`pairCount`, 'DAILY_CHALLENGE', MAX(entry.`score`), " +
+                            "MIN(COUNT(*), old.`gamesPlayed`) " +
+                            "FROM `game_stats` old JOIN `leaderboard` entry ON entry.`pairCount` = old.`pairCount` " +
+                            "WHERE entry.`gameMode` = 'DAILY_CHALLENGE' GROUP BY old.`pairCount`",
+                        // Only Daily Challenge rows are in the new table so far.
+                        "INSERT INTO `game_stats_new` (`pairCount`, `gameMode`, `bestScore`, `gamesPlayed`) " +
+                            "SELECT old.`pairCount`, 'TIME_ATTACK', " +
+                            "CASE WHEN daily.`bestScore` IS NULL OR old.`bestScore` > daily.`bestScore` " +
+                            "THEN old.`bestScore` " +
+                            "ELSE COALESCE((SELECT MAX(`score`) FROM `leaderboard` " +
+                            "WHERE `pairCount` = old.`pairCount` AND `gameMode` = 'TIME_ATTACK'), 0) END, " +
+                            "old.`gamesPlayed` - COALESCE(daily.`gamesPlayed`, 0) " +
+                            "FROM `game_stats` old " +
+                            "LEFT JOIN `game_stats_new` daily ON daily.`pairCount` = old.`pairCount` " +
+                            "WHERE daily.`pairCount` IS NULL OR old.`gamesPlayed` > daily.`gamesPlayed` " +
+                            "OR old.`bestScore` > daily.`bestScore` " +
+                            "OR EXISTS (SELECT 1 FROM `leaderboard` " +
+                            "WHERE `pairCount` = old.`pairCount` AND `gameMode` = 'TIME_ATTACK')",
+                        "DROP TABLE `game_stats`",
+                        "ALTER TABLE `game_stats_new` RENAME TO `game_stats`",
+                    ).forEach { sql -> connection.prepare(sql).use { it.step() } }
+                }
+            }
     }
 }
 
@@ -80,7 +120,7 @@ abstract class AppDatabase : RoomDatabase() {
  */
 @Suppress("MagicNumber")
 fun RoomDatabase.Builder<AppDatabase>.addAppMigrations(): RoomDatabase.Builder<AppDatabase> =
-    addMigrations(AppDatabase.MIGRATION_3_4, AppDatabase.MIGRATION_4_8)
+    addMigrations(AppDatabase.MIGRATION_3_4, AppDatabase.MIGRATION_4_8, AppDatabase.MIGRATION_8_9)
         .fallbackToDestructiveMigrationFrom(true, 5, 6, 7)
         .fallbackToDestructiveMigrationOnDowngrade(dropAllTables = true)
 

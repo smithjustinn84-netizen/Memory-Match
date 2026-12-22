@@ -158,7 +158,7 @@ class MokkeryTestContext(
         everySuspend { gameStateRepository.getSavedGameState() } returns null
         everySuspend { gameStateRepository.saveGameState(any(), any()) } returns Unit
         everySuspend { gameStateRepository.clearSavedGameState() } returns Unit
-        everySuspend { gameStatsRepository.getStatsForDifficulty(any()) } returns
+        every { gameStatsRepository.getStats(any(), any()) } returns
             MutableStateFlow(null)
         every { gameStatsRepository.getAllStats() } returns MutableStateFlow(emptyList())
 

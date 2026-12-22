@@ -68,7 +68,7 @@ Success breeds intensity. By matching multiple pairs in quick succession, you bu
 *   **State Persistence**: Your progress is automatically saved locally using **Room KMP**, allowing you to resume any game exactly where you left off.
 *   **Deep-Linked Replays**: Copy a link to the current deal (`memorymatch://game?mode=...&pairs=...&seed=...`); opening it replays the same card layout. Daily Challenge links ignore the seed, since everyone already shares that board.
 *   **Rewarded Ads** (Android): watch an ad to double a finished game's chips, or to earn chips in the Shop. iOS has no ads SDK linked yet, and both platforms still use Google's test IDs.
-*   **Stats & High Scores**: Best score, fastest time and games played for each difficulty, plus a leaderboard per mode and difficulty with score, time and moves.
+*   **Stats & High Scores**: A best score for each mode and difficulty, plus a leaderboard per mode and difficulty with score, moves and time (time left in Time Attack, time taken in Daily Challenge). Equal scores rank by the better time.
 *   **Debug Menu**: A debug screen (`DebugContent`) in debug builds on every platform, for testing rewarded ads and the player economy.
 
 ---

@@ -3,6 +3,7 @@ package io.github.smithjustinn.domain.usecases.stats
 import dev.mokkery.answering.returns
 import dev.mokkery.every
 import dev.mokkery.mock
+import io.github.smithjustinn.domain.models.GameMode
 import io.github.smithjustinn.domain.models.GameStats
 import io.github.smithjustinn.domain.repositories.GameStatsRepository
 import kotlinx.coroutines.flow.first
@@ -18,10 +19,10 @@ class GetGameStatsUseCaseTest {
     @Test
     fun `invoke returns stats from repository`() =
         runTest {
-            val stats = GameStats(pairCount = 8, bestScore = 100, bestTimeSeconds = 60)
-            every { repository.getStatsForDifficulty(8) } returns flowOf(stats)
+            val stats = GameStats(pairCount = 8, gameMode = GameMode.DAILY_CHALLENGE, bestScore = 100)
+            every { repository.getStats(8, GameMode.DAILY_CHALLENGE) } returns flowOf(stats)
 
-            val result = useCase(8).first()
+            val result = useCase(8, GameMode.DAILY_CHALLENGE).first()
 
             assertEquals(stats, result)
         }

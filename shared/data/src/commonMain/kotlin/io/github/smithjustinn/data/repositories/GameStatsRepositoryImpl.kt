@@ -9,6 +9,7 @@ import io.github.smithjustinn.data.extensions.mapNullable
 import io.github.smithjustinn.data.local.GameStatsDao
 import io.github.smithjustinn.data.local.GameStatsEntity
 import io.github.smithjustinn.di.AppScope
+import io.github.smithjustinn.domain.models.GameMode
 import io.github.smithjustinn.domain.models.GameStats
 import io.github.smithjustinn.domain.repositories.GameStatsRepository
 import kotlinx.coroutines.flow.Flow
@@ -22,13 +23,16 @@ class GameStatsRepositoryImpl(
     private val dao: GameStatsDao,
     private val logger: Logger,
 ) : GameStatsRepository {
-    override fun getStatsForDifficulty(pairCount: Int): Flow<GameStats?> =
+    override fun getStats(
+        pairCount: Int,
+        gameMode: GameMode,
+    ): Flow<GameStats?> =
         dao
-            .getStatsForDifficulty(pairCount)
+            .getStats(pairCount, gameMode)
             .mapNullable { it.toDomain() }
             .catch { e ->
                 if (e is CancellationException) throw e
-                logger.e(e) { "Error fetching stats for difficulty: $pairCount" }
+                logger.e(e) { "Error fetching stats for $pairCount pairs in $gameMode" }
                 emit(null)
             }
 
@@ -53,8 +57,7 @@ class GameStatsRepositoryImpl(
         }
     }
 
-    private fun GameStatsEntity.toDomain(): GameStats = GameStats(pairCount, bestScore, bestTimeSeconds, gamesPlayed)
+    private fun GameStatsEntity.toDomain(): GameStats = GameStats(pairCount, gameMode, bestScore, gamesPlayed)
 
-    private fun GameStats.toEntity(): GameStatsEntity =
-        GameStatsEntity(pairCount, bestScore, bestTimeSeconds, gamesPlayed)
+    private fun GameStats.toEntity(): GameStatsEntity = GameStatsEntity(pairCount, gameMode, bestScore, gamesPlayed)
 }

@@ -8,7 +8,7 @@ import kotlin.time.Instant
 class SerializationTest {
     @Test
     fun testGameStatsSerialization() {
-        val stats = GameStats(pairCount = 8, bestScore = 1500, bestTimeSeconds = 45)
+        val stats = GameStats(pairCount = 8, gameMode = GameMode.DAILY_CHALLENGE, bestScore = 1500)
         val json = Json.encodeToString(GameStats.serializer(), stats)
         val decoded = Json.decodeFromString(GameStats.serializer(), json)
         assertEquals(stats, decoded)

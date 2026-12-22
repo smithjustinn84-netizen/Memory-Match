@@ -52,6 +52,7 @@
     <string name="settings">Settings</string>
     <string name="stats">Stats</string>
     <string name="stats_time_header">TIME</string>
+    <string name="stats_time_left_header">TIME LEFT</string>
     <string name="stats_moves_header">MOVES</string>
 
     <string name="game_mode">Game Mode</string>

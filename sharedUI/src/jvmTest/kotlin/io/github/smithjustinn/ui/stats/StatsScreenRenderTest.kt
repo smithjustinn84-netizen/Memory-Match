@@ -9,8 +9,10 @@ import androidx.compose.ui.graphics.toAwtImage
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -90,7 +92,40 @@ class StatsScreenRenderTest {
             onNodeWithText("2,950").assertIsDisplayed()
             onNodeWithText("00:38").assertIsDisplayed()
             onNodeWithText("01:07").assertIsDisplayed()
+            // Time Attack records the seconds left on the clock, not the time taken.
+            onAllNodesWithText("TIME LEFT").assertCountEquals(casualEntries.size)
             maybeSaveSnapshot("stats_portrait_390x844.png")
+        }
+
+    @Test
+    fun dailyChallengeLeaderboardShowsTimeTaken() =
+        runComposeUiTest {
+            mainClock.autoAdvance = false
+            val context = createTestContext()
+            val entries =
+                sampleCasualEntries().map { it.copy(gameMode = GameMode.DAILY_CHALLENGE) }.toImmutableList()
+            val component =
+                FakeStatsComponent(
+                    StatsState(
+                        difficultyLeaderboards =
+                            persistentListOf(
+                                DifficultyLevel.defaultLevels.first { it.type == DifficultyType.CASUAL } to entries,
+                            ),
+                        selectedGameMode = GameMode.DAILY_CHALLENGE,
+                    ),
+                )
+
+            setContent {
+                StatsTestHarness(context = context, width = PORTRAIT_WIDTH_DP.dp, height = PORTRAIT_HEIGHT_DP.dp) {
+                    StatsContent(component = component)
+                }
+            }
+
+            mainClock.advanceTimeBy(INITIAL_SETTLE_MS)
+            waitForIdle()
+
+            onAllNodesWithText("TIME").assertCountEquals(entries.size)
+            onAllNodesWithText("TIME LEFT").assertCountEquals(0)
         }
 
     @Test

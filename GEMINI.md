@@ -54,5 +54,6 @@ All Kotlin lives under `io.github.smithjustinn`.
 
 - Room KMP with the bundled SQLite driver. Entities, DAOs and `AppDatabase` are in `commonMain`; exported schemas in `shared/data/schemas/`. Migrations shared by every platform are in `addAppMigrations()`.
 - Each platform builds the database in its UI module (file path and query dispatcher differ by platform).
-- Tables: game state (resume), stats, leaderboard, player economy, settings.
+- Tables: game state (resume), stats (best score and games played, one row per pair count and game mode), leaderboard (every finished game), player economy, settings.
+- `timeSeconds` in the leaderboard is seconds left in Time Attack and seconds taken in Daily Challenge, so compare times only within a mode.
 - Shop items come from `shared/core/src/commonMain/composeResources/files/shop_items.json`, not the database.

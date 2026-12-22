@@ -4,6 +4,9 @@ import kotlinx.serialization.Serializable
 
 /**
  * Domain model for a single leaderboard entry.
+ *
+ * @property timeSeconds seconds left on the clock in Time Attack (more is better), seconds taken in a Daily
+ * Challenge (less is better).
  */
 @Serializable
 data class LeaderboardEntry(

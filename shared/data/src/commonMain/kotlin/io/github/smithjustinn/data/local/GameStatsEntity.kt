@@ -1,12 +1,12 @@
 package io.github.smithjustinn.data.local
 
 import androidx.room.Entity
-import androidx.room.PrimaryKey
+import io.github.smithjustinn.domain.models.GameMode
 
-@Entity(tableName = "game_stats")
+@Entity(tableName = "game_stats", primaryKeys = ["pairCount", "gameMode"])
 data class GameStatsEntity(
-    @PrimaryKey val pairCount: Int,
+    val pairCount: Int,
+    val gameMode: GameMode,
     val bestScore: Int,
-    val bestTimeSeconds: Long,
     val gamesPlayed: Int = 0,
 )

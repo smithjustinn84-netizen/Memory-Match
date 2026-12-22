@@ -32,8 +32,8 @@ open class SaveGameResultUseCase(
             require(timeSeconds >= 0) { "Time cannot be negative" }
             require(moves >= 0) { "Moves cannot be negative" }
 
-            val currentStats = gameStatsRepository.getStatsForDifficulty(pairCount).firstOrNull()
-            val updatedStats = calculateUpdatedStats(currentStats, pairCount, score, timeSeconds)
+            val currentStats = gameStatsRepository.getStats(pairCount, gameMode).firstOrNull()
+            val updatedStats = calculateUpdatedStats(currentStats, pairCount, gameMode, score)
 
             gameStatsRepository.updateStats(updatedStats)
 
@@ -53,28 +53,13 @@ open class SaveGameResultUseCase(
     private fun calculateUpdatedStats(
         current: GameStats?,
         pairCount: Int,
+        gameMode: GameMode,
         score: Int,
-        time: Long,
-    ): GameStats {
-        val newBestScore =
-            if (current == null || score > current.bestScore) {
-                score
-            } else {
-                current.bestScore
-            }
-
-        val newBestTime =
-            if (current == null || current.bestTimeSeconds == 0L || time < current.bestTimeSeconds) {
-                time
-            } else {
-                current.bestTimeSeconds
-            }
-
-        return GameStats(
+    ): GameStats =
+        GameStats(
             pairCount = pairCount,
-            bestScore = newBestScore,
-            bestTimeSeconds = newBestTime,
+            gameMode = gameMode,
+            bestScore = maxOf(score, current?.bestScore ?: 0),
             gamesPlayed = (current?.gamesPlayed ?: 0) + 1,
         )
-    }
 }

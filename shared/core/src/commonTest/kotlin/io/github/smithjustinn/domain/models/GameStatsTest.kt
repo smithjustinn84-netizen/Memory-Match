@@ -10,13 +10,13 @@ class GameStatsTest {
         val stats =
             GameStats(
                 pairCount = 8,
+                gameMode = GameMode.TIME_ATTACK,
                 bestScore = 100,
-                bestTimeSeconds = 60,
                 gamesPlayed = 5,
             )
         assertEquals(8, stats.pairCount)
+        assertEquals(GameMode.TIME_ATTACK, stats.gameMode)
         assertEquals(100, stats.bestScore)
-        assertEquals(60, stats.bestTimeSeconds)
         assertEquals(5, stats.gamesPlayed)
     }
 
@@ -25,8 +25,8 @@ class GameStatsTest {
         assertFailsWith<IllegalArgumentException> {
             GameStats(
                 pairCount = 0,
+                gameMode = GameMode.TIME_ATTACK,
                 bestScore = 100,
-                bestTimeSeconds = 60,
             )
         }
     }
@@ -36,8 +36,8 @@ class GameStatsTest {
         assertFailsWith<IllegalArgumentException> {
             GameStats(
                 pairCount = -1,
+                gameMode = GameMode.TIME_ATTACK,
                 bestScore = 100,
-                bestTimeSeconds = 60,
             )
         }
     }
@@ -47,19 +47,8 @@ class GameStatsTest {
         assertFailsWith<IllegalArgumentException> {
             GameStats(
                 pairCount = 8,
+                gameMode = GameMode.TIME_ATTACK,
                 bestScore = -1,
-                bestTimeSeconds = 60,
-            )
-        }
-    }
-
-    @Test
-    fun `init with negative best time fails`() {
-        assertFailsWith<IllegalArgumentException> {
-            GameStats(
-                pairCount = 8,
-                bestScore = 100,
-                bestTimeSeconds = -1,
             )
         }
     }
@@ -69,8 +58,8 @@ class GameStatsTest {
         assertFailsWith<IllegalArgumentException> {
             GameStats(
                 pairCount = 8,
+                gameMode = GameMode.TIME_ATTACK,
                 bestScore = 100,
-                bestTimeSeconds = 60,
                 gamesPlayed = -1,
             )
         }

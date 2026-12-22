@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import io.github.smithjustinn.domain.models.DifficultyLevel
+import io.github.smithjustinn.domain.models.GameMode
 import io.github.smithjustinn.domain.models.LeaderboardEntry
 import io.github.smithjustinn.resources.Res
 import io.github.smithjustinn.resources.no_stats_yet
@@ -42,6 +43,7 @@ import io.github.smithjustinn.resources.pairs_format
 import io.github.smithjustinn.resources.score_label
 import io.github.smithjustinn.resources.stats_moves_header
 import io.github.smithjustinn.resources.stats_time_header
+import io.github.smithjustinn.resources.stats_time_left_header
 import io.github.smithjustinn.theme.PokerTheme
 import io.github.smithjustinn.ui.components.AppCard
 import io.github.smithjustinn.ui.components.AppIcons
@@ -188,6 +190,8 @@ private fun LeaderboardRow(
 ) {
     val colors = PokerTheme.colors
     val scoreDescription = stringResource(Res.string.score_label, entry.score)
+    val timeLabel =
+        if (entry.gameMode == GameMode.TIME_ATTACK) Res.string.stats_time_left_header else Res.string.stats_time_header
     val scoreColor = if (rank == RANK_1) colors.champagneGold else colors.ivory
 
     Row(
@@ -216,7 +220,7 @@ private fun LeaderboardRow(
         )
 
         StatMiniItem(
-            label = stringResource(Res.string.stats_time_header),
+            label = stringResource(timeLabel),
             value = formatTime(entry.timeSeconds),
             modifier = Modifier.widthIn(min = TIME_MIN_WIDTH_DP.dp),
         )

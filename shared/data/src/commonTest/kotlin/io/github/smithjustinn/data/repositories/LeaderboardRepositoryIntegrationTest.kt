@@ -6,6 +6,7 @@ import io.github.smithjustinn.data.local.AppDatabase
 import io.github.smithjustinn.data.local.createTestDatabase
 import io.github.smithjustinn.domain.models.GameMode
 import io.github.smithjustinn.domain.models.LeaderboardEntry
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -71,4 +72,33 @@ class LeaderboardRepositoryIntegrationTest {
                 assertEquals(entry2.score, list2[1].score)
             }
         }
+
+    @Test
+    fun `equal Time Attack scores rank the most time left first`() =
+        runTest {
+            addTiedEntries(GameMode.TIME_ATTACK)
+
+            assertEquals(listOf(50L, 30L, 10L), rankedTimes(GameMode.TIME_ATTACK))
+        }
+
+    @Test
+    fun `equal Daily Challenge scores rank the least time taken first`() =
+        runTest {
+            addTiedEntries(GameMode.DAILY_CHALLENGE)
+
+            assertEquals(listOf(10L, 30L, 50L), rankedTimes(GameMode.DAILY_CHALLENGE))
+        }
+
+    private suspend fun addTiedEntries(gameMode: GameMode) {
+        listOf(30L, 10L, 50L).forEach { time ->
+            repository.addEntry(
+                LeaderboardEntry(pairCount = 8, score = 1000, timeSeconds = time, moves = 20, gameMode = gameMode),
+            )
+        }
+    }
+
+    private suspend fun rankedTimes(gameMode: GameMode): List<Long> {
+        val entries = repository.getAllTopEntries(gameMode).first()
+        return entries.map { it.timeSeconds }
+    }
 }

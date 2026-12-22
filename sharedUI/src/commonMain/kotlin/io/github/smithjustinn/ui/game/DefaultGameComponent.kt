@@ -229,8 +229,9 @@ class DefaultGameComponent(
 
         gameScope.launch {
             try {
-                loadGameStats(args.pairCount)
                 val initResult = initializeGameState(args)
+                // From the board, not [args]: a Daily Challenge ignores the pair count picked in the lobby.
+                loadGameStats(initResult.state.pairCount, initResult.state.mode)
                 setupUIState(initResult.state, initResult.initialTime, args)
                 startStateMachine(initResult.state, initResult.initialTime, initResult.isResumed)
                 handleGameStartSequence(initResult.isResumed)
@@ -242,9 +243,12 @@ class DefaultGameComponent(
         }
     }
 
-    private fun loadGameStats(pairCount: Int) {
+    private fun loadGameStats(
+        pairCount: Int,
+        gameMode: GameMode,
+    ) {
         activeGameScope?.launch {
-            dependencies.getGameStatsUseCase(pairCount).collect { stats ->
+            dependencies.getGameStatsUseCase(pairCount, gameMode).collect { stats ->
                 _state.update {
                     it.copy(
                         bestScore = stats?.bestScore ?: 0,
