@@ -32,7 +32,9 @@ import androidx.compose.ui.unit.sp
 import io.github.smithjustinn.domain.models.DailyChallengeMutator
 import io.github.smithjustinn.resources.Res
 import io.github.smithjustinn.resources.mutator_blackout
+import io.github.smithjustinn.resources.mutator_blackout_hint
 import io.github.smithjustinn.resources.mutator_mirage
+import io.github.smithjustinn.resources.mutator_mirage_hint
 import io.github.smithjustinn.theme.PokerTheme
 import io.github.smithjustinn.theme.animateFloatOrStill
 import io.github.smithjustinn.ui.components.AppIcons
@@ -70,6 +72,7 @@ fun MutatorIndicators(
     activeMutators: Set<DailyChallengeMutator>,
     modifier: Modifier = Modifier,
     compact: Boolean = false,
+    movesToSwap: Int = 0,
 ) {
     FlowRow(
         modifier = modifier.padding(CONTAINER_PADDING_DP.dp),
@@ -77,8 +80,10 @@ fun MutatorIndicators(
         verticalArrangement = Arrangement.spacedBy(ITEM_GAP_DP.dp),
         maxItemsInEachRow = if (compact) 1 else Int.MAX_VALUE,
     ) {
+        // Two side by side need the small size to fit one row of a 360dp phone.
+        val isSmall = compact || activeMutators.size > 1
         activeMutators.forEach { mutator ->
-            MutatorBadge(mutator = mutator, compact = compact)
+            MutatorBadge(mutator = mutator, compact = isSmall, movesToSwap = movesToSwap)
         }
     }
 }
@@ -87,6 +92,7 @@ fun MutatorIndicators(
 private fun MutatorBadge(
     mutator: DailyChallengeMutator,
     compact: Boolean,
+    movesToSwap: Int,
 ) {
     val colors = PokerTheme.colors
     val shape = PokerTheme.shapes.medium
@@ -170,6 +176,20 @@ private fun MutatorBadge(
             color = colors.ivory,
             maxLines = 1,
             modifier = pulse,
+        )
+
+        Text(
+            text =
+                when (mutator) {
+                    DailyChallengeMutator.BLACKOUT -> stringResource(Res.string.mutator_blackout_hint)
+                    DailyChallengeMutator.MIRAGE -> stringResource(Res.string.mutator_mirage_hint, movesToSwap)
+                },
+            style =
+                PokerTheme.typography.labelSmall.copy(
+                    fontSize = if (compact) LABEL_FONT_SIZE_COMPACT_SP.sp else LABEL_FONT_SIZE_NORMAL_SP.sp,
+                ),
+            color = colors.sageLight,
+            maxLines = 1,
         )
     }
 }

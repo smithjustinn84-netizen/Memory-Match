@@ -83,7 +83,6 @@ class ScoringConfigTest {
     @Test
     fun testSecurityValidation() {
         // Division by zero risks
-        assertFailsWith<IllegalArgumentException> { ScoringConfig(commentPotOddsDivisor = 0) }
         assertFailsWith<IllegalArgumentException> { ScoringConfig(matchMilestoneInterval = 0) }
 
         // Negative values not previously covered

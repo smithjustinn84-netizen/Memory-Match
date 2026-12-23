@@ -11,8 +11,10 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.v2.runComposeUiTest
@@ -37,6 +39,7 @@ import io.github.smithjustinn.domain.models.ScoreBreakdown
 import io.github.smithjustinn.domain.models.Suit
 import io.github.smithjustinn.resources.Res
 import io.github.smithjustinn.resources.comment_great_find
+import io.github.smithjustinn.resources.comment_heat_shield
 import io.github.smithjustinn.resources.comment_heater_active
 import io.github.smithjustinn.test.MokkeryTestContext
 import io.github.smithjustinn.theme.AppTheme
@@ -245,7 +248,7 @@ class GameScreenRenderTest {
         }
 
     @Test
-    fun peekCountdownOverlayRendersMahoganyMedallionOverCards() =
+    fun peekCountsDownInThePanelAndLeavesTheCardsClear() =
         runComposeUiTest {
             mainClock.autoAdvance = false
             val context = createTestContext()
@@ -276,7 +279,12 @@ class GameScreenRenderTest {
             mainClock.advanceTimeBy(OVERLAY_SETTLE_MS)
             waitForIdle()
 
-            onNodeWithText("3").assertIsDisplayed()
+            onNodeWithText("Memorize the cards").assertIsDisplayed()
+            val lastCard =
+                onNodeWithContentDescription("16", substring = true, useUnmergedTree = true)
+                    .getUnclippedBoundsInRoot()
+            val countdown = onNodeWithText("3").assertIsDisplayed().getUnclippedBoundsInRoot()
+            assertTrue(countdown.top >= lastCard.bottom, "The countdown must not cover a card")
             maybeSaveSnapshot("game_peek_390x844.png")
         }
 
@@ -379,6 +387,177 @@ class GameScreenRenderTest {
             onNodeWithText("485").assertIsDisplayed()
             maybeSaveSnapshot("game_results_390x844.png")
         }
+
+    @Test
+    fun lossReceiptSaysHowCloseItWas() =
+        runComposeUiTest {
+            mainClock.autoAdvance = false
+            val game =
+                MemoryGameState(
+                    cards = buildDeck(pairCount = 8, matchedPairs = 7, faceUpCards = 0),
+                    pairCount = 8,
+                    isGameOver = true,
+                    moves = 19,
+                    score = 740,
+                    mode = GameMode.TIME_ATTACK,
+                    difficulty = DifficultyType.CASUAL,
+                )
+            val component = FakeGameComponent(GameUIState(game = game, elapsedTimeSeconds = 0L, maxTimeSeconds = 60L))
+            setContent {
+                GameTestHarness(createTestContext(), PORTRAIT_WIDTH_DP.dp, PORTRAIT_HEIGHT_DP.dp) {
+                    GameContent(component = component)
+                }
+            }
+            mainClock.advanceTimeBy(RESULTS_SETTLE_MS)
+            waitForIdle()
+
+            onNodeWithText("Just one pair short!").assertIsDisplayed()
+            onNodeWithText("Time: ", substring = true).assertDoesNotExist()
+            onNodeWithText("Time left", substring = true).assertDoesNotExist()
+            maybeSaveSnapshot("game_loss_390x844.png")
+        }
+
+    @Test
+    fun aMirageSwapMarksTheTwoCardsForAWhile() =
+        runComposeUiTest {
+            mainClock.autoAdvance = false
+            val cards = buildDeck(pairCount = 8, matchedPairs = 0, faceUpCards = 2)
+            val game =
+                MemoryGameState(
+                    cards = cards,
+                    pairCount = 8,
+                    moves = 4,
+                    mode = GameMode.DAILY_CHALLENGE,
+                    activeMutators = setOf(DailyChallengeMutator.MIRAGE),
+                )
+            val component = FakeGameComponent(GameUIState(game = game))
+            setContent {
+                GameTestHarness(createTestContext(), PORTRAIT_WIDTH_DP.dp, PORTRAIT_HEIGHT_DP.dp) {
+                    GameContent(component = component)
+                }
+            }
+            mainClock.advanceTimeBy(OVERLAY_SETTLE_MS)
+            onNodeWithText("Swap in 1").assertIsDisplayed()
+
+            val swapped = cards.replacingAt(5, cards[14]).replacingAt(14, cards[5])
+            (component.state as MutableStateFlow).value = GameUIState(game = game.copy(cards = swapped, moves = 5))
+            mainClock.advanceTimeBy(SWAP_SETTLE_MS)
+            onNodeWithText("Swap in 5").assertIsDisplayed()
+            maybeSaveSnapshot("game_swap_390x844.png")
+            val marked = tablePixels()
+            mainClock.advanceTimeBy(SWAP_MARK_GONE_MS)
+            assertTrue(!marked.contentEquals(tablePixels()), "The outlines should go away again")
+        }
+
+    @Test
+    fun aMissSavedByTheHeatShieldKeepsTheHeatAndSaysWhy() =
+        runComposeUiTest {
+            val cards =
+                buildDeck(pairCount = 8, matchedPairs = 3, faceUpCards = 0)
+                    .mapIndexed { i, card ->
+                        if (i == 6 || i == 9) card.copy(isFaceUp = true, isError = true) else card
+                    }
+            val game =
+                MemoryGameState(
+                    cards = cards.toPersistentList(),
+                    pairCount = 8,
+                    moves = 4,
+                    comboMultiplier = 3,
+                    matchComment = MatchComment(Res.string.comment_heat_shield),
+                    mode = GameMode.TIME_ATTACK,
+                )
+            showGame(
+                GameUIState(game = game, elapsedTimeSeconds = 30L, maxTimeSeconds = 60L, isHeatMode = true),
+                PORTRAIT_WIDTH_DP.dp,
+                PORTRAIT_HEIGHT_DP.dp,
+            )
+            mainClock.advanceTimeBy(HEAT_SETTLE_MS)
+            onNodeWithText("3x").assertIsDisplayed()
+            onNode(hasContentDescription("Heat Shield", substring = true, ignoreCase = true)).assertIsDisplayed()
+            maybeSaveSnapshot("game_shield_390x844.png")
+        }
+
+    @Test
+    fun aDailyReplayReceiptSaysTheBonusIsAlreadyCollected() =
+        runComposeUiTest {
+            val game =
+                MemoryGameState(
+                    cards = buildDeck(pairCount = 8, matchedPairs = 8, faceUpCards = 0),
+                    pairCount = 8,
+                    isGameWon = true,
+                    isGameOver = true,
+                    moves = 10,
+                    score = 9_577,
+                    scoreBreakdown =
+                        ScoreBreakdown(
+                            basePoints = 800,
+                            comboBonus = 3_500,
+                            timeBonus = 3_300,
+                            moveBonus = 2_720,
+                            totalScore = 9_577,
+                            earnedCurrency = 119,
+                        ),
+                    mode = GameMode.DAILY_CHALLENGE,
+                )
+            showGame(GameUIState(game = game, elapsedTimeSeconds = 46L), PORTRAIT_WIDTH_DP.dp, PORTRAIT_HEIGHT_DP.dp)
+            mainClock.advanceTimeBy(RESULTS_SETTLE_MS)
+            onNodeWithText("DAILY BONUS ALREADY COLLECTED").assertIsDisplayed()
+            maybeSaveSnapshot("game_daily_replay_390x844.png")
+        }
+
+    @Test
+    fun everyTutorialStepFitsASmallPhone() {
+        listOf("Welcome to Memory Match!", "Find pairs", "Combos & the pot").forEachIndexed { step, title ->
+            runComposeUiTest {
+                val game = MemoryGameState(cards = buildDeck(8, 0, 0), pairCount = 8, mode = GameMode.TIME_ATTACK)
+                showGame(
+                    GameUIState(game = game, showWalkthrough = true, walkthroughStep = step),
+                    SMALL_WIDTH_DP.dp,
+                    SMALL_HEIGHT_DP.dp,
+                )
+                mainClock.advanceTimeBy(OVERLAY_SETTLE_MS)
+                onNodeWithText(title).assertIsDisplayed()
+                maybeSaveSnapshot("game_tutorial_${step}_360x640.png")
+            }
+        }
+    }
+
+    @Test
+    fun peekInLandscapeLeavesTheCardsClear() =
+        runComposeUiTest {
+            val game = MemoryGameState(cards = buildDeck(8, 0, 0), pairCount = 8, mode = GameMode.TIME_ATTACK)
+            showGame(
+                GameUIState(
+                    game = game,
+                    elapsedTimeSeconds = 60L,
+                    maxTimeSeconds = 60L,
+                    isPeeking = true,
+                    peekCountdown = 3,
+                ),
+                LANDSCAPE_WIDTH_DP.dp,
+                LANDSCAPE_HEIGHT_DP.dp,
+            )
+            mainClock.advanceTimeBy(OVERLAY_SETTLE_MS)
+            onNodeWithText("3").assertIsDisplayed()
+            maybeSaveSnapshot("game_peek_844x390.png")
+        }
+
+    private fun androidx.compose.ui.test.ComposeUiTest.showGame(
+        state: GameUIState,
+        width: Dp,
+        height: Dp,
+    ) {
+        mainClock.autoAdvance = false
+        val context = createTestContext()
+        setContent {
+            GameTestHarness(context, width, height) { GameContent(component = FakeGameComponent(state)) }
+        }
+    }
+
+    private fun androidx.compose.ui.test.ComposeUiTest.tablePixels(): IntArray {
+        val image = onNodeWithTag(ROOT_TAG).captureToImage().toAwtImage()
+        return image.getRGB(0, 0, image.width, image.height, null, 0, image.width)
+    }
 
     private fun createTestContext(): MokkeryTestContext =
         MokkeryTestContext(StandardTestDispatcher()).apply {
@@ -485,10 +664,14 @@ class GameScreenRenderTest {
         const val ROOT_TAG = "game_stage_root"
         const val PORTRAIT_WIDTH_DP = 390
         const val PORTRAIT_HEIGHT_DP = 844
+        const val SMALL_WIDTH_DP = 360
+        const val SMALL_HEIGHT_DP = 640
         const val LANDSCAPE_WIDTH_DP = 844
         const val LANDSCAPE_HEIGHT_DP = 390
         const val OVERLAY_SETTLE_MS = 400L
         const val TYPEWRITER_SETTLE_MS = 1_100L
+        const val SWAP_SETTLE_MS = 1_000L
+        const val SWAP_MARK_GONE_MS = 1_500L
         const val HEAT_SETTLE_MS = 1_400L
         const val RESULTS_SETTLE_MS = 1_800L
     }

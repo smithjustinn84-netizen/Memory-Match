@@ -15,4 +15,7 @@ data class PlayerEconomyEntity(
     val selectedThemeId: String = "theme_classic",
     @ColumnInfo(name = "active_skin")
     val selectedSkinId: String = "skin_classic",
+    /** The last Daily Challenge, in days since 1970, whose bonus was paid. */
+    @ColumnInfo(name = "last_daily_bonus_day")
+    val lastDailyBonusDay: Long? = null,
 )

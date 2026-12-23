@@ -26,6 +26,9 @@ object MutatorEngine {
                     it.moves % MIRAGE_MOVE_INTERVAL == 0
             }?.let { handleMirageSwap(it, random) } ?: state
 
+    /** How many more moves until [DailyChallengeMutator.MIRAGE] swaps two cards. */
+    fun movesToMirageSwap(moves: Int): Int = MIRAGE_MOVE_INTERVAL - moves % MIRAGE_MOVE_INTERVAL
+
     private fun handleMirageSwap(
         state: MemoryGameState,
         random: Random,

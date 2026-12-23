@@ -24,6 +24,7 @@ import io.github.smithjustinn.resources.announce_low_time
 import io.github.smithjustinn.resources.announce_match_format
 import io.github.smithjustinn.resources.announce_no_match
 import io.github.smithjustinn.resources.announce_no_match_format
+import io.github.smithjustinn.resources.announce_swap_format
 import io.github.smithjustinn.resources.announce_times_up
 import io.github.smithjustinn.resources.announce_won_format
 import io.github.smithjustinn.resources.hud_pairs_found_format
@@ -41,6 +42,8 @@ internal data class GameAnnouncement(
     val totalPairs: Int = 0,
     val score: Int = 0,
     val secondsLeft: Int? = null,
+    /** Places, counted from 1, of two cards that have just changed places. */
+    val swapped: Pair<Int, Int>? = null,
 ) {
     enum class Outcome { NONE, MATCH, MISS, WON, TIME_UP, PEEK_OVER }
 }
@@ -94,6 +97,7 @@ internal fun GameAnnouncement?.next(
                 totalPairs = now.cards.size / 2,
                 score = now.score,
                 secondsLeft = now.secondsLeft?.toInt()?.takeIf { isTimeNowLow },
+                swapped = change.swapped(),
             )
         isSomethingHidden -> null
         else -> this
@@ -113,6 +117,12 @@ private class TableChange(
     /** The first card for which [predicate], given it before and after, holds. */
     fun firstWhere(predicate: (was: CardState, card: CardState) -> Boolean): CardState? =
         now.cards.firstOrNull { card -> old[card.id]?.let { predicate(it, card) } == true }
+
+    /** A Mirage swap comes with the pair that set it off. */
+    fun swapped(): Pair<Int, Int>? {
+        val places = now.cards.indices.filter { now.cards[it].id != before.cards[it].id }
+        return if (places.size == 2) places[0] + 1 to places[1] + 1 else null
+    }
 
     fun outcome(): GameAnnouncement.Outcome {
         val isGameNowOver = now.isGameOver && !before.isGameOver
@@ -186,7 +196,8 @@ private fun announcementText(announcement: GameAnnouncement): String {
             GameAnnouncement.Outcome.PEEK_OVER -> stringResource(Res.string.announce_cards_turned_down)
         }
     val time = announcement.secondsLeft?.let { pluralStringResource(Res.plurals.announce_low_time, it, it) }
-    return listOfNotNull(move, time).joinToString(separator = " ")
+    val swap = announcement.swapped?.let { (a, b) -> stringResource(Res.string.announce_swap_format, a, b) }
+    return listOfNotNull(move, swap, time).joinToString(separator = " ")
 }
 
 @Composable

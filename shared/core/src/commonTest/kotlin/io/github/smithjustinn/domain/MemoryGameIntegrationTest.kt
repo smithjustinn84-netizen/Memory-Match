@@ -10,25 +10,8 @@ import io.github.smithjustinn.domain.services.GameFactory
 import io.github.smithjustinn.domain.services.MatchEvaluator
 import io.github.smithjustinn.domain.services.MutatorEngine
 import io.github.smithjustinn.resources.Res
-import io.github.smithjustinn.resources.comment_bad_beat
-import io.github.smithjustinn.resources.comment_boom
-import io.github.smithjustinn.resources.comment_check_mate
-import io.github.smithjustinn.resources.comment_eagle_eyes
-import io.github.smithjustinn.resources.comment_flopped_a_set
-import io.github.smithjustinn.resources.comment_full_house
-import io.github.smithjustinn.resources.comment_great_find
-import io.github.smithjustinn.resources.comment_grinding
-import io.github.smithjustinn.resources.comment_no_bluff
-import io.github.smithjustinn.resources.comment_on_a_roll
 import io.github.smithjustinn.resources.comment_one_more
-import io.github.smithjustinn.resources.comment_photographic
-import io.github.smithjustinn.resources.comment_poker_face
-import io.github.smithjustinn.resources.comment_pot_odds
-import io.github.smithjustinn.resources.comment_reading_tells
 import io.github.smithjustinn.resources.comment_river_magic
-import io.github.smithjustinn.resources.comment_sharp
-import io.github.smithjustinn.resources.comment_smooth_call
-import io.github.smithjustinn.resources.comment_you_got_it
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
 import kotlin.random.Random
@@ -337,41 +320,6 @@ class MemoryGameIntegrationTest {
     }
 
     @Test
-    fun `match comment should be pot odds when matches found equals half of total pairs`() {
-        // Total 4 pairs. Match 2 pairs (halfway).
-        // Matches are calculated AFTER the current one.
-        val pairCount = 4
-        var state = GameFactory.createInitialState(pairCount)
-
-        // Mock state to be: 1 existing match. Pair 2 is about to be matched.
-        val p1c1 = state.cards[0]
-        val p1c2 = state.cards.first { it.id != p1c1.id && it.suit == p1c1.suit && it.rank == p1c1.rank }
-
-        state =
-            state.copy(
-                cards =
-                    state.cards
-                        .map {
-                            if (it.id == p1c1.id || it.id == p1c2.id) it.copy(isMatched = true) else it
-                        }.toPersistentList(),
-                moves = 10, // Ensure moves > matches * 2 to avoid photographic
-            )
-
-        // Now find Pair 2
-        val p2c1 = state.cards.first { !it.isMatched }
-        val p2c2 =
-            state.cards.first {
-                !it.isMatched && it.suit == p2c1.suit && it.rank == p2c1.rank && it.id != p2c1.id
-            }
-
-        var (s1, _) = MatchEvaluator.flipCard(state, p2c1.id)
-        var (s2, _) = MatchEvaluator.flipCard(s1, p2c2.id)
-
-        // matchesFound should be 2. Total 4. Pot Odds (config.commentPotOddsDivisor=2)
-        assertEquals(Res.string.comment_pot_odds, s2.matchComment?.res)
-    }
-
-    @Test
     fun `match comment should be one more when matches found equals total pairs minus one`() {
         // Total 4. Need 3 matches.
         var state = GameFactory.createInitialState(4)
@@ -405,88 +353,6 @@ class MemoryGameIntegrationTest {
         var s2 = MatchEvaluator.flipCard(s1, pair2[1].id).first
         val oneMoreOptions = listOf(Res.string.comment_one_more, Res.string.comment_river_magic)
         assertTrue(oneMoreOptions.contains(s2.matchComment?.res))
-    }
-
-    @Test
-    fun `match comment should be photographic when efficient match`() {
-        // Photographic (moves <= matches * 2)
-        var state = GameFactory.createInitialState(10)
-        val pairs4 =
-            state.cards
-                .groupBy { it.suit to it.rank }
-                .values
-                .toList()
-
-        state =
-            state.copy(
-                cards =
-                    state.cards
-                        .map { c ->
-                            if (pairs4[0].any { it.id == c.id }) c.copy(isMatched = true) else c
-                        }.toPersistentList(),
-                lastMatchedIds = persistentListOf(),
-                moves = 2,
-                comboMultiplier = 1,
-            )
-        // Match pair 1
-        var s1 = MatchEvaluator.flipCard(state, pairs4[1][0].id).first
-        var s2 = MatchEvaluator.flipCard(s1, pairs4[1][1].id).first
-
-        val photographicOptions =
-            listOf(
-                Res.string.comment_photographic,
-                Res.string.comment_reading_tells,
-                Res.string.comment_eagle_eyes,
-            )
-        assertTrue(photographicOptions.contains(s2.matchComment?.res))
-    }
-
-    @Test
-    fun `match comment should be random otherwise`() {
-        // Random comments
-        var state = GameFactory.createInitialState(10)
-        val pairs5 =
-            state.cards
-                .groupBy { it.suit to it.rank }
-                .values
-                .toList()
-        state =
-            state.copy(
-                cards =
-                    state.cards
-                        .map { c ->
-                            if (pairs5[0].any { it.id == c.id } || pairs5[1].any { it.id == c.id }) {
-                                c.copy(isMatched = true)
-                            } else {
-                                c
-                            }
-                        }.toPersistentList(),
-                lastMatchedIds = persistentListOf(),
-                moves = 50, // Lots of moves
-                comboMultiplier = 1,
-            )
-        // Match pair 2
-        var s1 = MatchEvaluator.flipCard(state, pairs5[2][0].id).first
-        var s2 = MatchEvaluator.flipCard(s1, pairs5[2][1].id).first
-
-        // Should be one of the random ones
-        val randomComments =
-            listOf(
-                Res.string.comment_great_find,
-                Res.string.comment_you_got_it,
-                Res.string.comment_boom,
-                Res.string.comment_sharp,
-                Res.string.comment_on_a_roll,
-                Res.string.comment_full_house,
-                Res.string.comment_bad_beat,
-                Res.string.comment_flopped_a_set,
-                Res.string.comment_smooth_call,
-                Res.string.comment_poker_face,
-                Res.string.comment_grinding,
-                Res.string.comment_check_mate,
-                Res.string.comment_no_bluff,
-            )
-        assertTrue(randomComments.contains(s2.matchComment?.res))
     }
 
     @Test

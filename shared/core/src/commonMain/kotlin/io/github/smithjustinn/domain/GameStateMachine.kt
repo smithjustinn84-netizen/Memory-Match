@@ -4,6 +4,7 @@ import io.github.smithjustinn.domain.models.MemoryGameState
 import io.github.smithjustinn.utils.CoroutineDispatchers
 import io.github.smithjustinn.utils.delayInForeground
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -45,6 +46,7 @@ class GameStateMachine(
     private val actions = Channel<GameAction>(Channel.UNLIMITED)
 
     private val gameTimer = GameTimer(scope, isForeground) { dispatch(GameAction.Tick) }
+    private var mismatchReset: Job? = null
     private val syncManager = GameStateSyncManager(scope, dispatchers, onSaveState)
 
     init {
@@ -97,18 +99,20 @@ class GameStateMachine(
         when (command) {
             GameCommand.StartTimer -> startTimer()
             GameCommand.StopTimer -> stopTimer()
-            is GameCommand.ScheduleMismatchReset -> later(command.delayMs, GameAction.ProcessMismatch)
+            is GameCommand.ScheduleMismatchReset -> {
+                mismatchReset?.cancel()
+                mismatchReset = later(command.delayMs, GameAction.ProcessMismatch)
+            }
+            GameCommand.CancelMismatchReset -> mismatchReset?.cancel()
         }
     }
 
     private fun later(
         delayMs: Long,
         action: GameAction,
-    ) {
-        if (!scope.isActive) return
+    ): Job =
         scope.launch {
             delayInForeground(delayMs, isForeground)
             dispatch(action)
         }
-    }
 }

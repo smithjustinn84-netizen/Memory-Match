@@ -289,6 +289,8 @@ private fun BoxScope.GameResultsOverlay(
                     vertical = if (useCompactUI) PokerTheme.spacing.small else PokerTheme.spacing.large,
                 ),
         mode = state.game.mode,
+        pairsFound = state.game.cards.count { it.isMatched } / 2,
+        totalPairs = state.game.pairCount,
     )
 }
 

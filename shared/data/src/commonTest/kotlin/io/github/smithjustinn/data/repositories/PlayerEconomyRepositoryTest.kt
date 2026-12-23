@@ -131,6 +131,24 @@ class PlayerEconomyRepositoryTest {
         }
 
     @Test
+    fun dailyChallengePayout_addsTheChipsAndRemembersTheDay() =
+        runTest(testDispatcher) {
+            val repository = createRepository(backgroundScope)
+            repository.addCurrency(100L)
+            assertFalse(repository.isDailyBonusPaid(DAY))
+
+            repository.addDailyChallengePayout(633L, DAY)
+
+            assertTrue(repository.isDailyBonusPaid(DAY))
+            assertFalse(repository.isDailyBonusPaid(DAY + 1))
+            repository.balance.first { it == 733L }
+
+            // Other writes leave the day alone, and it outlives the repository.
+            repository.addCurrency(1L)
+            assertTrue(createRepository(backgroundScope).isDailyBonusPaid(DAY))
+        }
+
+    @Test
     fun isItemUnlocked_returnsCorrectValue() =
         runTest(testDispatcher) {
             val repository = createRepository(backgroundScope)
@@ -287,4 +305,8 @@ class PlayerEconomyRepositoryTest {
                 assertEquals(Long.MAX_VALUE, newBalance, "Balance should be clamped to Long.MAX_VALUE")
             }
         }
+
+    private companion object {
+        const val DAY = 20_000L
+    }
 }

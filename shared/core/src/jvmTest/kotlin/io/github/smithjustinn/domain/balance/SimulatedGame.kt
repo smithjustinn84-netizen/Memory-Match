@@ -85,6 +85,8 @@ class SimulatedGame(
                 }
                 GameCommand.StopTimer -> stopTimer()
                 is GameCommand.ScheduleMismatchReset -> schedule(command.delayMs, GameAction.ProcessMismatch)
+                GameCommand.CancelMismatchReset ->
+                    pending.removeAll { it.action == GameAction.ProcessMismatch }
             }
         }
     }

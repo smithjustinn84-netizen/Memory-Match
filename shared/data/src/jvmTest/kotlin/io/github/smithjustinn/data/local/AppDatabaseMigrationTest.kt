@@ -56,6 +56,7 @@ class AppDatabaseMigrationTest {
                 val economy = database.playerEconomyDao().getPlayerEconomy().first()
                 assertEquals(1234L, economy?.balance)
                 assertEquals("theme_poker", economy?.selectedThemeId)
+                assertNull(economy?.lastDailyBonusDay)
                 assertEquals("theme_classic,skin_classic,theme_poker", economy?.unlockedItemIds)
 
                 val stats = database.statsRepository().getStats(8, GameMode.TIME_ATTACK).first()

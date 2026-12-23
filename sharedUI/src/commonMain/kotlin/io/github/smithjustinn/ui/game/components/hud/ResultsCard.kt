@@ -63,11 +63,13 @@ import io.github.smithjustinn.resources.double_rewards
 import io.github.smithjustinn.resources.double_rewards_ad_note
 import io.github.smithjustinn.resources.game_complete
 import io.github.smithjustinn.resources.game_over
-import io.github.smithjustinn.resources.high_roller_suite
+import io.github.smithjustinn.resources.hud_pairs_found_format
 import io.github.smithjustinn.resources.moves_label
 import io.github.smithjustinn.resources.play_again
+import io.github.smithjustinn.resources.receipt_daily_bonus_collected
 import io.github.smithjustinn.resources.receipt_final_score
 import io.github.smithjustinn.resources.receipt_new_high_score
+import io.github.smithjustinn.resources.receipt_one_pair_short
 import io.github.smithjustinn.resources.score_combo_bonus_label
 import io.github.smithjustinn.resources.score_daily_challenge_bonus
 import io.github.smithjustinn.resources.score_match_points_label
@@ -75,6 +77,7 @@ import io.github.smithjustinn.resources.score_move_efficiency
 import io.github.smithjustinn.resources.score_time_bonus
 import io.github.smithjustinn.resources.share_receipt
 import io.github.smithjustinn.resources.time_label
+import io.github.smithjustinn.resources.time_left_label
 import io.github.smithjustinn.resources.times_up
 import io.github.smithjustinn.resources.total_payout
 import io.github.smithjustinn.theme.CARD_PAPER_TEXTURE_ALPHA
@@ -136,6 +139,8 @@ fun ResultsCard(
     onChipLanded: (Int) -> Unit = {},
     onBackToLobby: (() -> Unit)? = null,
     isNewHighScore: Boolean = false,
+    pairsFound: Int = 0,
+    totalPairs: Int = 0,
 ) {
     val isTimeAttack = mode == GameMode.TIME_ATTACK
     val titleRes =
@@ -167,11 +172,22 @@ fun ResultsCard(
             viewport = viewport,
             receipt = {
                 Receipt(scale = { scale.value }) {
-                    CasinoHeader(titleRes, scoreBreakdown.totalScore.takeIf { isWon })
+                    CasinoHeader(titleRes, resultLine(isWon, scoreBreakdown.totalScore, pairsFound, totalPairs))
                     ReceiptDivider()
                     // A lost round scores nothing, so it has no line items.
-                    if (scoreBreakdown != ScoreBreakdown()) PayoutSection(scoreBreakdown)
-                    GameStatsRow(moves, elapsedTimeSeconds)
+                    if (scoreBreakdown != ScoreBreakdown()) {
+                        PayoutSection(scoreBreakdown, isDaily = mode == GameMode.DAILY_CHALLENGE)
+                    }
+                    GameStatsRow(
+                        moves = moves,
+                        // A lost Time Attack always ends on 00:00, which says nothing.
+                        timeText =
+                            when {
+                                !isTimeAttack -> stringResource(Res.string.time_label, formatTime(elapsedTimeSeconds))
+                                isWon -> stringResource(Res.string.time_left_label, formatTime(elapsedTimeSeconds))
+                                else -> null
+                            },
+                    )
                     ReceiptDivider()
                     TotalPayout(
                         animatedScore = { roundedScore.value },
@@ -289,10 +305,24 @@ private fun Receipt(
     }
 }
 
+/** What the round came to: the score of a win, or how close a loss got. */
+@Composable
+private fun resultLine(
+    isWon: Boolean,
+    finalScore: Int,
+    pairsFound: Int,
+    totalPairs: Int,
+): String =
+    when {
+        isWon -> stringResource(Res.string.receipt_final_score, formatGrouped(finalScore.toLong()))
+        pairsFound == totalPairs - 1 -> stringResource(Res.string.receipt_one_pair_short)
+        else -> stringResource(Res.string.hud_pairs_found_format, pairsFound, totalPairs)
+    }
+
 @Composable
 private fun CasinoHeader(
     titleRes: StringResource,
-    finalScore: Int?,
+    result: String,
 ) {
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -325,29 +355,25 @@ private fun CasinoHeader(
             progressProvider = { 1f },
             modifier = Modifier.padding(vertical = HEADER_ORNAMENT_PADDING_DP.dp),
         )
-        if (finalScore != null) {
-            Text(
-                text = stringResource(Res.string.receipt_final_score, formatGrouped(finalScore.toLong())),
-                style =
-                    PokerTheme.typography.titleMedium.copy(
-                        fontFamily = PokerTheme.fonts.mono,
-                        fontWeight = FontWeight.Bold,
-                    ),
-                color = PokerTheme.colors.ink,
-                maxLines = 1,
-                autoSize = TextAutoSize.StepBased(minFontSize = 12.sp, maxFontSize = 18.sp),
-            )
-        } else {
-            ReceiptCaption(
-                text = stringResource(Res.string.high_roller_suite),
-                tracking = ReceiptHeaderTracking,
-            )
-        }
+        Text(
+            text = result,
+            style =
+                PokerTheme.typography.titleMedium.copy(
+                    fontFamily = PokerTheme.fonts.mono,
+                    fontWeight = FontWeight.Bold,
+                ),
+            color = PokerTheme.colors.ink,
+            maxLines = 1,
+            autoSize = TextAutoSize.StepBased(minFontSize = 12.sp, maxFontSize = 18.sp),
+        )
     }
 }
 
 @Composable
-private fun PayoutSection(scoreBreakdown: ScoreBreakdown) {
+private fun PayoutSection(
+    scoreBreakdown: ScoreBreakdown,
+    isDaily: Boolean,
+) {
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(RECEIPT_ROW_GAP_DP.dp),
@@ -360,6 +386,9 @@ private fun PayoutSection(scoreBreakdown: ScoreBreakdown) {
         PayoutRow(stringResource(Res.string.score_move_efficiency), scoreBreakdown.moveBonus)
         if (scoreBreakdown.dailyChallengeBonus > 0) {
             PayoutRow(stringResource(Res.string.score_daily_challenge_bonus), scoreBreakdown.dailyChallengeBonus)
+        } else if (isDaily) {
+            // A replay pays less than the day's first win; say why.
+            ReceiptCaption(text = stringResource(Res.string.receipt_daily_bonus_collected))
         }
     }
 }
@@ -367,14 +396,14 @@ private fun PayoutSection(scoreBreakdown: ScoreBreakdown) {
 @Composable
 private fun GameStatsRow(
     moves: Int,
-    elapsedTimeSeconds: Long,
+    timeText: String?,
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         ReceiptCaption(text = stringResource(Res.string.moves_label, moves))
-        ReceiptCaption(text = stringResource(Res.string.time_label, formatTime(elapsedTimeSeconds)))
+        if (timeText != null) ReceiptCaption(text = timeText)
     }
 }
 
@@ -448,7 +477,7 @@ private fun TotalPayout(
         }
         if (isNewHighScore) {
             NewHighScoreStamp()
-        } else {
+        } else if (highScore > 0) {
             ReceiptCaption(text = stringResource(Res.string.best_score_label, formatGrouped(highScore.toLong())))
         }
     }

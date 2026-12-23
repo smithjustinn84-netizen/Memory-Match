@@ -174,6 +174,36 @@ class GameStateMachineTest : BaseLogicTest() {
         isResumed = isResumed,
     )
 
+    @Test
+    fun `a second miss straight after the first gets its own full delay and penalty`() =
+        runTest {
+            val ranks = listOf(Rank.Ace, Rank.King, Rank.Queen, Rank.Jack)
+            val cards = ranks.mapIndexed { id, rank -> CardState(id = id, suit = Suit.Hearts, rank = rank) }
+            var savedTime: Long? = null
+            val stateMachine = machine(cards.toPersistentList(), isResumed = false) { savedTime = it }
+            runCurrent()
+
+            stateMachine.dispatch(GameAction.FlipCard(0))
+            stateMachine.dispatch(GameAction.FlipCard(1))
+            advanceTimeBy(GameReducer.MISMATCH_DELAY_MS - 100)
+            stateMachine.dispatch(GameAction.FlipCard(2))
+            stateMachine.dispatch(GameAction.FlipCard(3))
+            runCurrent()
+
+            // Well past the first pair's reset, which must not take the second pair down.
+            advanceTimeBy(GameReducer.MISMATCH_DELAY_MS - 100)
+            runCurrent()
+            assertEquals(2, stateMachine.faceUp())
+
+            advanceTimeBy(200)
+            runCurrent()
+            stateMachine.flush()
+            runCurrent()
+            stateMachine.stopTimer()
+            assertEquals(0, stateMachine.faceUp())
+            assertEquals(96L, savedTime, "Two misses cost two seconds each")
+        }
+
     private fun GameStateMachine.faceUp() = state.value.cards.count { it.isFaceUp }
 
     /** Two different cards face up and marked as a mismatch, as a game saved mid-turn holds them. */

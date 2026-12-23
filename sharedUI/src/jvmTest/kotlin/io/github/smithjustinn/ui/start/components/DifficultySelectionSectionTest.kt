@@ -150,7 +150,7 @@ class DifficultySelectionSectionTest {
 
             onNodeWithText("Beat the clock").assertIsDisplayed()
             onNodeWithText("Daily Challenge").performClick()
-            onNodeWithText("Daily mutators · bonus chips").assertIsDisplayed()
+            onNodeWithText("Daily mutators · one bonus a day").assertIsDisplayed()
         }
 
     @Test

@@ -25,7 +25,8 @@ internal fun createMatchSuccessState(
             moves = moves,
             matchesFound = matchesFound,
             totalPairs = state.pairCount,
-            comboMultiplier = state.comboMultiplier,
+            streak = state.comboMultiplier + 1,
+            isPotBanked = scoringUpdate.isMilestone,
             config = state.config,
             random = random,
         )
@@ -54,6 +55,7 @@ internal fun createHeatShieldUsedState(
         isHeatShieldAvailable = false,
         moves = state.moves + 1,
         cards = errorCards,
+        matchComment = GameCommentGenerator.heatShieldComment,
         lastMatchedIds = persistentListOf(),
     )
 

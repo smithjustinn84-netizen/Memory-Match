@@ -15,6 +15,7 @@
     <string name="announce_times_up">Time's up. Game over.</string>
     <string name="announce_no_match_format">%1$s. No match.</string>
     <string name="announce_no_match">No match.</string>
+    <string name="announce_swap_format">Cards %1$d and %2$d swapped places.</string>
     <string name="announce_cards_turned_down">Cards face down. Your turn.</string>
     <plurals name="announce_low_time">
         <item quantity="one">%1$d second left.</item>
@@ -22,6 +23,8 @@
     </plurals>
     <string name="start">Start new game</string>
     <string name="play_again">Play again</string>
+    <string name="time_left_label">Time left: %1$s</string>
+    <string name="receipt_one_pair_short">Just one pair short!</string>
     <string name="time_label">Time: %1$s</string>
     <string name="moves_label">Moves: %1$d</string>
     <string name="game_over">Game Over</string>
@@ -43,8 +46,8 @@
     <string name="comment_sharp">Sharp as a tack! 📍</string>
     <string name="comment_on_a_roll">On a roll! 🌊</string>
     <string name="comment_full_house">Full House! 🏠</string>
-    <string name="comment_bad_beat">Bad Beat? No way! 🚀</string>
-    <string name="comment_pot_odds">Good Pot Odds! 📈</string>
+    <string name="comment_pot_banked">Pot banked! 💰</string>
+    <string name="comment_heat_shield">Heat shield saved your streak! 🛡️</string>
     <string name="comment_heater_active">Heater active! 🔥</string>
     <string name="comment_flopped_a_set">Flopped a set! 🎰</string>
     <string name="comment_river_magic">River magic! 🌊</string>
@@ -76,10 +79,10 @@
     <string name="walkthrough_got_it">Got it!</string>
     <string name="walkthrough_title_welcome">Welcome to Memory Match!</string>
     <string name="walkthrough_title_find_pairs">Find pairs</string>
-    <string name="walkthrough_title_combos">Combos &amp; bonuses</string>
-    <string name="walkthrough_desc_welcome">Test your memory by finding matching pairs of cards. Flip two cards at a time to see if they match!</string>
-    <string name="walkthrough_desc_find_pairs">When you find a match, the cards stay face up. Match all pairs to win the game.</string>
-    <string name="walkthrough_desc_combos">Match pairs quickly to build a combo multiplier and earn more points. In Time Attack mode, matches also give you extra time!</string>
+    <string name="walkthrough_title_combos">Combos &amp; the pot</string>
+    <string name="walkthrough_desc_welcome">Flip two cards at a time and remember what you see. Clear every pair from the table to win.</string>
+    <string name="walkthrough_desc_find_pairs">A matching pair leaves the table. A miss turns both cards back over. In Time Attack, a match adds time and a miss costs 2 seconds.</string>
+    <string name="walkthrough_desc_combos">Match pairs in a row to build a combo and grow the pot. Every 4th pair banks the pot into your score. A miss ends the combo and takes a quarter of the pot.</string>
 
     <!-- Settings -->
     <string name="settings_appearance">Appearance</string>
@@ -121,13 +124,13 @@
     <string name="splash_dealing_cards">Dealing Cards...</string>
     <string name="splash_skip">Skip intro</string>
     <string name="casino_header_title">MEMORY MATCH CASINO</string>
-    <string name="high_roller_suite">HIGH ROLLER SUITE</string>
     <string name="score_move_efficiency">Move efficiency</string>
     <string name="share_receipt">Share receipt</string>
     <string name="hud_pot_label">POT</string>
     <string name="hud_score_label">SCORE</string>
     <string name="hud_heat_label">HEAT</string>
     <string name="hud_combo_label">COMBO</string>
+    <string name="hud_peek_prompt">Memorize the cards</string>
     <string name="hud_pairs_found_format">%1$d of %2$d pairs found</string>
     <string name="total_payout">Payout</string>
     <string name="score_match_points_label">Match points</string>
@@ -135,13 +138,16 @@
     <string name="mode_time_attack_caps">Time Attack</string>
     <string name="mode_daily_challenge_caps">Daily Challenge</string>
     <string name="mode_hint_time_attack">Beat the clock</string>
-    <string name="mode_hint_daily_challenge">Daily mutators · bonus chips</string>
+    <string name="mode_hint_daily_challenge">Daily mutators · one bonus a day</string>
     <string name="lobby_saved_game_summary_format">%1$s · %2$s · %3$s</string>
     <string name="lobby_shop_balance_description_format">Bankroll: %1$s chips. Open shop</string>
     <string name="buy_in_back_to_lobby">Back to lobby</string>
     <string name="mutator_blackout">BLACKOUT</string>
     <string name="mutator_mirage">MIRAGE</string>
+    <string name="mutator_blackout_hint">Misses hide fast</string>
+    <string name="mutator_mirage_hint">Swap in %1$d</string>
     <string name="score_daily_challenge_bonus">Daily bonus (chips)</string>
+    <string name="receipt_daily_bonus_collected">Daily bonus already collected</string>
     <string name="receipt_final_score">Final score · %1$s</string>
 
     <!-- Shop -->

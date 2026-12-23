@@ -50,6 +50,7 @@ import io.github.smithjustinn.domain.models.DailyChallengeMutator
 import io.github.smithjustinn.domain.models.GameMode
 import io.github.smithjustinn.domain.models.MatchComment
 import io.github.smithjustinn.domain.models.MemoryGameState
+import io.github.smithjustinn.domain.services.MutatorEngine
 import io.github.smithjustinn.resources.Res
 import io.github.smithjustinn.resources.hud_pairs_found_format
 import io.github.smithjustinn.services.AudioService
@@ -71,7 +72,8 @@ import io.github.smithjustinn.ui.game.components.hud.GameTopBarState
 import io.github.smithjustinn.ui.game.components.hud.GlassDashboard
 import io.github.smithjustinn.ui.game.components.hud.MutatorIndicators
 import io.github.smithjustinn.ui.game.components.hud.PairDiamonds
-import io.github.smithjustinn.ui.game.components.overlays.PeekCountdownOverlay
+import io.github.smithjustinn.ui.game.components.hud.PeekCountdown
+import io.github.smithjustinn.ui.game.components.hud.PeekPrompt
 import io.github.smithjustinn.ui.game.components.overlays.WalkthroughOverlay
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -94,6 +96,9 @@ private data class GameHUDState(
     val isMismatch: Boolean,
     val matchedPairs: Int,
     val totalPairs: Int,
+    val movesToSwap: Int,
+    /** Seconds left to memorise the cards, or null once they are face down. */
+    val peekCountdown: Int?,
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -316,6 +321,7 @@ internal data class TableState(
     val game: MemoryGameState,
     val isMegaBonus: Boolean,
     val isPeeking: Boolean,
+    val peekCountdown: Int,
     val settings: GridSettings,
 )
 
@@ -324,6 +330,7 @@ private fun GameUIState.tableState() =
         game = game,
         isMegaBonus = isMegaBonus,
         isPeeking = isPeeking,
+        peekCountdown = peekCountdown,
         settings =
             GridSettings(
                 cardTheme = cardTheme,
@@ -341,8 +348,9 @@ internal fun rememberTableState(source: () -> GameUIState) =
 @Composable
 private fun rememberGameHUDState(state: TableState): GameHUDState {
     // A miss resets its cards before the previous comment expires. Keep that line hidden
-    // for the rest of this move, even when a shield preserves the combo.
-    val missedMove = remember(state.game.moves) { state.game.cards.any { it.isError } }
+    // for the rest of this move. A combo that outlives a miss was saved by the Heat Shield, and the dealer says so.
+    val missedMove =
+        remember(state.game.moves) { state.game.comboMultiplier == 0 && state.game.cards.any { it.isError } }
     return remember(
         missedMove,
         state.game.comboMultiplier,
@@ -351,6 +359,8 @@ private fun rememberGameHUDState(state: TableState): GameHUDState {
         state.game.activeMutators,
         state.game.matchComment,
         state.game.cards,
+        state.isPeeking,
+        state.peekCountdown,
     ) {
         GameHUDState(
             comboMultiplier = state.game.comboMultiplier,
@@ -361,6 +371,8 @@ private fun rememberGameHUDState(state: TableState): GameHUDState {
             isMismatch = missedMove && state.game.cards.any { it.isError },
             matchedPairs = state.game.cards.count { it.isMatched } / 2,
             totalPairs = state.game.cards.size / 2,
+            movesToSwap = MutatorEngine.movesToMirageSwap(state.game.moves),
+            peekCountdown = state.peekCountdown.takeIf { state.isPeeking },
         )
     }
 }
@@ -409,6 +421,7 @@ private fun GameMainContent(
             if (showPortraitMutators) {
                 MutatorIndicators(
                     activeMutators = hudState.activeMutators,
+                    movesToSwap = hudState.movesToSwap,
                     modifier =
                         Modifier
                             .align(Alignment.CenterHorizontally)
@@ -480,10 +493,18 @@ private fun BoxScope.GameHUD(
         )
     }
 
+    if (useCompactUI && state.peekCountdown != null) {
+        PeekCountdown(
+            countdown = state.peekCountdown,
+            modifier = Modifier.align(Alignment.TopEnd).padding(top = spacing.small, end = spacing.medium),
+        )
+    }
+
     if (useCompactUI && state.activeMutators.isNotEmpty()) {
         // MutatorIndicators already pads 8dp internally, so start = spacing.small matches ComboBadge's 8dp/16dp inset.
         MutatorIndicators(
             activeMutators = state.activeMutators,
+            movesToSwap = state.movesToSwap,
             modifier =
                 Modifier
                     .align(Alignment.TopStart)
@@ -513,7 +534,8 @@ private fun BoxScope.GameHUD(
 }
 
 /**
- * Bottom HUD panel: pairs progress on the left, the combo pill on the right.
+ * Bottom HUD panel: pairs progress on the left, the combo pill on the right. During the opening peek it
+ * counts down instead, so that nothing covers the cards.
  */
 @Composable
 private fun GameBottomPanel(
@@ -539,6 +561,12 @@ private fun GameBottomPanel(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(spacing.medium),
         ) {
+            if (state.peekCountdown != null) {
+                PeekPrompt(Modifier.weight(1f))
+                PeekCountdown(state.peekCountdown, Modifier.padding(end = spacing.small))
+                return@Row
+            }
+
             PairsProgress(
                 matchedPairs = state.matchedPairs,
                 totalPairs = state.totalPairs,
@@ -591,13 +619,9 @@ private fun GameOverlays(
     useCompactUI: Boolean,
 ) {
     val overlay by remember(source) {
-        derivedStateOf { source().takeIf { it.isPeeking || it.showWalkthrough || it.game.isGameOver } }
+        derivedStateOf { source().takeIf { it.showWalkthrough || it.game.isGameOver } }
     }
     val state = overlay ?: return
-    if (state.isPeeking) {
-        PeekCountdownOverlay(countdown = state.peekCountdown)
-    }
-
     if (state.game.isGameOver) {
         GameGameOverOverlay(
             state = state,

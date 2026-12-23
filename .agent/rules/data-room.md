@@ -12,6 +12,7 @@ description: Room KMP persistence, migrations and DI wiring
 - Schema export is on (`exportSchema = true`); the JSON for each version is written to `shared/data/schemas/` and must be committed with the schema change.
 - Versions 5 to 7 were used before a version reset and are skipped: `MIGRATION_4_8` jumps from 4 to 8, and databases at 5 to 7 start fresh.
 - `MIGRATION_8_9` split `game_stats` by game mode, rebuilding the Daily Challenge records from `leaderboard`. That table keeps every finished game; only its queries are limited to the top 10.
+- `MIGRATION_9_10` added `player_economy.last_daily_bonus_day`, the last day whose Daily Challenge bonus was paid (null: never).
 
 ## Building the database
 Each platform builds `AppDatabase` in its UI module with an `@SingleIn(AppScope::class) @Provides fun provideAppDatabase()`, because the builder needs platform inputs:

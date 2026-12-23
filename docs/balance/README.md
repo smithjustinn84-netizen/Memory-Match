@@ -8,6 +8,7 @@ Simulated players play seeded games through the real `GameReducer`; `BalanceSimu
 
 - Skill levels and flip speeds are guesses, not measurements. Trust results that hold across levels more than any single row.
 - Viewing time does not affect memory, so Blackout's shorter look costs the simulated player nothing.
+- The simulated player waits out every miss. A real player can flip the next card at once and save up to a second per miss, so Time Attack win rates are slightly low for quick players.
 - Mirage swaps are not noticed. Third Eye, ads and time spent in menus are left out.
 
 ## Baseline findings (1 December 2026)

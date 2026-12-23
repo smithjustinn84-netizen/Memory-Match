@@ -152,6 +152,8 @@ class MokkeryTestContext(
         every { playerEconomyRepository.selectedSkinId } returns MutableStateFlow("skin_classic")
         every { playerEconomyRepository.balance } returns MutableStateFlow(1000L)
         every { playerEconomyRepository.unlockedItemIds } returns MutableStateFlow(emptySet())
+        everySuspend { playerEconomyRepository.isDailyBonusPaid(any()) } returns false
+        everySuspend { playerEconomyRepository.addDailyChallengePayout(any(), any()) } returns Unit
         everySuspend { shopItemRepository.getShopItems() } returns emptyList()
 
         // Repository defaults

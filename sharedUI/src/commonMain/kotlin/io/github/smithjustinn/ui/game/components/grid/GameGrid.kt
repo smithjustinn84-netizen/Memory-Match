@@ -1,5 +1,8 @@
 package io.github.smithjustinn.ui.game.components.grid
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
@@ -15,9 +18,11 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -35,8 +40,10 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
+import androidx.compose.ui.zIndex
 import io.github.smithjustinn.domain.models.CardState
 import io.github.smithjustinn.domain.models.CardTheme
 import io.github.smithjustinn.resources.Res
@@ -45,6 +52,7 @@ import io.github.smithjustinn.theme.PokerTheme
 import io.github.smithjustinn.ui.assets.getPreferredColor
 import io.github.smithjustinn.ui.assets.toColor
 import io.github.smithjustinn.ui.game.LocalTableOrigin
+import io.github.smithjustinn.ui.game.components.cards.CARD_CORNER_RADIUS_DP
 import io.github.smithjustinn.ui.game.components.cards.CardContent
 import io.github.smithjustinn.ui.game.components.cards.CardVisualState
 import io.github.smithjustinn.ui.game.components.cards.LocalSealCache
@@ -55,6 +63,7 @@ import io.github.smithjustinn.ui.game.components.effects.ExplosionEffect
 import io.github.smithjustinn.ui.game.components.effects.ScoreFlyingEffect
 import io.github.smithjustinn.ui.game.positionInTable
 import kotlinx.collections.immutable.ImmutableList
+import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 
 private data class CardLayoutInfo(
@@ -237,6 +246,15 @@ private fun GridContent(
             gridCardState.lastMatchedIds.toSet()
         }
 
+    val swappedIds = rememberSwappedIds(gridCardState.cards)
+    // The two cards of a Mirage swap slide over the rest. A new deal must not: it would show where cards went.
+    val swapSlide =
+        if (swappedIds.isEmpty() || PokerTheme.isMotionReduced) {
+            null
+        } else {
+            tween<IntOffset>(SWAP_SLIDE_MS, easing = FastOutSlowInEasing)
+        }
+
     // Each cell's width, worked out the way the fixed-column grid splits it, so card faces can size
     // their type without measuring themselves (a BoxWithConstraints per face built mid-flip).
     val cardWidth =
@@ -280,10 +298,51 @@ private fun GridContent(
                 cardLayouts = cardLayouts,
                 cardWidth = cardWidth,
                 onCardClick = onCardClick,
+                modifier =
+                    Modifier
+                        .zIndex(if (card.id in swappedIds) 1f else 0f)
+                        .animateItem(fadeInSpec = null, placementSpec = swapSlide, fadeOutSpec = null)
+                        .swapHighlight(card.id in swappedIds),
             )
         }
     }
 }
+
+/**
+ * The cards that have just changed places, for as long as they should be marked. The outline is there for
+ * everyone: with reduced motion the cards jump, and it is all that shows which two did.
+ */
+@Composable
+private fun rememberSwappedIds(cards: ImmutableList<CardState>): Set<Int> {
+    val order = remember(cards) { cards.map { it.id } }
+    val lastOrder = remember { mutableListOf<Int>() }
+    // Worked out while composing, so the slide is already on when the grid places the cards.
+    val moved =
+        remember(order) {
+            val changed = order.filterIndexed { place, id -> id != lastOrder.getOrNull(place) }.toSet()
+            lastOrder.clear()
+            lastOrder.addAll(order)
+            // A swap comes with a pair turned up. A new deal can differ in two places too, but is all face down.
+            changed.takeIf { it.size == SWAPPED_CARD_COUNT && cards.any { card -> card.isFaceUp } }.orEmpty()
+        }
+    var isMarked by remember(moved) { mutableStateOf(moved.isNotEmpty()) }
+    LaunchedEffect(moved) {
+        delay(SWAP_HIGHLIGHT_MS)
+        isMarked = false
+    }
+    return if (isMarked) moved else emptySet()
+}
+
+@Composable
+private fun Modifier.swapHighlight(isSwapped: Boolean): Modifier {
+    if (!isSwapped) return this
+    return border(SWAP_OUTLINE_DP.dp, PokerTheme.colors.softBlue, RoundedCornerShape(CARD_CORNER_RADIUS_DP.dp))
+}
+
+private const val SWAPPED_CARD_COUNT = 2
+private const val SWAP_SLIDE_MS = 650
+private const val SWAP_HIGHLIGHT_MS = 1_800L
+private const val SWAP_OUTLINE_DP = 3
 
 @Composable
 private fun GridItem(
@@ -298,10 +357,11 @@ private fun GridItem(
     cardLayouts: SnapshotStateMap<Int, CardLayoutInfo>,
     cardWidth: Dp,
     onCardClick: (Int) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val onClick = remember(card.id, onCardClick) { { onCardClick(card.id) } }
     val tableOrigin = LocalTableOrigin.current
-    val modifier =
+    val positionModifier =
         remember(card.id, tableOrigin) {
             Modifier.onGloballyPositioned { layoutCoordinates ->
                 val info =
@@ -338,7 +398,7 @@ private fun GridItem(
         cardWidth = cardWidth,
         position = position,
         onClick = onClick,
-        modifier = modifier,
+        modifier = modifier.then(positionModifier),
     )
 }
 

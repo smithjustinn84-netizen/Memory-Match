@@ -92,7 +92,9 @@ sequenceDiagram
     note right of GSM: After the delay (1 s, 0.5 s under Blackout) the host dispatches ProcessMismatch
 ```
 
-Mutators (`MutatorEngine.applyMutators`) run after every pair, matched or not; Mirage swaps two unmatched cards every five moves. The Heat Shield works only with a combo running: it keeps the combo and the pot, but the cards still turn back and Time Attack still takes its penalty.
+Mutators (`MutatorEngine.applyMutators`) run after every pair, matched or not; Mirage swaps two unmatched cards every five moves. The HUD counts down to the next swap (`MutatorEngine.movesToMirageSwap`) and marks the two cards that moved. The Heat Shield works only with a combo running: it keeps the combo and the pot, but the cards still turn back and Time Attack still takes its penalty.
+
+The player need not wait out a miss. Flipping another face-down card runs the mismatch reset at once (penalty included), cancels the booked one with `CancelMismatchReset`, and then turns the new card. A `ProcessMismatch` that arrives with no missed pair on the table does nothing, so a miss is never charged twice.
 
 ### 3.2 Process Mismatch Flow
 
@@ -127,7 +129,7 @@ graph TD
 ### Purity
 *   The reducer takes a `GameSnapshot` and an action and returns a `GameTransition`. It never launches coroutines, waits or saves.
 *   Randomness (Mirage swaps, dealer comments) comes in through a `Random` parameter, so a seeded game replays exactly.
-*   Anything that has to happen later is returned as a `GameCommand`: `StartTimer`, `StopTimer`, and `ScheduleMismatchReset`.
+*   Anything that has to happen later is returned as a `GameCommand`: `StartTimer`, `StopTimer`, `ScheduleMismatchReset` and `CancelMismatchReset`.
 *   Once the game is over every action is ignored.
 *   On load, `GameReducer.initialize` repairs a game saved mid-turn: a pending mismatch gets its reset (and Time Attack penalty) scheduled, and any other face-up pair (left by a card-scan feature that has since been removed) turns back over at once.
 
@@ -165,4 +167,14 @@ Effects from other actions:
 | :----- | :------ |
 | `Tick` | `TimerUpdate`; TA only: `VibrateTick` at 5 s or less; at 0 s `VibrateWarning`, `PlayLoseSound`, `GameOver` (+ `StopTimer`) |
 | `ProcessMismatch` | TA only: `TimerUpdate`, `TimeLoss`, and the time-out effects if the penalty empties the clock |
+| `FlipCard` while a missed pair is up | those of `ProcessMismatch`, then those of the flip (+ `CancelMismatchReset`) |
 | `StartGame` | none (`StartTimer` command) |
+
+---
+
+## 6. Around the Round
+
+*   **Heat Mode** follows the combo alone (`heatModeThreshold`), in both modes. The game component works it out from the state, so a miss saved by the Heat Shield keeps it on.
+*   **Dealer lines** (`GameCommentGenerator`) say what has just happened. First match in this order: one pair left, the streak that starts the heat, a banked pot, a longer streak, a first-move match, few moves, many moves, anything else.
+*   **Daily Challenge bonus**: the flat bonus (`dailyChallengeChips`) is paid once per day. `PlayerEconomyRepository.addDailyChallengePayout` saves the chips and the day in one write. A replay on the same day is dealt with the bonus set to 0 and pays only for its score.
+*   **Peek**: the countdown sits in the bottom panel, off the cards.

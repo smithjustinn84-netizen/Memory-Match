@@ -35,6 +35,9 @@ sealed interface GameCommand {
     data class ScheduleMismatchReset(
         val delayMs: Long,
     ) : GameCommand
+
+    /** Drop the scheduled reset: the player's next flip has already done it. */
+    data object CancelMismatchReset : GameCommand
 }
 
 data class GameTransition(
@@ -95,6 +98,11 @@ object GameReducer {
     ): GameTransition = Step(snapshot, random).apply(block).build()
 
     private fun Step.flipCard(cardId: Int) {
+        if (isNextFlipAfterMiss(game, cardId)) {
+            command(GameCommand.CancelMismatchReset)
+            processMismatch()
+            if (game.isGameOver) return
+        }
         val before = game
         val (flipped, event) = MatchEvaluator.flipCard(before, cardId, random)
         if (flipped === before && event == null) return
@@ -154,7 +162,17 @@ object GameReducer {
         +GameEffect.GameWon(game)
     }
 
+    /** A player who has seen enough of a miss can tap the next card without waiting for the pair to turn back. */
+    private fun isNextFlipAfterMiss(
+        game: MemoryGameState,
+        cardId: Int,
+    ): Boolean =
+        game.cards.any { it.isError } &&
+            game.cards.any { it.id == cardId && !it.isFaceUp && !it.isMatched }
+
     private fun Step.processMismatch() {
+        // Already done by the next flip, just before the host could cancel this one.
+        if (game.cards.none { it.isError }) return
         if (game.mode == GameMode.TIME_ATTACK) {
             val penalty = game.config.timeAttackMismatchPenalty
             time = (time - penalty).coerceAtLeast(0)

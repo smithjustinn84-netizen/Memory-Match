@@ -67,6 +67,9 @@ class DefaultGameComponent(
 
     private var gameStateMachine: GameStateMachine? = null
     private val isForeground = MutableStateFlow(true)
+    private var timeGainJob: Job? = null
+    private var timeLossJob: Job? = null
+    private var comboExplosionJob: Job? = null
     private var lastAdShownTimestamp: Long = 0L
     private var lastEarnedAmount: Long = 0
     private var hasDoubledRewards: Boolean = false
@@ -290,7 +293,13 @@ class DefaultGameComponent(
                 game = initialState,
                 elapsedTimeSeconds = initialTime,
                 maxTimeSeconds = maxTime,
-                isHeatMode = initialState.comboMultiplier >= initialState.config.heatModeThreshold,
+                isHeatMode = initialState.isHeatMode,
+                // Feedback left over from the round before.
+                isNewHighScore = false,
+                isMegaBonus = false,
+                showTimeGain = false,
+                showTimeLoss = false,
+                showComboExplosion = false,
             )
         }
     }
@@ -314,7 +323,8 @@ class DefaultGameComponent(
             ).also { machine ->
                 sessionScope.launch {
                     machine.state.collectLatest { gameState ->
-                        _state.update { it.copy(game = gameState) }
+                        // The streak alone decides the heat, whatever the mode and whether a Heat Shield saved it.
+                        _state.update { it.copy(game = gameState, isHeatMode = gameState.isHeatMode) }
                     }
                 }
                 sessionScope.launch {
@@ -365,7 +375,7 @@ class DefaultGameComponent(
         }
     }
 
-    private fun setupNewGame(
+    private suspend fun setupNewGame(
         pairCount: Int,
         mode: GameMode,
         difficulty: DifficultyType,
@@ -382,7 +392,18 @@ class DefaultGameComponent(
                 )
 
         _events.tryEmit(GameUiEvent.PlayDeal)
-        return initialState
+        return if (isDailyBonusPaid(initialState)) {
+            // The day's board can be replayed for a better score, but its bonus is paid once.
+            initialState.copy(config = initialState.config.copy(dailyChallengeChips = 0))
+        } else {
+            initialState
+        }
+    }
+
+    /** A Daily Challenge is dealt from its day's number. */
+    private suspend fun isDailyBonusPaid(game: MemoryGameState): Boolean {
+        val day = game.seed.takeIf { game.mode == GameMode.DAILY_CHALLENGE } ?: return false
+        return dependencies.playerEconomyRepository.isDailyBonusPaid(day)
     }
 
     private fun handleEffect(effect: GameEffect) {
@@ -419,19 +440,20 @@ class DefaultGameComponent(
 
     private fun handleTimeGain(effect: GameEffect.TimeGain) {
         val currentCombo = _state.value.game.comboMultiplier
-        val heatThreshold = _state.value.game.config.heatModeThreshold
         _state.update {
             it.copy(
                 showTimeGain = true,
                 timeGainAmount = effect.amount,
                 isMegaBonus = currentCombo >= GameConstants.MEGA_BONUS_THRESHOLD,
-                isHeatMode = currentCombo >= heatThreshold,
             )
         }
-        scope.launch {
-            delay(GameConstants.UI_FEEDBACK_DURATION_MS)
-            _state.update { it.copy(showTimeGain = false) }
-        }
+        // The newest gain gets its full time on screen; the one before must not take it down early.
+        timeGainJob?.cancel()
+        timeGainJob =
+            scope.launch {
+                delay(GameConstants.UI_FEEDBACK_DURATION_MS)
+                _state.update { it.copy(showTimeGain = false) }
+            }
     }
 
     private fun handleTimeLoss(effect: GameEffect.TimeLoss) {
@@ -439,23 +461,26 @@ class DefaultGameComponent(
             it.copy(
                 showTimeLoss = true,
                 timeLossAmount = effect.amount.toLong(),
-                isHeatMode = false, // Combo is broken on mismatch
             )
         }
-        scope.launch {
-            delay(GameConstants.UI_FEEDBACK_DURATION_MS)
-            _state.update { it.copy(showTimeLoss = false) }
-        }
+        timeLossJob?.cancel()
+        timeLossJob =
+            scope.launch {
+                delay(GameConstants.UI_FEEDBACK_DURATION_MS)
+                _state.update { it.copy(showTimeLoss = false) }
+            }
     }
 
     private fun handleMatchSound(combo: Int) {
         _events.tryEmit(GameUiEvent.PlayMatch(combo))
         if (combo > GameConstants.COMBO_EXPLOSION_THRESHOLD) {
-            scope.launch {
-                _state.update { it.copy(showComboExplosion = true) }
-                delay(GameConstants.COMBO_EXPLOSION_DURATION_MS)
-                _state.update { it.copy(showComboExplosion = false) }
-            }
+            comboExplosionJob?.cancel()
+            comboExplosionJob =
+                scope.launch {
+                    _state.update { it.copy(showComboExplosion = true) }
+                    delay(GameConstants.COMBO_EXPLOSION_DURATION_MS)
+                    _state.update { it.copy(showComboExplosion = false) }
+                }
         }
     }
 
@@ -470,7 +495,14 @@ class DefaultGameComponent(
             )
         }
         scope.launch {
-            dependencies.earnCurrencyUseCase.execute(effect.amount)
+            // From the machine: the screen's copy may not have the finished game yet.
+            val game = gameStateMachine?.state?.value ?: _state.value.game
+            val day = game.seed
+            if (day != null && game.scoreBreakdown.dailyChallengeBonus > 0) {
+                dependencies.playerEconomyRepository.addDailyChallengePayout(effect.amount, day)
+            } else {
+                dependencies.earnCurrencyUseCase.execute(effect.amount)
+            }
         }
     }
 
@@ -521,7 +553,9 @@ class DefaultGameComponent(
     }
 
     private fun handleGameWon(wonState: MemoryGameState) {
-        val isNewHigh = wonState.score > _state.value.bestScore
+        // Custom seeds outside the Daily Challenge are practice: a known board would make records meaningless.
+        val isRecordEligible = wonState.mode == GameMode.DAILY_CHALLENGE || args.seed == null
+        val isNewHigh = isRecordEligible && wonState.score > _state.value.bestScore
 
         if (isNewHigh) {
             _events.tryEmit(GameUiEvent.PlayHighScore)
@@ -530,11 +564,7 @@ class DefaultGameComponent(
         _state.update { it.copy(game = wonState, isNewHighScore = isNewHigh) }
 
         scope.launch {
-            // Security: Custom seeds in modes other than Daily Challenge are for practice only
-            // and should not be saved to leaderboards to prevent cheating.
-            val isLeaderboardEligible = args.mode == GameMode.DAILY_CHALLENGE || args.seed == null
-
-            if (isLeaderboardEligible) {
+            if (isRecordEligible) {
                 dependencies.saveGameResultUseCase(
                     pairCount = wonState.pairCount,
                     score = wonState.score,
@@ -610,6 +640,9 @@ class DefaultGameComponent(
             }
         }
     }
+
+    private val MemoryGameState.isHeatMode: Boolean
+        get() = comboMultiplier >= config.heatModeThreshold
 
     private data class GameInitResult(
         val state: MemoryGameState,

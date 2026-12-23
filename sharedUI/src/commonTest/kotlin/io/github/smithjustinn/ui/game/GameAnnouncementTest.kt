@@ -47,6 +47,15 @@ class GameAnnouncementTest {
     }
 
     @Test
+    fun aMirageSwapSaysWhichPlacesChanged() {
+        val before = table(aceLeft.up())
+        val pair = table(aceLeft.missed(), queen.missed())
+        val swapped = pair.copy(cards = pair.cards.toMutableList().apply { add(removeAt(2)) })
+        assertEquals(3 to 4, assertNotNull(null.next(before, swapped)).swapped)
+        assertNull(assertNotNull(null.next(before, pair)).swapped)
+    }
+
+    @Test
     fun aMissNamesTheSecondCard() {
         val result = assertNotNull(null.next(table(aceLeft.up()), table(aceLeft.missed(), queen.missed())))
         assertEquals(queen.id, result.card?.id)

@@ -14,6 +14,14 @@ interface PlayerEconomyRepository {
 
     suspend fun addCurrency(amount: Long)
 
+    /** Pays a Daily Challenge win and records its [day], whose bonus is then spent. */
+    suspend fun addDailyChallengePayout(
+        amount: Long,
+        day: Long,
+    )
+
+    suspend fun isDailyBonusPaid(day: Long): Boolean
+
     suspend fun deductCurrency(amount: Long): Boolean
 
     suspend fun unlockItem(itemId: String)

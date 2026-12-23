@@ -118,6 +118,58 @@ class GameReducerTest {
     }
 
     @Test
+    fun `the next flip after a miss turns the pair back at once`() {
+        val state = game()
+        val (a, b, c) = state.pairIds()
+        val missed = GameSnapshot(state, 30).reduce(GameAction.FlipCard(a.first), GameAction.FlipCard(b.first))
+        val next = missed.snapshot.reduce(GameAction.FlipCard(c.first))
+
+        val faceUp =
+            next.snapshot.game.cards
+                .filter { it.isFaceUp }
+        assertEquals(listOf(c.first), faceUp.map { it.id })
+        assertEquals(28, next.snapshot.timeSeconds, "The miss still costs its two seconds")
+        assertEquals(GameCommand.CancelMismatchReset, next.commands.single())
+
+        // The reset the host had booked may already be on its way.
+        val late = next.snapshot.reduce(GameAction.ProcessMismatch)
+        assertEquals(next.snapshot, late.snapshot)
+        assertTrue(late.effects.isEmpty())
+    }
+
+    @Test
+    fun `tapping the missed pair itself leaves it up`() {
+        val state = game()
+        val (a, b) = state.pairIds()
+        val missed = GameSnapshot(state, 30).reduce(GameAction.FlipCard(a.first), GameAction.FlipCard(b.first))
+        assertEquals(missed.snapshot, missed.snapshot.reduce(GameAction.FlipCard(b.first)).snapshot)
+    }
+
+    @Test
+    fun `the next flip does not happen when the miss used up the clock`() {
+        val state = game()
+        val (a, b, c) = state.pairIds()
+        val t =
+            GameSnapshot(state, 2)
+                .reduce(GameAction.FlipCard(a.first), GameAction.FlipCard(b.first), GameAction.FlipCard(c.first))
+        assertTrue(t.snapshot.game.isGameOver)
+        assertFalse(
+            t.snapshot.game.cards
+                .first { it.id == c.first }
+                .isFaceUp,
+        )
+    }
+
+    @Test
+    fun `the dealer says when the heat shield saved the streak`() {
+        val state = game().copy(isHeatShieldAvailable = true, comboMultiplier = 2)
+        val (a, b) = state.pairIds()
+        val t = GameSnapshot(state, 30).reduce(GameAction.FlipCard(a.first), GameAction.FlipCard(b.first))
+        assertEquals(GameCommentGenerator.heatShieldComment, t.snapshot.game.matchComment)
+        assertEquals(2, t.snapshot.game.comboMultiplier)
+    }
+
+    @Test
     fun `the same seed replays the same game`() {
         // Mirage swaps cards at random every fifth move, and match comments are picked at random.
         val state = game(pairs = 6).copy(activeMutators = setOf(DailyChallengeMutator.MIRAGE))

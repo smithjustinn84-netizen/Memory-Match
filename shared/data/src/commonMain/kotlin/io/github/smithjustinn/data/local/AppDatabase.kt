@@ -32,7 +32,7 @@ abstract class AppDatabase : RoomDatabase() {
 
     @Suppress("MagicNumber")
     companion object {
-        const val DATABASE_VERSION = 9
+        const val DATABASE_VERSION = 10
 
         val MIGRATION_3_4 =
             object : androidx.room.migration.Migration(3, 4) {
@@ -109,6 +109,16 @@ abstract class AppDatabase : RoomDatabase() {
                     ).forEach { sql -> connection.prepare(sql).use { it.step() } }
                 }
             }
+
+        /** Remembers which Daily Challenge last paid its bonus, so replaying the same board does not pay again. */
+        val MIGRATION_9_10 =
+            object : androidx.room.migration.Migration(9, 10) {
+                override fun migrate(connection: androidx.sqlite.SQLiteConnection) {
+                    connection
+                        .prepare("ALTER TABLE `player_economy` ADD COLUMN `last_daily_bonus_day` INTEGER")
+                        .use { it.step() }
+                }
+            }
     }
 }
 
@@ -120,8 +130,12 @@ abstract class AppDatabase : RoomDatabase() {
  */
 @Suppress("MagicNumber")
 fun RoomDatabase.Builder<AppDatabase>.addAppMigrations(): RoomDatabase.Builder<AppDatabase> =
-    addMigrations(AppDatabase.MIGRATION_3_4, AppDatabase.MIGRATION_4_8, AppDatabase.MIGRATION_8_9)
-        .fallbackToDestructiveMigrationFrom(true, 5, 6, 7)
+    addMigrations(
+        AppDatabase.MIGRATION_3_4,
+        AppDatabase.MIGRATION_4_8,
+        AppDatabase.MIGRATION_8_9,
+        AppDatabase.MIGRATION_9_10,
+    ).fallbackToDestructiveMigrationFrom(true, 5, 6, 7)
         .fallbackToDestructiveMigrationOnDowngrade(dropAllTables = true)
 
 // The Room compiler generates the actual implementation.

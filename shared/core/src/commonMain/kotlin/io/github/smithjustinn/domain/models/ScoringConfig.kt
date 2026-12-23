@@ -39,8 +39,6 @@ data class ScoringConfig(
     val timeAttackComboBonusMultiplier: Int = DEFAULT_TIME_ATTACK_COMBO_BONUS_MULTIPLIER,
     /** Penalty in seconds for a mismatch in Time Attack. */
     val timeAttackMismatchPenalty: Long = DEFAULT_TIME_ATTACK_MISMATCH_PENALTY,
-    /** Divisor used to determine "Pot Odds" comment timing. */
-    val commentPotOddsDivisor: Int = DEFAULT_COMMENT_POT_ODDS_DIVISOR,
     /** Number of matches required to bank the current pot. */
     val matchMilestoneInterval: Int = DEFAULT_MATCH_MILESTONE_INTERVAL,
     /** Percentage of the current pot lost on a mismatch (0.0 to 1.0). */
@@ -66,7 +64,6 @@ data class ScoringConfig(
         require(comboBonusPoints >= 0) { "Combo bonus points cannot be negative" }
         require(comboBonusMaxStreak >= 0) { "Combo bonus max streak cannot be negative" }
         require(moveBonusMultiplier >= 0) { "Move bonus multiplier cannot be negative" }
-        require(commentPotOddsDivisor > 0) { "Pot odds divisor must be positive" }
         require(matchMilestoneInterval > 0) { "Match milestone interval must be positive" }
         require(timeBonusPerPair >= 0) { "Time bonus per pair cannot be negative" }
         require(timeAttackBaseGain >= 0) { "Time attack base gain cannot be negative" }
@@ -102,7 +99,6 @@ data class ScoringConfig(
         const val DEFAULT_TIME_ATTACK_COMBO_BONUS_MULTIPLIER = 2
         const val DEFAULT_TIME_ATTACK_MAX_GAIN = 4
         const val DEFAULT_TIME_ATTACK_MISMATCH_PENALTY = 2L
-        const val DEFAULT_COMMENT_POT_ODDS_DIVISOR = 2
 
         const val DEFAULT_MATCH_MILESTONE_INTERVAL = 4
         const val DEFAULT_POT_MISMATCH_PENALTY = 0.25

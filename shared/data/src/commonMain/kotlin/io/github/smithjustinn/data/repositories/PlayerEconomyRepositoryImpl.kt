@@ -25,6 +25,7 @@ import kotlinx.coroutines.sync.withLock
 @SingleIn(AppScope::class)
 @ContributesBinding(AppScope::class)
 @Inject
+@Suppress("TooManyFunctions") // One per repository operation.
 class PlayerEconomyRepositoryImpl(
     private val dao: PlayerEconomyDao,
     private val logger: Logger,
@@ -113,19 +114,32 @@ class PlayerEconomyRepositoryImpl(
             entity?.selectedSkinId ?: PlayerEconomyEntity().selectedSkinId
         }
 
-    override suspend fun addCurrency(amount: Long) =
-        writeMutex.withLock {
-            require(amount >= 0) { "Amount must be non-negative" }
-            val current = getOrCreateEntity()
-            val newBalance =
-                if (Long.MAX_VALUE - amount < current.balance) {
-                    Long.MAX_VALUE
-                } else {
-                    current.balance + amount
-                }
-            dao.savePlayerEconomy(current.copy(balance = newBalance))
-            logger.d { "Added $amount currency. New balance: $newBalance" }
-        }
+    override suspend fun addCurrency(amount: Long) = pay(amount) { it }
+
+    override suspend fun addDailyChallengePayout(
+        amount: Long,
+        day: Long,
+    ) = pay(amount) { it.copy(lastDailyBonusDay = day) }
+
+    override suspend fun isDailyBonusPaid(day: Long): Boolean =
+        writeMutex.withLock { getOrCreateEntity().lastDailyBonusDay == day }
+
+    /** Adds [amount] and makes [change] in the same write, so neither can be saved without the other. */
+    private suspend fun pay(
+        amount: Long,
+        change: (PlayerEconomyEntity) -> PlayerEconomyEntity,
+    ) = writeMutex.withLock {
+        require(amount >= 0) { "Amount must be non-negative" }
+        val current = getOrCreateEntity()
+        val newBalance =
+            if (Long.MAX_VALUE - amount < current.balance) {
+                Long.MAX_VALUE
+            } else {
+                current.balance + amount
+            }
+        dao.savePlayerEconomy(change(current.copy(balance = newBalance)))
+        logger.d { "Added $amount currency. New balance: $newBalance" }
+    }
 
     override suspend fun deductCurrency(amount: Long): Boolean =
         writeMutex.withLock {
